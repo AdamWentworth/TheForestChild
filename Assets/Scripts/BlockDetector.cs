@@ -14,6 +14,11 @@ public class BlockDetector : MonoBehaviour
         col.isTrigger = true;
     }
 
+    public void SetTargetTag(string tag)
+    {
+        targetTag = tag;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag(targetTag) && other.gameObject != gameObject)

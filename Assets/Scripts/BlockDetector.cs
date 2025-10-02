@@ -14,6 +14,24 @@ public class BlockDetector : MonoBehaviour
         col.isTrigger = true;
     }
 
+    private void Start()
+    {
+        // Initial check for neighbors when the object spawns
+        SphereCollider col = GetComponent<SphereCollider>();
+        float radius = col.radius * Mathf.Max(transform.lossyScale.x, transform.lossyScale.y, transform.lossyScale.z);
+
+        Collider[] hits = Physics.OverlapSphere(transform.position, radius);
+        foreach (Collider hit in hits)
+        {
+            if (hit != null && hit.gameObject != gameObject && hit.CompareTag(targetTag))
+            {
+                nearbyBlocks.Add(hit.gameObject);
+            }
+        }
+
+        //Debug.Log(nearbyBlocks);
+    }
+
     public void SetTargetTag(string tag)
     {
         targetTag = tag;
@@ -51,10 +69,14 @@ public class BlockDetector : MonoBehaviour
     /// </summary>
     public void ForEachNearbyBlock(Action<GameObject> action)
     {
+        //Debug.Log("Block Detector: Checking...");
         foreach (GameObject block in nearbyBlocks)
         {
             if (block != null)
+            {
+                //Debug.Log("Performing action");
                 action(block);
+            }
         }
     }
 

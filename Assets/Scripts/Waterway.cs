@@ -96,7 +96,7 @@ public class Waterway : MonoBehaviour
 
     private void TryFloodFromNeighbor(Waterway neighbor)
     {
-        if (!flooded && transform.position.y <= neighbor.transform.position.y)
+        if (!flooded && transform.position.y <= neighbor.transform.position.y && gameObject.tag == originalTag)
         {
             Flood();
         }
@@ -156,7 +156,7 @@ public class Waterway : MonoBehaviour
 
         flooded = true;
         rend.material.color = Color.blue;
-        Debug.Log($"{name} is now flooded!");
+        //Debug.Log($"{name} is now flooded!");
         OnFlooded?.Invoke(this); // notify neighbors
 
         floodCoroutine = null;
@@ -175,6 +175,7 @@ public class Waterway : MonoBehaviour
 
     public void BlockWithDirt()
     {
+        Debug.Log($"{name} Block with Dirt!");
         if (gameObject.tag != "Dirt")
         {
             gameObject.tag = "Dirt";
@@ -189,6 +190,16 @@ public class Waterway : MonoBehaviour
         {
             gameObject.tag = originalTag;
             Debug.Log($"{name} is unblocked (tag reset to {originalTag}).");
+
+            // After unblocking, try flooding again if any neighbors are flooded
+            detector.ForEachNearbyBlock(block =>
+            {
+                Waterway neighbor = block.GetComponent<Waterway>();
+                if (neighbor != null && neighbor.flooded)
+                {
+                    TryFloodFromNeighbor(neighbor);
+                }
+            });
         }
     }
 }

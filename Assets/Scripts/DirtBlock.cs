@@ -7,6 +7,7 @@ public class DirtBlock : MonoBehaviour
     private BlockDetector detector;
     private Rigidbody rb;
     private bool wasMoving = false;
+    private Renderer rend;
 
     [Header("Dirt Properties")]
     public bool seeded = false;
@@ -39,6 +40,21 @@ public class DirtBlock : MonoBehaviour
             water.ResetToWater();
         }
     }
+
+    private void OnDestroy()
+    {
+        // When this dirt block is destroyed, check if it was blocking any waterways
+        foreach (var block in detector.GetNearbyBlocks())
+        {
+            if (block == null) continue; // skip destroyed entries
+            Waterway water = block.GetComponent<Waterway>();
+            if (water != null)
+            {
+                water.ResetToWater();
+            }
+        }
+    }
+
 
     private void Update()
     {
@@ -78,6 +94,7 @@ public class DirtBlock : MonoBehaviour
     public void Seed()
     {
         seeded = true;
+        rend.material.color = Color.green;
         CheckForSeededLine();
     }
 

@@ -19,6 +19,7 @@ public class Waterway : MonoBehaviour
 
     private void Awake()
     {
+        originalTag = gameObject.tag;
         detector = GetComponent<BlockDetector>();
         detector.SetTargetTag(originalTag);
 

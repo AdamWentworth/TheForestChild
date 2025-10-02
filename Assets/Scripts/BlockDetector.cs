@@ -29,6 +29,12 @@ public class BlockDetector : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
+        //Debug.Log(other.gameObject);
+        if (other == null || other.gameObject == null)
+            return;
+
+        string otherTag = other.gameObject.tag;
+
         if (other.CompareTag(targetTag))
         {
             nearbyBlocks.Remove(other.gameObject);

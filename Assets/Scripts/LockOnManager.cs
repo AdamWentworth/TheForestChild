@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEditor.FilePathAttribute;
+
+public class LockOnManager : MonoBehaviour
+{
+    [Header("Lock-On Settings")]
+    public Transform player;                 // Reference to player
+    public float lockOnRadius = 12f;         // Area to search for targets
+    public LayerMask targetLayer;            // Layer for targetable objects
+    public string targetTag = "Target";
+
+    public List<Transform> targets = new List<Transform>();
+    private int currentTargetIndex = 0;
+
+    public Transform CurrentTarget => targets.Count > 0 ? targets[currentTargetIndex] : null;
+
+    public bool isLockedOn;
+
+    private InputActions inputActions;
+    private InputAction lockOnAction;
+    private InputAction cycleLeftAction;
+    private InputAction cycleRightAction;
+
+    private void Awake()
+    {
+        inputActions = new InputActions();
+    }
+
+    private void OnEnable()
+    {
+        lockOnAction = inputActions.Player.LockOn;
+        lockOnAction.performed += ctx => LockOnClosestTarget(); 
+        lockOnAction.Enable();
+
+        cycleLeftAction = inputActions.Player.CycleLeft;
+        cycleLeftAction.performed += ctx => PreviousTarget();
+        cycleLeftAction.Enable();
+
+        cycleRightAction = inputActions.Player.CycleRight;
+        cycleRightAction.performed += ctx => NextTarget();
+        cycleRightAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        lockOnAction.Disable();
+        cycleLeftAction.Disable();
+        cycleRightAction.Disable();
+    }
+
+    private void Update()
+    {
+        bool shouldLockOn = lockOnAction.ReadValue<float>() > 0.5f;
+
+        if (shouldLockOn)
+        {
+            if (!isLockedOn)
+                isLockedOn = true;
+
+            Collider[] hits = Physics.OverlapSphere(player.position, lockOnRadius, targetLayer);
+
+            foreach (Collider hit in hits)
+            {
+                if (hit.CompareTag(targetTag) && !targets.Contains(hit.transform))
+                {
+                    targets.Add(hit.transform);
+                }
+            }
+        }
+        else
+        {
+            isLockedOn = false;
+        }
+    }
+
+    // Call this to update the list of targets in the area
+    public void UpdateTargets()
+    {
+        targets.Clear();
+
+        SortTargetsByCameraCenter();
+    }
+
+    // Picks the target closest to camera center
+    private void SortTargetsByCameraCenter()
+    {
+        if (targets.Count == 0) return;
+
+        Camera cam = Camera.main;
+        targets.Sort((a, b) =>
+        {
+            Vector3 screenA = cam.WorldToViewportPoint(a.position);
+            Vector3 screenB = cam.WorldToViewportPoint(b.position);
+            float distA = Vector2.Distance(new Vector2(0.5f, 0.5f), new Vector2(screenA.x, screenA.y));
+            float distB = Vector2.Distance(new Vector2(0.5f, 0.5f), new Vector2(screenB.x, screenB.y));
+            return distA.CompareTo(distB);
+        });
+        currentTargetIndex = 0;
+    }
+
+    // Cycle to next target
+    public void NextTarget()
+    {
+        if (targets.Count == 0) return;
+        currentTargetIndex = (currentTargetIndex + 1) % targets.Count;
+    }
+
+    // Cycle to previous target
+    public void PreviousTarget()
+    {
+        if (targets.Count == 0) return;
+        currentTargetIndex--;
+        if (currentTargetIndex < 0) currentTargetIndex = targets.Count - 1;
+    }
+
+    // Call when trigger is pressed
+    public void LockOnClosestTarget()
+    {
+        UpdateTargets();
+    }
+
+    // Optional: clear lock-on
+    public void ClearLockOn()
+    {
+        targets.Clear();
+        currentTargetIndex = 0;
+    }
+
+    public bool IsLockedOn() => isLockedOn;
+
+}

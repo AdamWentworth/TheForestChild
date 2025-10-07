@@ -1,12 +1,11 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class CameraFollow : MonoBehaviour
 {
     [Header("Target")]
     public Transform target;          // player
     public Transform mainCamera;      // camera inside rig
-    public Vector3 cameraOffset = new Vector3(0, 4, -8);
+    public Vector3 cameraOffset = new Vector3(0, 6, -12);
 
     [Header("Manual Look")]
     public float cameraSensitivity = 100f;
@@ -26,6 +25,11 @@ public class CameraFollow : MonoBehaviour
 
     private InputActions inputActions;
 
+    // --- Lock-on ---
+    [Header("Lock-On Settings")]
+    public LockOnManager lockOnManager;  // Reference to the manager
+    public float lockOnCameraSpeed = 5f; // How fast the camera rotates toward target
+
     private void Awake()
     {
         inputActions = new InputActions();
@@ -44,6 +48,22 @@ public class CameraFollow : MonoBehaviour
     private void LateUpdate()
     {
         if (target == null) return;
+
+        transform.position = target.position;
+
+        if (lockOnManager != null && lockOnManager.IsLockedOn())
+        {
+            HandleLockOnCamera();
+        }
+        else
+        {
+            HandleFreeCamera();
+        }
+    }
+
+    // ------------------- FREE CAMERA -------------------
+    private void HandleFreeCamera()
+    {
 
         Vector2 lookInput = inputActions.Player.Look.ReadValue<Vector2>();
 
@@ -77,5 +97,22 @@ public class CameraFollow : MonoBehaviour
 
         // Look at player with height offset
         mainCamera.LookAt(target.position + Vector3.up * 1.5f);
+    }
+
+    // ------------------- LOCK-ON CAMERA -------------------
+    private void HandleLockOnCamera()
+    {
+        // Get the lock-on target
+        Transform lockTarget = lockOnManager.CurrentTarget;
+        if (lockTarget == null) return;
+
+        // Look at the target
+        Quaternion targetRot = Quaternion.LookRotation(lockTarget.position - transform.position);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, lockOnCameraSpeed * Time.deltaTime);
+
+        // Update yaw and pitch based on current rotation
+        Vector3 euler = transform.rotation.eulerAngles;
+        yaw = euler.y;
+        pitch = euler.x;
     }
 }

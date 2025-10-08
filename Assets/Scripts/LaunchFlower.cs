@@ -1,16 +1,48 @@
 using UnityEngine;
+using System.Collections;
 
 public class LaunchFlower : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Launch Settings")]
+    public float holdTime = 1f;       // How long the player is held
+    public float launchForce = 15f;   // Upward velocity applied to player
+    public string playerTag = "Player";
+
+    private void OnTriggerEnter(Collider other)
     {
-        
+        if (other.CompareTag(playerTag))
+        {
+            Debug.Log("Entered Flower");
+            NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
+            Rigidbody playerRb = other.GetComponent<Rigidbody>();
+
+            if (playerController != null && playerRb != null)
+            {
+                StartCoroutine(LaunchPlayer(playerController, playerRb));
+            }
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private IEnumerator LaunchPlayer(NemuPlayerController controller, Rigidbody rb)
     {
-        
+        // Disable movement and jumping
+        controller.EnableInput(false);
+        rb.position = transform.position;
+        rb.linearVelocity = Vector3.zero; // stop current motion
+
+        // Hold player for holdTime seconds
+        yield return new WaitForSeconds(holdTime);
+
+        // Launch player vertically
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, launchForce, rb.linearVelocity.z);
+
+        // Wait until the player reaches the peak of their jump
+        while (rb.linearVelocity.y > 0)
+        {
+            yield return null;
+        }
+
+        // Re-enable movement and jumping
+        controller.EnableInput(true);
     }
 }

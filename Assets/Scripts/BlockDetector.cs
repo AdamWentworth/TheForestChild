@@ -86,8 +86,7 @@ public class BlockDetector : MonoBehaviour
         if (col != null)
         {
             Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(transform.position,
-                col.radius * Mathf.Max(transform.lossyScale.x, transform.lossyScale.y, transform.lossyScale.z));
+            Gizmos.DrawWireSphere(transform.TransformPoint(col.center), col.radius);
         }
     }
 }

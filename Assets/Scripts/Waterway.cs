@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Waterway : MonoBehaviour
 {
@@ -106,18 +107,39 @@ public class Waterway : MonoBehaviour
     {
         if (source || !flooded) return;
 
-        bool hasFloodedNeighbor = false;
-        detector.ForEachNearbyBlock(block =>
-        {
-            Waterway w = block.GetComponent<Waterway>();
-            if (w != null && w.flooded && transform.position.y <= w.transform.position.y)
-            {
-                hasFloodedNeighbor = true;
-            }
-        });
-
-        if (!hasFloodedNeighbor)
+        if (!IsConnectedToSource())
             StartDryTimer();
+    }
+
+    private bool IsConnectedToSource()
+    {
+        HashSet<Waterway> visited = new HashSet<Waterway>();
+        Queue<Waterway> queue = new Queue<Waterway>();
+
+        queue.Enqueue(this);
+        visited.Add(this);
+
+        while (queue.Count > 0)
+        {
+            Waterway current = queue.Dequeue();
+
+            if (current.source)
+                return true;
+
+            current.detector.ForEachNearbyBlock(block =>
+            {
+                if (block == null) return;
+
+                Waterway neighbor = block.GetComponent<Waterway>();
+                if (neighbor != null && neighbor.flooded && !visited.Contains(neighbor))
+                {
+                    visited.Add(neighbor);
+                    queue.Enqueue(neighbor);
+                }
+            });
+        }
+
+        return false;
     }
 
     private void StartDryTimer()
@@ -170,6 +192,17 @@ public class Waterway : MonoBehaviour
             rend.material.color = new Color(0.87f, 0.72f, 0.53f, 1f);
             Debug.Log($"{name} has dried!");
             OnDried?.Invoke(this); // notify neighbors
+            detector.ForEachNearbyBlock(block =>
+            {
+                if (block == null) return;
+
+                Waterway neighbor = block.GetComponent<Waterway>();
+                Debug.Log($"{neighbor} check dry condition");
+                if (neighbor != null && neighbor != this)
+                {
+                    neighbor.CheckDryCondition();
+                }
+            });
         }
     }
 

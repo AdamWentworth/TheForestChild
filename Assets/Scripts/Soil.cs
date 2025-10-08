@@ -1,0 +1,61 @@
+using UnityEngine;
+using System.Collections;
+
+public class Soil : MonoBehaviour
+{
+    [Header("Growth Prefabs")]
+    public GameObject beanStalkPrefab;
+    public GameObject launchFlowerPrefab;
+    public GameObject leafPlatformPrefab;
+
+    [Header("Growth Settings")]
+    public float growthDuration = 3f;   // How long it takes to grow
+    public float maxHeight = 5f;        // Height that determines flower vs platform
+    public float growthSpeed = 2f;      // Speed of scale increase
+
+    [SerializeField] private bool seeded = false;
+
+    public void Seed()
+    {
+        if (seeded) return;
+        seeded = true;
+        StartCoroutine(GrowStalk());
+    }
+
+    private IEnumerator GrowStalk()
+    {
+        // Create stalk at soil position
+        GameObject stalk = Instantiate(beanStalkPrefab, transform.position, Quaternion.identity);
+
+        Vector3 startScale = new Vector3(0.2f, 0f, 0.2f);
+        Vector3 targetScale = new Vector3(0.2f, maxHeight, 0.2f);
+
+        stalk.transform.localScale = startScale;
+
+        // Grow the stalk gradually
+        float elapsed = 0f;
+        while (elapsed < growthDuration)
+        {
+            float t = elapsed / growthDuration;
+            stalk.transform.localScale = Vector3.Lerp(startScale, targetScale, t);
+            elapsed += Time.deltaTime * growthSpeed;
+            yield return null;
+        }
+
+        stalk.transform.localScale = targetScale;
+
+        // Grow something on top
+        Vector3 topPosition = stalk.transform.position + Vector3.up * targetScale.y;
+
+        if (maxHeight > 3f)
+        {
+            // Grow a flower
+            Instantiate(launchFlowerPrefab, topPosition, Quaternion.identity);
+        }
+        else
+        {
+            // Grow a small leaf platform
+            Instantiate(leafPlatformPrefab, topPosition, Quaternion.identity);
+        }
+    }
+}

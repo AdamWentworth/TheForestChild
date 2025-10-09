@@ -25,7 +25,7 @@ public class LaunchFlower : MonoBehaviour
         NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
         Rigidbody playerRb = other.GetComponent<Rigidbody>();
 
-        if (playerController != null && playerRb != null)
+        if (playerRb != null)
         {
             StartCoroutine(LaunchPlayer(playerController, playerRb));
         }
@@ -34,7 +34,8 @@ public class LaunchFlower : MonoBehaviour
     private IEnumerator LaunchPlayer(NemuPlayerController controller, Rigidbody rb)
     {
         // Disable movement and jumping
-        controller.EnableInput(false);
+        if (controller != null)
+            controller.EnableInput(false);
         rb.position = transform.position;
         rb.linearVelocity = Vector3.zero; // stop current motion
 
@@ -51,6 +52,7 @@ public class LaunchFlower : MonoBehaviour
         }
 
         // Re-enable movement and jumping
-        controller.EnableInput(true);
+        if (controller != null)
+            controller.EnableInput(true);
     }
 }

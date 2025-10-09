@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
@@ -9,7 +10,7 @@ public class CameraFollow : MonoBehaviour
 
     [Header("Manual Look")]
     public float cameraSensitivity = 100f;
-    public float minPitch = -30f;
+    public float minPitch = -20f;
     public float maxPitch = 60f;
 
     [Header("Auto-Align")]
@@ -88,6 +89,15 @@ public class CameraFollow : MonoBehaviour
             }
         }
 
+        // Apply rotation to camera rig
+        Quaternion targetRot = Quaternion.Euler(pitch, yaw, 0);
+        transform.rotation = targetRot;
+
+        // Smooth position with offset
+        Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+        mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
+
+        /*
         // --- Apply rotation to CameraRig ---
         transform.rotation = Quaternion.Euler(pitch, yaw, 0);
 
@@ -97,6 +107,7 @@ public class CameraFollow : MonoBehaviour
 
         // Look at player with height offset
         mainCamera.LookAt(target.position + Vector3.up * 1.5f);
+        */
     }
 
     // ------------------- LOCK-ON CAMERA -------------------
@@ -106,13 +117,65 @@ public class CameraFollow : MonoBehaviour
         Transform lockTarget = lockOnManager.CurrentTarget;
         if (lockTarget == null) return;
 
+        // --- Calculate direction from player to target ---
+        Vector3 dir = lockTarget.position - target.position;
+        dir.Normalize();
+
+        // --- Convert direction into yaw/pitch angles ---
+        Quaternion lookRot = Quaternion.LookRotation(dir);
+       
+        Vector3 euler = lookRot.eulerAngles;
+
+        yaw = euler.y;
+        pitch = euler.x;
+
+        // Normalize pitch range (-180 to 180) so clamp works
+        if (pitch > 180f) pitch -= 360f;
+        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
+        // Smooth rotate rig
+        Quaternion targetRot = Quaternion.Euler(pitch, yaw, 0);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, lockOnCameraSpeed * Time.deltaTime);
+
+        // Keep position consistent with free camera
+        Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+        mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
+
+
+        /*
+        // --- Apply rotation to camera rig ---
+        Quaternion clampedRot = Quaternion.Euler(pitch, yaw, 0f);
+        transform.rotation = Quaternion.Slerp(transform.rotation, clampedRot, lockOnCameraSpeed * Time.deltaTime);
+
+        // --- Update camera position using same offset logic as free camera ---
+        Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+        mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
+
+        // --- Keep looking at target ---
+        mainCamera.LookAt(lockTarget.position + Vector3.up * 1.5f);
+        */
+        /*
         // Look at the target
         Quaternion targetRot = Quaternion.LookRotation(lockTarget.position - transform.position);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, lockOnCameraSpeed * Time.deltaTime);
 
-        // Update yaw and pitch based on current rotation
+        // Compute the yaw/pitch based on current camera orientation
         Vector3 euler = transform.rotation.eulerAngles;
         yaw = euler.y;
         pitch = euler.x;
+        */
     }
+
+    // When exiting lock-on mode
+    void ExitLockOn()
+    {
+        if (lockOnManager.CurrentTarget != null)
+        {
+            // Compute the yaw/pitch based on current camera orientation
+            Vector3 euler = transform.rotation.eulerAngles;
+            yaw = euler.y;
+            pitch = euler.x;
+        }
+    }
+
 }

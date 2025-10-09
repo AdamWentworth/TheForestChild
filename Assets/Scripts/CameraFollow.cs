@@ -82,7 +82,7 @@ public class CameraFollow : MonoBehaviour
             Vector3 forward = rb.linearVelocity;
             forward.y = 0;
 
-            if (forward.sqrMagnitude > 0.01f)
+            if (forward.sqrMagnitude > 0.1f)
             {
                 float targetYaw = Quaternion.LookRotation(forward).eulerAngles.y;
                 yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawSmoothVelocity, rotationSmoothTime);

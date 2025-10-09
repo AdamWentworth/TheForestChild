@@ -10,16 +10,24 @@ public class LaunchFlower : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag(playerTag))
-        {
-            Debug.Log("Entered Flower");
-            NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
-            Rigidbody playerRb = other.GetComponent<Rigidbody>();
+        //if (other.CompareTag(playerTag))
+        //{
+        //    Debug.Log("Entered Flower");
+        //    NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
+        //    Rigidbody playerRb = other.GetComponent<Rigidbody>();
 
-            if (playerController != null && playerRb != null)
-            {
-                StartCoroutine(LaunchPlayer(playerController, playerRb));
-            }
+        //    if (playerController != null && playerRb != null)
+        //    {
+        //        StartCoroutine(LaunchPlayer(playerController, playerRb));
+        //    }
+        //}
+        Debug.Log("Entered Flower");
+        NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
+        Rigidbody playerRb = other.GetComponent<Rigidbody>();
+
+        if (playerController != null && playerRb != null)
+        {
+            StartCoroutine(LaunchPlayer(playerController, playerRb));
         }
     }
 

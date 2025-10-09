@@ -157,7 +157,8 @@ public class Waterway : MonoBehaviour
             dryTimer += Time.deltaTime;
             yield return null;
         }
-        Dry();
+        if (!IsConnectedToSource())
+            Dry();
     }
 
     public void Flood()
@@ -223,6 +224,12 @@ public class Waterway : MonoBehaviour
         {
             gameObject.tag = originalTag;
             Debug.Log($"{name} is unblocked (tag reset to {originalTag}).");
+
+            if (source)
+            {
+                Flood();
+                return;
+            }
 
             // After unblocking, try flooding again if any neighbors are flooded
             detector.ForEachNearbyBlock(block =>

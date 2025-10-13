@@ -9,6 +9,8 @@ TagManager:
   - Ground
   - Water
   - Target
+  - SeedAbility
+  - GliderAbility
   layers:
   - Default
   - TransparentFX

@@ -154,6 +154,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ThrowSeed"",
+                    ""type"": ""Button"",
+                    ""id"": ""25103db4-1743-44ad-ad75-7166223a572e"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -310,6 +319,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""action"": ""CycleRight"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""95cbb7e9-abca-4876-bdc3-e2270947fd7b"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ThrowSeed"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -395,6 +415,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Player_LockOn = m_Player.FindAction("LockOn", throwIfNotFound: true);
         m_Player_CycleLeft = m_Player.FindAction("CycleLeft", throwIfNotFound: true);
         m_Player_CycleRight = m_Player.FindAction("CycleRight", throwIfNotFound: true);
+        m_Player_ThrowSeed = m_Player.FindAction("ThrowSeed", throwIfNotFound: true);
         // CameraControls
         m_CameraControls = asset.FindActionMap("CameraControls", throwIfNotFound: true);
         m_CameraControls_MouseZoom = m_CameraControls.FindAction("MouseZoom", throwIfNotFound: true);
@@ -487,6 +508,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_LockOn;
     private readonly InputAction m_Player_CycleLeft;
     private readonly InputAction m_Player_CycleRight;
+    private readonly InputAction m_Player_ThrowSeed;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -526,6 +548,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/CycleRight".
         /// </summary>
         public InputAction @CycleRight => m_Wrapper.m_Player_CycleRight;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/ThrowSeed".
+        /// </summary>
+        public InputAction @ThrowSeed => m_Wrapper.m_Player_ThrowSeed;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -573,6 +599,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @CycleRight.started += instance.OnCycleRight;
             @CycleRight.performed += instance.OnCycleRight;
             @CycleRight.canceled += instance.OnCycleRight;
+            @ThrowSeed.started += instance.OnThrowSeed;
+            @ThrowSeed.performed += instance.OnThrowSeed;
+            @ThrowSeed.canceled += instance.OnThrowSeed;
         }
 
         /// <summary>
@@ -605,6 +634,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @CycleRight.started -= instance.OnCycleRight;
             @CycleRight.performed -= instance.OnCycleRight;
             @CycleRight.canceled -= instance.OnCycleRight;
+            @ThrowSeed.started -= instance.OnThrowSeed;
+            @ThrowSeed.performed -= instance.OnThrowSeed;
+            @ThrowSeed.canceled -= instance.OnThrowSeed;
         }
 
         /// <summary>
@@ -801,6 +833,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCycleRight(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "ThrowSeed" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnThrowSeed(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "CameraControls" which allows adding and removing callbacks.

@@ -72,6 +72,7 @@ public class LockOnManager : MonoBehaviour
         else
         {
             isLockedOn = false;
+            targets.Clear();
         }
     }
 

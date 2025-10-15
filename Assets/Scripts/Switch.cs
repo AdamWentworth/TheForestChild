@@ -3,7 +3,7 @@ using UnityEngine;
 public class Switch : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private TriggerDetector triggerDetector; // assign in Inspector
+    [SerializeField] public TriggerDetector triggerDetector; // assign in Inspector
     [SerializeField] private Soil targetSoil;                 // soil to seed
 
     [Header("Switch Settings")]

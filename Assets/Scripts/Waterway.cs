@@ -191,14 +191,14 @@ public class Waterway : MonoBehaviour
         {
             flooded = false;
             rend.material.color = new Color(0.87f, 0.72f, 0.53f, 1f);
-            Debug.Log($"{name} has dried!");
+            //Debug.Log($"{name} has dried!");
             OnDried?.Invoke(this); // notify neighbors
             detector.ForEachNearbyBlock(block =>
             {
                 if (block == null) return;
 
                 Waterway neighbor = block.GetComponent<Waterway>();
-                Debug.Log($"{neighbor} check dry condition");
+                //Debug.Log($"{neighbor} check dry condition");
                 if (neighbor != null && neighbor != this)
                 {
                     neighbor.CheckDryCondition();
@@ -209,11 +209,11 @@ public class Waterway : MonoBehaviour
 
     public void BlockWithDirt()
     {
-        Debug.Log($"{name} Block with Dirt!");
+        //Debug.Log($"{name} Block with Dirt!");
         if (gameObject.tag != "Dirt")
         {
             gameObject.tag = "Dirt";
-            Debug.Log($"{name} is blocked (tag changed to Dirt).");
+            //Debug.Log($"{name} is blocked (tag changed to Dirt).");
             Dry();
         }
     }
@@ -223,7 +223,7 @@ public class Waterway : MonoBehaviour
         if (gameObject.tag != originalTag)
         {
             gameObject.tag = originalTag;
-            Debug.Log($"{name} is unblocked (tag reset to {originalTag}).");
+            //Debug.Log($"{name} is unblocked (tag reset to {originalTag}).");
 
             if (source)
             {

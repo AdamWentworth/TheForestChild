@@ -11,12 +11,20 @@ public class DirtBlock : MonoBehaviour
 
     [Header("Dirt Properties")]
     public bool seeded = false;
+    public bool immovable = false; // NEW: cannot move or be picked up
 
     private void Awake()
     {
         detector = GetComponent<BlockDetector>();
         detector.SetTargetTag("Dirt");
         rb = GetComponent<Rigidbody>();
+
+        if (immovable && rb != null)
+        {
+            // Disable physics entirely
+            rb.isKinematic = true;
+            rb.detectCollisions = true; // keep collisions so it blocks movement
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -104,7 +112,7 @@ public class DirtBlock : MonoBehaviour
     private void CheckForSeededLine()
     {
         if (!seeded) return;
-
+        Debug.Log("Checking line");
         Vector3[] axes = { Vector3.right, Vector3.forward, Vector3.up };
 
         foreach (Vector3 dir in axes)
@@ -115,6 +123,7 @@ public class DirtBlock : MonoBehaviour
 
             if (line.Count >= 3)
             {
+                Debug.Log("Line found");
                 DestroyLine(line);
                 return; // Stop after destroying one line per event
             }
@@ -134,7 +143,7 @@ public class DirtBlock : MonoBehaviour
             float dist = diff.magnitude;
 
             // Roughly in the correct direction and within distance
-            if (Vector3.Dot(diff.normalized, direction) > 0.9f && dist <= maxDistance + 0.1f)
+            if (Vector3.Dot(diff.normalized, direction) > 0.7f && dist <= maxDistance + 0.1f)
             {
                 result.Add(dirt);
             }
@@ -150,5 +159,26 @@ public class DirtBlock : MonoBehaviour
             Debug.Log($"Destroying seeded dirt: {block.name}");
             Destroy(block.gameObject);
         }
+    }
+
+    /// <summary>
+    /// Public method to snap the block to a position, disable physics, and trigger line checks.
+    /// </summary>
+    public void SnapTo(Vector3 position)
+    {
+        if (immovable) return; // cannot move immovable blocks
+
+        transform.position = position;
+        transform.rotation = Quaternion.identity;
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        OnStoppedMoving(); // trigger line checks immediately
+        Debug.Log($"{name} snapped to position {position}");
     }
 }

@@ -3,32 +3,86 @@ using UnityEngine.AI;
 
 public class RandomMovement : MonoBehaviour
 {
-    public NavMeshAgent agent;
+    private NavMeshAgent agent;
+    private Animator anim;
  
     public float sphereRange;
     public float maxRange = 1.0f;
-
     public Transform centrePoint;
+
+    [Header("Patrol Settings")]
+    public float minStopTime = 1.0f;
+    public float maxStopTime = 3.0f;
+    public float minWalkTime = 2.0f;
+    public float maxWalkTime = 5.0f;
+
+    private bool isMoving = false;
+    private float actionTimer = 0f;
+    private float currentActionTime = 0f;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+        anim = GetComponent<Animator>();
+        
+        SetIdle();
     }
 
-    
     void Update()
     {
-        if(agent.remainingDistance <= agent.stoppingDistance)
+        actionTimer += Time.deltaTime;
+
+        if (isMoving)
         {
-            Vector3 point;
-            if (RandomPoint(centrePoint.position, sphereRange, out point))
+            if (agent.remainingDistance <= agent.stoppingDistance || actionTimer >= currentActionTime)
             {
-                Debug.DrawRay(point, Vector3.up, Color.blue, 1.0f);
-                agent.SetDestination(point);
+                SetIdle();
+            }
+        }
+        else
+        {
+            if (actionTimer >= currentActionTime)
+            {
+                SetRandomDestination();
             }
         }
 
+        UpdateAnimation();
     }
+
+    void SetIdle()
+    {
+        isMoving = false;
+        agent.isStopped = true;
+        actionTimer = 0f;
+        currentActionTime = Random.Range(minStopTime, maxStopTime);
+    }
+
+    void SetRandomDestination()
+    {
+        Vector3 point;
+        if (RandomPoint(centrePoint.position, sphereRange, out point))
+        {
+            Debug.DrawRay(point, Vector3.up, Color.blue, 1.0f);
+            agent.isStopped = false;
+            agent.SetDestination(point);
+            
+            isMoving = true;
+            actionTimer = 0f;
+            currentActionTime = Random.Range(minWalkTime, maxWalkTime);
+        }
+        else
+        {
+            actionTimer = currentActionTime - 0.5f;
+        }
+    }
+
+    void UpdateAnimation()
+    {
+        float speed = agent.velocity.magnitude;
+        anim.SetFloat("Speed", speed);
+    }
+
     bool RandomPoint(Vector3 center, float range, out Vector3 result)
     {
         // Documentation Example:

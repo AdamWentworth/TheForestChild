@@ -6,11 +6,14 @@ public class SimpleEnemyAI : MonoBehaviour
     public NavMeshAgent agent;
     public Transform player;
     public LayerMask whatIsGround, whatIsPlayer;
+    public float health = 10;
     
     [Header("Patrol")]
     public Vector3 walkPoint;
     private bool walkPointSet;
     public float walkPointRange;
+    private Animator anim;
+
     
     [Header("Attack")]
     public float timeBetweenAttacks;
@@ -23,6 +26,7 @@ public class SimpleEnemyAI : MonoBehaviour
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
         agent = GetComponent<NavMeshAgent>();
+        anim = GetComponent<Animator>();
     }
 
     private void Update()
@@ -33,6 +37,24 @@ public class SimpleEnemyAI : MonoBehaviour
         if (!playerInSightRange && !playerInAttackRange) Patrolling();
         if (playerInSightRange && !playerInAttackRange) ChasePlayer();
         if (playerInSightRange && playerInAttackRange) AttackPlayer();
+
+        UpdateAnimations();
+    }
+
+    private void UpdateAnimations()
+    {
+        float speed = agent.velocity.magnitude;
+        if (speed < 0.1f)
+        {
+            anim.SetFloat("Speed", 0f);
+        }
+        else
+        {
+            anim.SetFloat("Speed", speed);
+        }
+
+        float health = this.health;
+        anim.SetFloat("Health", health);
     }
 
     private void Patrolling()
@@ -68,6 +90,7 @@ public class SimpleEnemyAI : MonoBehaviour
     private void ChasePlayer()
     {
         agent.SetDestination(player.position);
+        anim.SetTrigger("Chasing");
     }
 
     private void AttackPlayer()
@@ -78,6 +101,7 @@ public class SimpleEnemyAI : MonoBehaviour
         if (!alreadyAttacked)
         {
             // Attack implementation (to be determined)
+            anim.SetTrigger("Attack");
             
             alreadyAttacked = true;
             Invoke(nameof(ResetAttack), timeBetweenAttacks);

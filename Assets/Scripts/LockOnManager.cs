@@ -9,7 +9,7 @@ public class LockOnManager : MonoBehaviour
     public Transform player;                 // Reference to player
     public float lockOnRadius = 12f;         // Area to search for targets
     public LayerMask targetLayer;            // Layer for targetable objects
-    public string targetTag = "Target";
+    public string[] targetTags;
 
     public List<Transform> targets = new List<Transform>();
     private int currentTargetIndex = 0;
@@ -61,11 +61,14 @@ public class LockOnManager : MonoBehaviour
 
             Collider[] hits = Physics.OverlapSphere(player.position, lockOnRadius, targetLayer);
 
-            foreach (Collider hit in hits)
+            foreach (string tag in targetTags)
             {
-                if (hit.CompareTag(targetTag) && !targets.Contains(hit.transform))
+                foreach (Collider hit in hits)
                 {
-                    targets.Add(hit.transform);
+                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform))
+                    {
+                        targets.Add(hit.transform);
+                    }
                 }
             }
         }

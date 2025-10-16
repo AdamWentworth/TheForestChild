@@ -186,4 +186,12 @@ public class DirtBlock : MonoBehaviour
         OnStoppedMoving(); // trigger line checks immediately
         Debug.Log($"{name} snapped to position {position}");
     }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Seed"))
+        {
+            Seed();
+        }
+    }
 }

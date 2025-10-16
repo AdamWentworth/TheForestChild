@@ -11,6 +11,7 @@ TagManager:
   - Target
   - SeedAbility
   - GliderAbility
+  - Seed
   layers:
   - Default
   - TransparentFX

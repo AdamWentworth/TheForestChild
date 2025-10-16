@@ -4,7 +4,8 @@ public class Log : MonoBehaviour
 {
     [Header("References")]
     public DirtBlock linkedDirtBlock; // assign in Inspector
-
+    private float threshold = 0.0001f; // velocity threshold to consider it "settled"
+    private bool physicsEnabled = false;
     private Rigidbody rb;
 
     private void Awake()
@@ -35,10 +36,25 @@ public class Log : MonoBehaviour
         // Restore physics
         if (rb != null)
         {
-            rb.isKinematic = false;
+            if (!physicsEnabled)
+            {
+                rb.isKinematic = false;
+                physicsEnabled = true;
+            }
             rb.detectCollisions = true;
         }
 
         Debug.Log($"{name}: linked dirt destroyed, physics restored!");
+    }
+
+    private void Update()
+    {
+        // Once it has fallen and nearly stopped, disable physics
+        //if (physicsEnabled && rb.linearVelocity.sqrMagnitude < threshold)
+        //{
+        //    rb.isKinematic = true;
+        //    physicsEnabled = false;
+        //    Debug.Log("Log has settled and physics disabled");
+        //}
     }
 }

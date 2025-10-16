@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 public class DirtBlock : MonoBehaviour
@@ -26,6 +27,18 @@ public class DirtBlock : MonoBehaviour
             rb.isKinematic = true;
             rb.detectCollisions = true; // keep collisions so it blocks movement
         }
+    }
+
+    private void Start()
+    {
+        StartCoroutine(DelayedInitialCheck());
+    }
+
+    private IEnumerator DelayedInitialCheck()
+    {
+        yield return null; // wait 1 frame
+        // Add already-overlapping neighbors
+        CheckForSeededLine();
     }
 
     private void OnTriggerEnter(Collider other)

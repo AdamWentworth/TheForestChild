@@ -37,9 +37,10 @@ public class Door : MonoBehaviour
     void Update()
     {
         // Check switch
-        if (linkedSwitch != null && linkedSwitch.triggerDetector.pressed)
+        if (linkedSwitch != null)
         {
-            targetOpen = true;
+            // Door now opens only if the switch has triggered
+            targetOpen = linkedSwitch.hasTriggered;
         }
 
         // Move towards the target position

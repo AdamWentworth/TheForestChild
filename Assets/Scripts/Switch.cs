@@ -9,12 +9,14 @@ public class Switch : MonoBehaviour
     [Header("Switch Settings")]
     [SerializeField] private bool oneTimeUse = true;          // optional: only trigger once
 
-    private bool hasTriggered = false;
+    public bool hasTriggered = false;
 
     void Update()
     {
-        // If trigger is pressed and not yet activated
-        if (triggerDetector != null && triggerDetector.pressed && !hasTriggered)
+        if (triggerDetector == null) return;
+
+        // --- Activate when pressed ---
+        if (triggerDetector.pressed && !hasTriggered)
         {
             if (targetSoil != null)
             {
@@ -22,8 +24,13 @@ public class Switch : MonoBehaviour
                 Debug.Log("SoilSwitch activated: Seeding soil!");
             }
 
-            if (oneTimeUse)
-                hasTriggered = true;
+            hasTriggered = true;
+        }
+        // --- Reset when released (if not one-time use) ---
+        else if (!triggerDetector.pressed && !oneTimeUse && hasTriggered)
+        {
+            hasTriggered = false;
+            Debug.Log("Switch reset — trigger released.");
         }
     }
 }

@@ -397,6 +397,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Switch (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6197263176765832682, guid: 6154e968223ddbc4aaf0139ad8a84291, type: 3}
+      propertyPath: oneTimeUse
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8185640826261529206, guid: 6154e968223ddbc4aaf0139ad8a84291, type: 3}
       propertyPath: m_LocalPosition.x
       value: 23.17
@@ -1825,6 +1829,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6355335334984033182, guid: dd9b972ad468a564b90f864cef085314, type: 3}
+      propertyPath: openSpeed
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 6355335334984033182, guid: dd9b972ad468a564b90f864cef085314, type: 3}
       propertyPath: linkedSwitch
       value: 

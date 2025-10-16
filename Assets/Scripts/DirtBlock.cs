@@ -18,6 +18,7 @@ public class DirtBlock : MonoBehaviour
         detector = GetComponent<BlockDetector>();
         detector.SetTargetTag("Dirt");
         rb = GetComponent<Rigidbody>();
+        rend = GetComponent<Renderer>();
 
         if (immovable && rb != null)
         {
@@ -66,6 +67,11 @@ public class DirtBlock : MonoBehaviour
 
     private void Update()
     {
+        // --- NEW: update color automatically when seeded ---
+        if (rend != null)
+        {
+            rend.material.color = seeded ? new Color(0f, 0.4f, 0f) : Color.Lerp(new Color(0.4f, 0.25f, 0f), Color.white, 0.2f);
+        }
         if (rb == null || !seeded) return;
 
         bool isMoving = rb.linearVelocity.sqrMagnitude > 0.01f;
@@ -102,7 +108,6 @@ public class DirtBlock : MonoBehaviour
     public void Seed()
     {
         seeded = true;
-        rend.material.color = Color.green;
         CheckForSeededLine();
     }
 

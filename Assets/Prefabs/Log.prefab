@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2659222852061296089}
   - component: {fileID: 4225834837118789951}
   - component: {fileID: 450167202236294540}
+  - component: {fileID: -4041527991391016344}
   m_Layer: 0
   m_Name: Log
   m_TagString: Untagged
@@ -138,3 +139,16 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 48
   m_CollisionDetection: 0
+--- !u!114 &-4041527991391016344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902592940646743172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96366eb6d87569c44a0434f11f42166b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  linkedDirtBlock: {fileID: 0}

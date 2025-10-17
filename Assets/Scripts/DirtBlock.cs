@@ -9,6 +9,7 @@ public class DirtBlock : MonoBehaviour
     private Rigidbody rb;
     private bool wasMoving = false;
     private Renderer rend;
+    public BlockSnap snapHelper; // assign when snapping the block
 
     [Header("Dirt Properties")]
     public bool seeded = false;
@@ -46,11 +47,8 @@ public class DirtBlock : MonoBehaviour
         Waterway water = other.GetComponent<Waterway>();
         if (water != null)
         {
-            Vector3 blockPos = RoundToGrid(transform.position);
-            Vector3 waterPos = RoundToGrid(other.transform.position);
-
-            // Only block if above and roughly aligned in X/Z
-            if (blockPos.y > waterPos.y && Mathf.Abs(blockPos.x - waterPos.x) < 0.1f && Mathf.Abs(blockPos.z - waterPos.z) < 0.1f)
+            // Check if this dirt block is above the waterway
+            if (transform.position.y > other.transform.position.y)
             {
                 water.BlockWithDirt();
             }
@@ -62,13 +60,7 @@ public class DirtBlock : MonoBehaviour
         Waterway water = other.GetComponent<Waterway>();
         if (water != null)
         {
-            Vector3 blockPos = RoundToGrid(transform.position);
-            Vector3 waterPos = RoundToGrid(other.transform.position);
-
-            if (Mathf.Abs(blockPos.x - waterPos.x) < 0.1f && Mathf.Abs(blockPos.z - waterPos.z) < 0.1f)
-            {
-                water.ResetToWater();
-            }
+            water.ResetToWater();
         }
     }
 
@@ -184,6 +176,12 @@ public class DirtBlock : MonoBehaviour
             foreach (var block in connected)
             {
                 Destroy(block.gameObject);
+
+                // Destroy associated snap helper if any
+                if (block.snapHelper != null)
+                {
+                    Destroy(block.snapHelper.gameObject);
+                }
             }
         }
     }
@@ -262,36 +260,36 @@ public class DirtBlock : MonoBehaviour
         );
     }
 
-    private List<DirtBlock> GetSeededInDirection(Vector3 direction, int maxDistance)
-    {
-        List<DirtBlock> result = new List<DirtBlock>();
+    //private List<DirtBlock> GetSeededInDirection(Vector3 direction, int maxDistance)
+    //{
+    //    List<DirtBlock> result = new List<DirtBlock>();
 
-        foreach (var block in detector.GetNearbyBlocks())
-        {
-            DirtBlock dirt = block.GetComponent<DirtBlock>();
-            if (dirt == null || !dirt.seeded || dirt == this) continue;
+    //    foreach (var block in detector.GetNearbyBlocks())
+    //    {
+    //        DirtBlock dirt = block.GetComponent<DirtBlock>();
+    //        if (dirt == null || !dirt.seeded || dirt == this) continue;
 
-            Vector3 diff = dirt.transform.position - transform.position;
-            float dist = diff.magnitude;
+    //        Vector3 diff = dirt.transform.position - transform.position;
+    //        float dist = diff.magnitude;
 
-            // Roughly in the correct direction and within distance
-            if (Vector3.Dot(diff.normalized, direction) > 0.7f && dist <= maxDistance + 0.15f)
-            {
-                result.Add(dirt);
-            }
-        }
+    //        // Roughly in the correct direction and within distance
+    //        if (Vector3.Dot(diff.normalized, direction) > 0.7f && dist <= maxDistance + 0.15f)
+    //        {
+    //            result.Add(dirt);
+    //        }
+    //    }
 
-        return result;
-    }
+    //    return result;
+    //}
 
-    private void DestroyLine(List<DirtBlock> line)
-    {
-        foreach (var block in line)
-        {
-            Debug.Log($"Destroying seeded dirt: {block.name}");
-            Destroy(block.gameObject);
-        }
-    }
+    //private void DestroyLine(List<DirtBlock> line)
+    //{
+    //    foreach (var block in line)
+    //    {
+    //        Debug.Log($"Destroying seeded dirt: {block.name}");
+    //        Destroy(block.gameObject);
+    //    }
+    //}
 
     /// <summary>
     /// Public method to snap the block to a position, disable physics, and trigger line checks.

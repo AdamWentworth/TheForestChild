@@ -22,6 +22,7 @@ public class BlockSnap : MonoBehaviour
         if (dirt.immovable) return;
 
         Vector3 targetPos = snapPoint != null ? snapPoint.position : transform.position;
+        dirt.snapHelper = this; // from BlockSnap script
         dirt.SnapTo(targetPos);
     }
 

@@ -8,6 +8,7 @@ public class Waterway : MonoBehaviour
     private string originalTag;
     private BlockDetector detector;
     private Renderer rend;
+    private Coroutine periodicDryCheckCoroutine;
 
     [Header("Water Properties")]
     public bool flooded = false;  // Is this block currently flooded?
@@ -148,6 +149,7 @@ public class Waterway : MonoBehaviour
         dryTimer = 0f;
         StopAllCoroutines();
         StartCoroutine(DryCountdown());
+        StartPeriodicDryCheck(); // start periodic dry check while dry
     }
 
     private IEnumerator DryCountdown()
@@ -165,6 +167,8 @@ public class Waterway : MonoBehaviour
     {
         if (!flooded)
         {
+            StopPeriodicDryCheck(); // stop periodic dry check while flooding
+
             // Cancel any existing flood coroutine
             if (floodCoroutine != null)
                 StopCoroutine(floodCoroutine);
@@ -204,6 +208,8 @@ public class Waterway : MonoBehaviour
                     neighbor.CheckDryCondition();
                 }
             });
+
+            StartPeriodicDryCheck(); // start dry updates
         }
     }
 
@@ -241,5 +247,52 @@ public class Waterway : MonoBehaviour
                 }
             });
         }
+    }
+
+    private void StartPeriodicDryCheck()
+    {
+        if (periodicDryCheckCoroutine == null)
+            periodicDryCheckCoroutine = StartCoroutine(PeriodicDryCheck());
+    }
+
+    private void StopPeriodicDryCheck()
+    {
+        if (periodicDryCheckCoroutine != null)
+        {
+            StopCoroutine(periodicDryCheckCoroutine);
+            periodicDryCheckCoroutine = null;
+        }
+    }
+
+    private IEnumerator PeriodicDryCheck()
+    {
+        while (!flooded)
+        {
+            // Check if any neighboring dirt blocks exist
+            bool hasNearbyDirt = false;
+            detector.ForEachNearbyBlock(block =>
+            {
+                if (block == null) return;
+                if (block.CompareTag("Dirt"))
+                    hasNearbyDirt = true;
+            });
+
+            if (!hasNearbyDirt)
+            {
+                // No dirt blocking, reset tag and attempt to flood
+                ResetToWater();
+                // No dirt blocking, check for connection to a source
+                if (IsConnectedToSource())
+                {
+                    Flood();
+                    yield break; // stop periodic check after flooding
+                }
+            }
+
+            // Check every 0.5 seconds (adjust as needed)
+            yield return new WaitForSeconds(1f);
+        }
+
+        periodicDryCheckCoroutine = null;
     }
 }

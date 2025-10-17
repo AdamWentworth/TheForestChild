@@ -131,7 +131,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.65
+  m_Radius: 0.7
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &7412549336994300332
 MonoBehaviour:
@@ -159,6 +159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   seeded: 0
+  immovable: 0
 --- !u!54 &-6506601601027248205
 Rigidbody:
   m_ObjectHideFlags: 0

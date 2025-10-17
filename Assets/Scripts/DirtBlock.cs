@@ -223,30 +223,26 @@ public class DirtBlock : MonoBehaviour
     {
         float epsilon = 0.2f; // tolerance for small float errors
 
-        // Round for easier readability
-        Vector3 roundedDiff = new Vector3(
-            Mathf.Round(diff.x * 1000f) / 1000f,
-            Mathf.Round(diff.y * 1000f) / 1000f,
-            Mathf.Round(diff.z * 1000f) / 1000f
+        // Compute adjacency distance based on average scale
+        float blockScale = Mathf.Max(transform.localScale.x, transform.localScale.y, transform.localScale.z);
+        float neighborScale = Mathf.Max(
+            neighborPos == null ? blockScale : 1f, // safeguard
+            blockScale
         );
 
-        bool adjacentXPos = Mathf.Abs(diff.x - 1f) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentXNeg = Mathf.Abs(diff.x + 1f) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentYPos = Mathf.Abs(diff.y - 1f) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentYNeg = Mathf.Abs(diff.y + 1f) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentZPos = Mathf.Abs(diff.z - 1f) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
-        bool adjacentZNeg = Mathf.Abs(diff.z + 1f) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
+        float unit = (blockScale + neighborScale) * 0.5f; // average side length
+        float expected = unit; // distance between centers of adjacent blocks
+
+        bool adjacentXPos = Mathf.Abs(diff.x - expected) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
+        bool adjacentXNeg = Mathf.Abs(diff.x + expected) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
+        bool adjacentYPos = Mathf.Abs(diff.y - expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
+        bool adjacentYNeg = Mathf.Abs(diff.y + expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
+        bool adjacentZPos = Mathf.Abs(diff.z - expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
+        bool adjacentZNeg = Mathf.Abs(diff.z + expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
 
         bool isAdjacent = adjacentXPos || adjacentXNeg || adjacentYPos || adjacentYNeg || adjacentZPos || adjacentZNeg;
 
-        //if (!isAdjacent)
-        //{
-        //    Debug.Log($"IsAdjacent FAILED between block {blockPos} and neighbor {neighborPos} | diff: {roundedDiff}");
-        //}
-        //else
-        //{
-        //    Debug.Log($"IsAdjacent PASSED between block {blockPos} and neighbor {neighborPos} | diff: {roundedDiff}");
-        //}
+        //Debug.Log($"IsAdjacent {(isAdjacent ? "PASSED" : "FAILED")} between {blockPos} and {neighborPos} | diff={diff} | expected={expected}");
 
         return isAdjacent;
     }

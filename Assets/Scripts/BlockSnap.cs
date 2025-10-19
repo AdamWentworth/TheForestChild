@@ -21,9 +21,16 @@ public class BlockSnap : MonoBehaviour
         // Only snap blocks that are not immovable
         if (dirt.immovable) return;
 
+        // --- Determine snap position & rotation ---
         Vector3 targetPos = snapPoint != null ? snapPoint.position : transform.position;
-        dirt.snapHelper = this; // from BlockSnap script
+        Quaternion targetRot = snapPoint != null ? snapPoint.rotation : transform.rotation;
+
+        // --- Assign reference and snap ---
+        dirt.snapHelper = this; // remember which snapper caught it
         dirt.SnapTo(targetPos);
+
+        // --- Apply rotation as well ---
+        dirt.transform.rotation = targetRot;
     }
 
     // Optional: allow releasing the block

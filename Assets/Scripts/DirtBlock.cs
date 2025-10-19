@@ -206,8 +206,8 @@ public class DirtBlock : MonoBehaviour
             Vector3 diff = b - a;
 
             //Debug.Log(block.name + " -> " + neighbor.name + " | diff=" + diff);
-
-            if (IsAdjacent(diff, block.transform.position, neighbor.transform.position))
+            
+            if (IsAdjacent(block.transform, neighbor.transform))
             {
                 //Debug.Log(block.name + " considers " + neighbor.name + " adjacent");
                 CollectConnectedSeededBlocks(neighbor, collected);
@@ -219,41 +219,40 @@ public class DirtBlock : MonoBehaviour
         }
     }
 
-    private bool IsAdjacent(Vector3 diff, Vector3 blockPos, Vector3 neighborPos)
+    private bool IsAdjacent(Transform block, Transform neighbor)
     {
-        float epsilon = 0.2f; // tolerance for small float errors
+        float epsilon = 0.3f;
 
-        // Compute adjacency distance based on average scale
-        float blockScale = Mathf.Max(transform.localScale.x, transform.localScale.y, transform.localScale.z);
-        float neighborScale = Mathf.Max(
-            neighborPos == null ? blockScale : 1f, // safeguard
-            blockScale
+        // Calculate the world-space difference
+        Vector3 diffWorld = neighbor.position - block.position;
+
+        // Convert it into the block's local space
+        Vector3 diffLocal = block.InverseTransformDirection(diffWorld);
+
+        // Average scale to determine expected spacing
+        float blockScale = Mathf.Max(block.localScale.x, block.localScale.y, block.localScale.z);
+        float neighborScale = Mathf.Max(neighbor.localScale.x, neighbor.localScale.y, neighbor.localScale.z);
+        float expected = (blockScale + neighborScale) * 0.5f;
+
+        // Round for stability
+        diffLocal = new Vector3(
+            Mathf.Round(diffLocal.x * 1000f) / 1000f,
+            Mathf.Round(diffLocal.y * 1000f) / 1000f,
+            Mathf.Round(diffLocal.z * 1000f) / 1000f
         );
 
-        float unit = (blockScale + neighborScale) * 0.5f; // average side length
-        float expected = unit; // distance between centers of adjacent blocks
-
-        bool adjacentXPos = Mathf.Abs(diff.x - expected) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentXNeg = Mathf.Abs(diff.x + expected) < epsilon && Mathf.Abs(diff.y) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentYPos = Mathf.Abs(diff.y - expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentYNeg = Mathf.Abs(diff.y + expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.z) < epsilon;
-        bool adjacentZPos = Mathf.Abs(diff.z - expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
-        bool adjacentZNeg = Mathf.Abs(diff.z + expected) < epsilon && Mathf.Abs(diff.x) < epsilon && Mathf.Abs(diff.y) < epsilon;
+        bool adjacentXPos = Mathf.Abs(diffLocal.x - expected) < epsilon && Mathf.Abs(diffLocal.y) < epsilon && Mathf.Abs(diffLocal.z) < epsilon;
+        bool adjacentXNeg = Mathf.Abs(diffLocal.x + expected) < epsilon && Mathf.Abs(diffLocal.y) < epsilon && Mathf.Abs(diffLocal.z) < epsilon;
+        bool adjacentYPos = Mathf.Abs(diffLocal.y - expected) < epsilon && Mathf.Abs(diffLocal.x) < epsilon && Mathf.Abs(diffLocal.z) < epsilon;
+        bool adjacentYNeg = Mathf.Abs(diffLocal.y + expected) < epsilon && Mathf.Abs(diffLocal.x) < epsilon && Mathf.Abs(diffLocal.z) < epsilon;
+        bool adjacentZPos = Mathf.Abs(diffLocal.z - expected) < epsilon && Mathf.Abs(diffLocal.x) < epsilon && Mathf.Abs(diffLocal.y) < epsilon;
+        bool adjacentZNeg = Mathf.Abs(diffLocal.z + expected) < epsilon && Mathf.Abs(diffLocal.x) < epsilon && Mathf.Abs(diffLocal.y) < epsilon;
 
         bool isAdjacent = adjacentXPos || adjacentXNeg || adjacentYPos || adjacentYNeg || adjacentZPos || adjacentZNeg;
 
-        //Debug.Log($"IsAdjacent {(isAdjacent ? "PASSED" : "FAILED")} between {blockPos} and {neighborPos} | diff={diff} | expected={expected}");
+        //Debug.Log($"IsAdjacent {(isAdjacent ? "PASSED" : "FAILED")} between {block.name} and {neighbor.name} | diffLocal={diffLocal} | expected={expected}");
 
         return isAdjacent;
-    }
-
-    private Vector3 RoundToGrid(Vector3 pos, float gridSize = 1f)
-    {
-        return new Vector3(
-            Mathf.Round(pos.x / gridSize) * gridSize,
-            Mathf.Round(pos.y / gridSize) * gridSize,
-            Mathf.Round(pos.z / gridSize) * gridSize
-        );
     }
 
     //private List<DirtBlock> GetSeededInDirection(Vector3 direction, int maxDistance)

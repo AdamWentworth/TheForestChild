@@ -98,7 +98,9 @@ public class Waterway : MonoBehaviour
 
     private void TryFloodFromNeighbor(Waterway neighbor)
     {
-        if (!flooded && transform.position.y <= neighbor.transform.position.y && gameObject.tag == originalTag)
+        float epsilon = 0.2f; // allow small height difference tolerance
+
+        if (!flooded && transform.position.y <= neighbor.transform.position.y + epsilon && gameObject.tag == originalTag)
         {
             Flood();
         }

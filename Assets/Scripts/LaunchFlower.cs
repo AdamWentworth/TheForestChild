@@ -27,6 +27,7 @@ public class LaunchFlower : MonoBehaviour
 
         if (playerRb != null)
         {
+            playerController.StopClimbing();
             StartCoroutine(LaunchPlayer(playerController, playerRb));
         }
     }

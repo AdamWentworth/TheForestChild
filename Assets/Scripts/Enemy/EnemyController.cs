@@ -1,0 +1,231 @@
+using UnityEngine;
+using UnityEngine.AI;
+using System.Collections;
+
+public class EnemyController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private Healthbar _healthBar;
+    public NavMeshAgent agent;
+    public Transform player;
+    public LayerMask whatIsGround, whatIsPlayer;
+    public Transform patrolCenter;
+
+    [Header("Combat")]
+    [SerializeField] private float _maxHealth = 15f;
+    private float _currentHealth;
+    public float sightRange = 10f;
+    public float attackRange = 3f;
+    public float timeBetweenAttacks = 2f;
+    
+    [Header("Patrol Settings")]
+    public float sphereRange = 10f;
+    public float maxRange = 1.0f;
+    public float minStopTime = 1.0f;
+    public float maxStopTime = 3.0f;
+    public float minWalkTime = 2.0f;
+    public float maxWalkTime = 5.0f;
+    
+    [Header("Death")]
+    public float deathAnimationTime = 2f;
+
+    private Animator anim;
+
+    private bool isDead = false;
+    private bool alreadyAttacked = false;
+    private bool isMoving = false;
+    private float actionTimer = 0f;
+    private float currentActionTime = 0f;
+    private bool playerInSightRange, playerInAttackRange;
+
+    // Animation hashes for better performance
+    private readonly int speedHash = Animator.StringToHash("Speed");
+    private readonly int deadHash = Animator.StringToHash("Dead");
+    private readonly int chasingHash = Animator.StringToHash("Chasing");
+    private readonly int attackHash = Animator.StringToHash("Attack");
+
+    private void Awake()
+    {
+        player = GameObject.FindGameObjectWithTag("Player").transform;
+        agent = GetComponent<NavMeshAgent>();
+        anim = GetComponent<Animator>();
+        
+        if (patrolCenter == null) patrolCenter = transform;
+    }
+
+    private void Start()
+    {
+        _currentHealth = _maxHealth;
+        _healthBar.UpdateHealthBar(_maxHealth, _currentHealth);
+
+        SetIdle();
+    }
+
+    private void Update()
+    {
+        if (isDead) return;
+
+        playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
+        playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
+
+        if (playerInSightRange && playerInAttackRange)
+        {
+            AttackPlayer();
+        }
+        else if (playerInSightRange && !playerInAttackRange)
+        {
+            ChasePlayer();
+        }
+        else
+        {
+            Patrol();
+        }
+
+        UpdateAnimation();
+        CheckHealth();
+    }
+
+    private void Patrol()
+    {
+        actionTimer += Time.deltaTime;
+
+        if (isMoving)
+        {
+            if (agent.remainingDistance <= agent.stoppingDistance || actionTimer >= currentActionTime)
+            {
+                SetIdle();
+            }
+        }
+        else
+        {
+            if (actionTimer >= currentActionTime)
+            {
+                SetRandomDestination();
+            }
+        }
+    }
+
+    private void SetIdle()
+    {
+        isMoving = false;
+        agent.isStopped = true;
+        actionTimer = 0f;
+        currentActionTime = Random.Range(minStopTime, maxStopTime);
+    }
+
+    private void SetRandomDestination()
+    {
+        Vector3 point;
+        if (RandomPoint(patrolCenter.position, sphereRange, out point))
+        {
+            agent.isStopped = false;
+            agent.SetDestination(point);
+            
+            isMoving = true;
+            actionTimer = 0f;
+            currentActionTime = Random.Range(minWalkTime, maxWalkTime);
+        }
+        else
+        {
+            actionTimer = currentActionTime - 0.5f;
+        }
+    }
+
+    private void ChasePlayer()
+    {
+        isMoving = true;
+        agent.isStopped = false;
+        
+        agent.SetDestination(player.position);
+        anim.SetTrigger(chasingHash);
+    }
+
+    private void AttackPlayer()
+    {
+        agent.isStopped = true;
+        transform.LookAt(player);
+
+        if (!alreadyAttacked)
+        {
+            anim.SetTrigger(attackHash);
+            
+            alreadyAttacked = true;
+            Invoke(nameof(ResetAttack), timeBetweenAttacks);
+        }
+    }
+
+    private void ResetAttack()
+    {
+        alreadyAttacked = false;
+    }
+
+    private void UpdateAnimation()
+    {
+        float speed = agent.velocity.magnitude;
+        anim.SetFloat(speedHash, speed);
+    }
+
+    private void CheckHealth()
+    {
+        if (_currentHealth <= 0 && !isDead)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        isDead = true;
+        
+        if (agent != null && agent.isActiveAndEnabled)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
+        
+        anim.SetTrigger(deadHash);
+        
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+            collider.enabled = false;
+        
+        CancelInvoke();
+        StartCoroutine(DestroyAfterDeath());
+    }
+
+    private IEnumerator DestroyAfterDeath()
+    {
+        yield return new WaitForSeconds(deathAnimationTime);
+        Destroy(gameObject);
+    }
+
+    private bool RandomPoint(Vector3 center, float range, out Vector3 result)
+    {
+        Vector3 randomPoint = center + Random.insideUnitSphere * range;
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(randomPoint, out hit, maxRange, NavMesh.AllAreas))
+        { 
+            result = hit.position;
+            return true;
+        }
+
+        result = Vector3.zero;
+        return false;
+    }
+
+    public void TakeDamage(float damage)
+    {
+        _currentHealth -= damage;
+        _healthBar.UpdateHealthBar(_maxHealth, _currentHealth);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, sightRange);
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, attackRange);
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(patrolCenter.position, sphereRange);
+    }
+}

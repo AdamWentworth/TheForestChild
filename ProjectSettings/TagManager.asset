@@ -13,6 +13,7 @@ TagManager:
   - GliderAbility
   - Seed
   - Climbable
+  - Enemy
   layers:
   - Default
   - TransparentFX

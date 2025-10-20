@@ -10,6 +10,7 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private float throwUpwardForce = 5f;
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
+    [SerializeField] private NemuPlayerController nemuPlayerController;
 
     private InputActions inputActions;
     private InputAction throwAction;
@@ -37,7 +38,7 @@ public class ThrowSeed : MonoBehaviour
 
     public void Throw()
     {
-        if (isThrowing) return;
+        if (isThrowing || nemuPlayerController.heldBlock != null) return;
         StartCoroutine(ThrowSeedRoutine());
     }
 

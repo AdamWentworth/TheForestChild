@@ -38,7 +38,7 @@ public class ThrowSeed : MonoBehaviour
 
     public void Throw()
     {
-        if (isThrowing || nemuPlayerController.heldBlock != null) return;
+        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding) return;
         StartCoroutine(ThrowSeedRoutine());
     }
 

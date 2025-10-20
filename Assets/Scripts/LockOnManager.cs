@@ -52,6 +52,8 @@ public class LockOnManager : MonoBehaviour
 
     private void Update()
     {
+        CleanDestroyedTargets();
+
         bool shouldLockOn = lockOnAction.ReadValue<float>() > 0.5f;
 
         if (shouldLockOn)
@@ -71,10 +73,22 @@ public class LockOnManager : MonoBehaviour
                     }
                 }
             }
+            if (CurrentTarget != null)
+            {
+                DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+                if (db != null && db.canvas != null)
+                    db.canvas.SetActive(true);
+            }
         }
         else
         {
             isLockedOn = false;
+            if (CurrentTarget != null)
+            {
+                DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+                if (db != null && db.canvas != null)
+                    db.canvas.SetActive(false);
+            }
             targets.Clear();
         }
     }
@@ -102,36 +116,88 @@ public class LockOnManager : MonoBehaviour
             return distA.CompareTo(distB);
         });
         currentTargetIndex = 0;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(true);
+        }
     }
 
     // Cycle to next target
     public void NextTarget()
     {
         if (targets.Count == 0) return;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(false);
+        }
         currentTargetIndex = (currentTargetIndex + 1) % targets.Count;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(true);
+        }
     }
 
     // Cycle to previous target
     public void PreviousTarget()
     {
         if (targets.Count == 0) return;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(false);
+        }
         currentTargetIndex--;
         if (currentTargetIndex < 0) currentTargetIndex = targets.Count - 1;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(true);
+        }
     }
 
     // Call when trigger is pressed
     public void LockOnClosestTarget()
     {
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(false);
+        }
         UpdateTargets();
-    }
-
-    // Optional: clear lock-on
-    public void ClearLockOn()
-    {
-        targets.Clear();
-        currentTargetIndex = 0;
+        if (CurrentTarget != null)
+        {
+            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
+            if (db != null && db.canvas != null)
+                db.canvas.SetActive(true);
+        }
     }
 
     public bool IsLockedOn() => isLockedOn;
+
+    private void CleanDestroyedTargets()
+    {
+        // Remove any targets that have been destroyed
+        targets.RemoveAll(t => t == null);
+
+        // Clamp currentTargetIndex so it doesn't go out of bounds
+        if (targets.Count == 0)
+        {
+            currentTargetIndex = 0;
+            isLockedOn = false;
+        }
+        else
+        {
+            currentTargetIndex = Mathf.Clamp(currentTargetIndex, 0, targets.Count - 1);
+        }
+    }
 
 }

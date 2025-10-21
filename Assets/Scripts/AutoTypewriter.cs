@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement; // <-- added
 
 public class AutoTypewriter : MonoBehaviour
 {
@@ -9,7 +11,7 @@ public class AutoTypewriter : MonoBehaviour
     public TMP_Text textBox;
 
     [Header("Speaker UI")]
-    public TMP_Text speakerLabel;          // name tag (top-right of the frame)
+    public TMP_Text speakerLabel; // name tag (top-right of the frame)
     [Tooltip("How many leading lines belong to Speaker A. Remaining lines belong to Speaker B.")]
     public int firstSpeakerLines = 5;
 
@@ -35,8 +37,8 @@ public class AutoTypewriter : MonoBehaviour
     public RectTransform frame; // only needed if you enable either toggle below
 
     [Header("Layout control")]
-    public bool reparentUnderFrame = false;       // OFF = leave hierarchy alone
-    public bool configureRectTransform = false;   // OFF = leave RectTransform alone
+    public bool reparentUnderFrame = false; // OFF = leave hierarchy alone
+    public bool configureRectTransform = false; // OFF = leave RectTransform alone
     public Vector4 padding = new Vector4(240,160,40,40); // L,T,R,B (only used if configureRectTransform = true)
 
     [Header("Timing")]
@@ -47,9 +49,30 @@ public class AutoTypewriter : MonoBehaviour
     [Header("Stability")]
     public bool preserveHorizontalCenter = false;
 
+    [Header("Integration (optional)")]
+    [Tooltip("If true, invokes onLineStart when a new line begins.")]
+    public bool emitSlideEvents = true;
+    [Tooltip("Invoked with the line index whenever a new line begins.")]
+    public UnityEvent<int> onLineStart;
+
+    [Header("After Narration")]
+    [Tooltip("Automatically load another scene when narration completes.")]
+    public bool autoLoadNextScene = true;
+    [Tooltip("Scene name to load after narration (must be in Build Settings).")]
+    public string nextSceneName = "Treehub";
+    [Tooltip("Delay before loading the next scene, to allow last crossfade/music tail.")]
+    public float loadNextSceneDelay = 0.75f;
+    [Tooltip("Invoked when narration fully completes (before scene load).")]
+    public UnityEvent onNarrationComplete;
+
     void Awake()
     {
-        if (textBox == null) { Debug.LogError("Assign textBox (TMP_Text)."); enabled = false; return; }
+        if (textBox == null)
+        {
+            Debug.LogError("Assign textBox (TMP_Text).");
+            enabled = false;
+            return;
+        }
         ApplyFonts(); // early
     }
 
@@ -68,54 +91,50 @@ public class AutoTypewriter : MonoBehaviour
     }
 
     void ApplyFonts()
-{
-    // Helper to add unique fallbacks to a font asset's fallback table
-    void AddFallbacksTo(TMP_FontAsset target)
     {
-        if (target == null || fallbackFonts == null) return;
-        var table = target.fallbackFontAssetTable;
-        if (table == null) return;
-
-        foreach (var f in fallbackFonts)
+        // Helper to add unique fallbacks to a font asset's fallback table
+        void AddFallbacksTo(TMP_FontAsset target)
         {
-            if (f == null) continue;
-            if (!table.Contains(f)) table.Add(f);
+            if (target == null || fallbackFonts == null) return;
+            var table = target.fallbackFontAssetTable;
+            if (table == null) return;
+            foreach (var f in fallbackFonts)
+            {
+                if (f == null) continue;
+                if (!table.Contains(f)) table.Add(f);
+            }
+        }
+
+        var globalFallbacks = TMP_Settings.fallbackFontAssets;
+        if (globalFallbacks != null && fallbackFonts != null)
+        {
+            foreach (var f in fallbackFonts)
+            {
+                if (f == null) continue;
+                if (!globalFallbacks.Contains(f)) globalFallbacks.Insert(0, f);
+            }
+        }
+
+        if (narrationFont)
+        {
+            textBox.font = narrationFont;
+            textBox.fontSharedMaterial = narrationFont.material;
+            textBox.fontMaterial = narrationFont.material;
+            AddFallbacksTo(narrationFont);
+        }
+
+        if (speakerLabel)
+        {
+            var labelAsset = speakerLabelFont ? speakerLabelFont : narrationFont;
+            if (labelAsset)
+            {
+                speakerLabel.font = labelAsset;
+                speakerLabel.fontSharedMaterial = labelAsset.material;
+                speakerLabel.fontMaterial = labelAsset.material;
+                AddFallbacksTo(labelAsset);
+            }
         }
     }
-
-    // Also push to TMP Settings *static* fallback list so missing glyphs don't jump to Liberation
-    // Older TMP exposes fallbackFontAssets as a static List<TMP_FontAsset> on TMP_Settings
-    var globalFallbacks = TMP_Settings.fallbackFontAssets;  // <-- static access fixes CS0176
-    if (globalFallbacks != null && fallbackFonts != null)
-    {
-        foreach (var f in fallbackFonts)
-        {
-            if (f == null) continue;
-            if (!globalFallbacks.Contains(f))
-                globalFallbacks.Insert(0, f); // prefer ours first
-        }
-    }
-
-    if (narrationFont)
-    {
-        textBox.font = narrationFont;
-        textBox.fontSharedMaterial = narrationFont.material;
-        textBox.fontMaterial = narrationFont.material;
-        AddFallbacksTo(narrationFont);
-    }
-
-    if (speakerLabel)
-    {
-        var labelAsset = speakerLabelFont ? speakerLabelFont : narrationFont;
-        if (labelAsset)
-        {
-            speakerLabel.font = labelAsset;
-            speakerLabel.fontSharedMaterial = labelAsset.material;
-            speakerLabel.fontMaterial = labelAsset.material;
-            AddFallbacksTo(labelAsset);
-        }
-    }
-}
 
     void Start()
     {
@@ -131,7 +150,12 @@ public class AutoTypewriter : MonoBehaviour
                     var t = canvas.transform.Find("TextFrame");
                     if (t != null) frame = t as RectTransform;
                 }
-                if (frame == null) { Debug.LogError("Enable reparentUnderFrame requires 'frame' assigned."); enabled = false; return; }
+                if (frame == null)
+                {
+                    Debug.LogError("Enable reparentUnderFrame requires 'frame' assigned.");
+                    enabled = false;
+                    return;
+                }
             }
             tr.SetParent(frame, worldPositionStays: true);
         }
@@ -140,9 +164,9 @@ public class AutoTypewriter : MonoBehaviour
         {
             tr.anchorMin = new Vector2(0f, 0f);
             tr.anchorMax = new Vector2(1f, 1f);
-            tr.pivot     = new Vector2(0f, 1f);
-            tr.offsetMin = new Vector2(padding.x, padding.w);     // (L, B)
-            tr.offsetMax = new Vector2(-padding.z, -padding.y);   // (-R, -T)
+            tr.pivot = new Vector2(0f, 1f);
+            tr.offsetMin = new Vector2(padding.x, padding.w); // (L, B)
+            tr.offsetMax = new Vector2(-padding.z, -padding.y); // (-R, -T)
             tr.anchoredPosition = Vector2.zero;
             tr.localScale = Vector3.one;
         }
@@ -168,9 +192,15 @@ public class AutoTypewriter : MonoBehaviour
 
             ApplySpeakerForLine(i);
 
+            if (emitSlideEvents) onLineStart?.Invoke(i);
+
             if (string.IsNullOrWhiteSpace(line) || line.Trim() == "—")
             {
-                if (clearBetweenLines) { textBox.text = ""; textBox.maxVisibleCharacters = 0; }
+                if (clearBetweenLines)
+                {
+                    textBox.text = "";
+                    textBox.maxVisibleCharacters = 0;
+                }
                 yield return new WaitForSeconds(holdAfterLine * 1.5f);
                 continue;
             }
@@ -184,6 +214,27 @@ public class AutoTypewriter : MonoBehaviour
                 textBox.maxVisibleCharacters = 0;
             }
         }
+
+        // ======= END OF NARRATION =======
+        onNarrationComplete?.Invoke();
+
+        if (autoLoadNextScene && !string.IsNullOrEmpty(nextSceneName))
+        {
+            if (loadNextSceneDelay > 0f)
+                yield return new WaitForSeconds(loadNextSceneDelay);
+
+            // Avoid double-load if someone also hooked the event to load
+            if (!IsCurrentScene(nextSceneName))
+            {
+                SceneManager.LoadScene(nextSceneName);
+            }
+        }
+    }
+
+    static bool IsCurrentScene(string sceneName)
+    {
+        var active = SceneManager.GetActiveScene();
+        return active.IsValid() && active.name == sceneName;
     }
 
     void ApplySpeakerForLine(int lineIndex)
@@ -207,7 +258,6 @@ public class AutoTypewriter : MonoBehaviour
     {
         textBox.text = full;
         textBox.ForceMeshUpdate();
-
         int total = textBox.textInfo.characterCount;
         textBox.maxVisibleCharacters = 0;
 
@@ -216,7 +266,7 @@ public class AutoTypewriter : MonoBehaviour
             textBox.maxVisibleCharacters = i;
             yield return new WaitForSeconds(charDelay);
         }
-
         textBox.maxVisibleCharacters = total;
+        yield break;
     }
 }

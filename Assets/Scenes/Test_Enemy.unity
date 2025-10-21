@@ -346,6 +346,10 @@ PrefabInstance:
       propertyPath: patrolCenter
       value: 
       objectReference: {fileID: 1584363612}
+    - target: {fileID: 431213846804978007, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5572779666037620316, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
       propertyPath: m_Name
       value: Spider1
@@ -360,7 +364,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5572779666037973628, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 16.33
       objectReference: {fileID: 0}
     - target: {fileID: 5572779666037973628, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
       propertyPath: m_LocalRotation.w

@@ -2,9 +2,11 @@ using UnityEngine;
 
 public class EnemyHitbox : MonoBehaviour
 {
+    [Header("Knockback Settings")]
     public float contactKnockbackForce = 6f;
     public float contactStunDuration = 0.5f;
     public float contactCooldown = 1f;
+    public float verticalKnockbackMultiplier = 0.3f;
 
     private float lastContact = 0f;
 
@@ -12,12 +14,18 @@ public class EnemyHitbox : MonoBehaviour
     {
         if (other.gameObject.CompareTag("Player") && Time.time >= lastContact + contactCooldown)
         {
-            Vector3 knockbackDirection = (other.gameObject.transform.position - transform.position).normalized;
-            Rigidbody playerRb = other.GetComponent<Rigidbody>();
-            playerRb.AddForce(Vector3.up * 10f, ForceMode.Impulse);
+            NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
+            if (playerController != null && !playerController.IsStunned())
+            {
+                Vector3 knockbackDirection = (other.transform.position - transform.position).normalized;
+                knockbackDirection.y = verticalKnockbackMultiplier;
+                knockbackDirection = knockbackDirection.normalized;
 
-            lastContact = Time.time;
-            Debug.Log("Player hit by enemy!");
+                playerController.ApplyKnockback(knockbackDirection, contactKnockbackForce, contactStunDuration);
+
+                lastContact = Time.time;
+                Debug.Log("Player hit by enemy! Applying knockback and stun.");
+            }
         }
     }
 }

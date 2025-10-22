@@ -897,6 +897,77 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 830642ed947d2a4458c7c7037a95e3ff, type: 3}
   - {fileID: 21300000, guid: b1f9d02162591d0409ef631016161bfb, type: 3}
   - {fileID: 21300000, guid: 6648dcb32f2794f4dbef503336d7a629, type: 3}
+  panSettings:
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: -15, y: -15}
+    endXY: {x: 15, y: 15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 1.2
+    endZoom: 1.2
+    useCustomXY: 1
+    startXY: {x: -20, y: 100}
+    endXY: {x: 80, y: 100}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: 15, y: -5}
+    endXY: {x: -15, y: 15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: -15, y: 15}
+    endXY: {x: 50, y: -15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: 100, y: 100}
+    endXY: {x: -100, y: 80}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: 15, y: 15}
+    endXY: {x: -15, y: -15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: 15, y: 15}
+    endXY: {x: -15, y: -15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: 15, y: 10}
+    endXY: {x: -15, y: 15}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 0
+    endZoom: 0
+    useCustomXY: 1
+    startXY: {x: -15, y: 20}
+    endXY: {x: 15, y: 30}
+    direction: {x: 0, y: 0}
+  - enabled: 1
+    startZoom: 1.5
+    endZoom: 1.5
+    useCustomXY: 1
+    startXY: {x: 0, y: 100}
+    endXY: {x: -200, y: 80}
+    direction: {x: 0, y: 0}
   whenMissing: 0
   imageA: {fileID: 1898065515}
   imageB: {fileID: 629603329}
@@ -905,9 +976,6 @@ MonoBehaviour:
   matchNativeSize: 0
   panDuration: 12
   overfill: 1.12
-  zoomRange: {x: 1.05, y: 1.2}
-  randomizeDirection: 1
-  fixedDirection: {x: 1, y: 0}
 --- !u!1 &1405953761
 GameObject:
   m_ObjectHideFlags: 0

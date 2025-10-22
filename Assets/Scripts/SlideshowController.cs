@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +10,9 @@ public class SlideshowController : MonoBehaviour
     [Tooltip("Slide i is shown when line i starts.")]
     public Sprite[] slides;
 
+    [Tooltip("Per-slide pan/zoom. Index aligns with Slides.")]
+    [SerializeField] public PanSetting[] panSettings; // single definition
+
     [Tooltip("What to do if a line index exceeds slides length.")]
     public MissingSlidePolicy whenMissing = MissingSlidePolicy.RepeatLast;
 
@@ -22,8 +24,7 @@ public class SlideshowController : MonoBehaviour
     [Header("Transition")]
     [Min(0f)] public float crossfadeSeconds = 0.25f; // 0 = instant
 
-    // These two remain for backward compatibility but are ignored by ApplySpriteSettings,
-    // because Ken Burns "cover" sizing is managed by RectTransform animation.
+    // These remain for backward compatibility but are ignored by ApplySpriteSettings.
     public bool preserveAspect = true;
     public bool matchNativeSize = false;
 
@@ -34,14 +35,19 @@ public class SlideshowController : MonoBehaviour
     [Tooltip("Extra scale to guarantee coverage while panning (e.g., 1.12 = 12% overfill).")]
     [Min(1f)] public float overfill = 1.12f;
 
-    [Tooltip("Random zoom in/out range. Values are multipliers applied to the base cover scale.")]
-    public Vector2 zoomRange = new Vector2(1.00f, 1.01f); // ↓ reduced zoom (was 1.05–1.20)
+    [System.Serializable]
+    public struct PanSetting
+    {
+        public bool enabled;
+        public float startZoom;
+        public float endZoom;
 
-    [Tooltip("Pick random directions: horizontal, vertical, or diagonal.")]
-    public bool randomizeDirection = true;
+        public bool useCustomXY;
+        public Vector2 startXY;
+        public Vector2 endXY;
 
-    [Tooltip("Fixed direction when randomizeDirection = false.")]
-    public Vector2 fixedDirection = new Vector2(1f, 0f); // left->right by default
+        public Vector2 direction; // legacy fallback
+    }
 
     // internal
     Image _front;   // currently visible
@@ -51,7 +57,6 @@ public class SlideshowController : MonoBehaviour
 
     // pan/zoom internals
     Coroutine _animA, _animB;
-    System.Random _rng = new System.Random();
 
     void Awake()
     {
@@ -65,8 +70,10 @@ public class SlideshowController : MonoBehaviour
     // Hook this to AutoTypewriter.onLineStart (UnityEvent<int>)
     public void OnLineStart(int lineIndex)
     {
-        var s = ResolveSprite(lineIndex);
-        if (lineIndex == _lastIndex && s == _front.sprite) return;
+        int effectiveIndex;
+        var s = ResolveSprite(lineIndex, out effectiveIndex);
+
+        if (lineIndex == _lastIndex && _front != null && _front.sprite == s) return;
         _lastIndex = lineIndex;
 
         if (_xfade != null) StopCoroutine(_xfade);
@@ -75,29 +82,39 @@ public class SlideshowController : MonoBehaviour
         if (_animA != null) { StopCoroutine(_animA); _animA = null; }
         if (_animB != null) { StopCoroutine(_animB); _animB = null; }
 
+        // Resolve per-slide pan setting (may be disabled or missing)
+        PanSetting? spec = ResolvePanSetting(effectiveIndex);
+
         if (crossfadeSeconds <= 0f)
         {
             // instant swap
-            _front.sprite = s;
-            ApplySpriteSettings(_front);
-            SetImageVisible(_front, s ? 1f : 0f);
-            SetImageVisible(_back, 0f);
+            if (_front != null)
+            {
+                _front.sprite = s;
+                ApplySpriteSettings(_front);
+                SetImageVisible(_front, s != null ? 1f : 0f);
+            }
+            if (_back != null) SetImageVisible(_back, 0f);
 
-            // Start Ken Burns on the visible image
-            if (s) _animA = StartCoroutine(KenBurns(_front, panDuration));
+            // Start Ken Burns on the visible image if enabled
+            if (s != null && spec.HasValue && spec.Value.enabled && _front != null)
+                _animA = StartCoroutine(KenBurns(_front, panDuration, spec.Value));
             return;
         }
 
         // prepare back
-        _back.sprite = s;
-        ApplySpriteSettings(_back);
-        SetImageVisible(_back, s ? 0f : 0f);
+        if (_back != null)
+        {
+            _back.sprite = s;
+            ApplySpriteSettings(_back);
+            SetImageVisible(_back, 0f);
+        }
 
         // Start Ken Burns on the image that’s fading in so motion is already happening
-        if (s)
+        if (s != null && spec.HasValue && spec.Value.enabled && _back != null)
         {
-            if (_back == imageA) _animA = StartCoroutine(KenBurns(_back, panDuration));
-            else                 _animB = StartCoroutine(KenBurns(_back, panDuration));
+            if (_back == imageA) _animA = StartCoroutine(KenBurns(_back, panDuration, spec.Value));
+            else                 _animB = StartCoroutine(KenBurns(_back, panDuration, spec.Value));
         }
 
         _xfade = StartCoroutine(Crossfade(_front, _back, crossfadeSeconds));
@@ -106,34 +123,54 @@ public class SlideshowController : MonoBehaviour
         var tmp = _front; _front = _back; _back = tmp;
 
         // Ensure the now-visible front keeps animating; restart if needed
-        if (_front && _front.sprite)
+        if (_front != null && _front.sprite != null)
         {
             bool haveAnim = (_front == imageA && _animA != null) || (_front == imageB && _animB != null);
-            if (!haveAnim)
+            if (!haveAnim && spec.HasValue && spec.Value.enabled)
             {
-                var c = StartCoroutine(KenBurns(_front, panDuration));
+                var c = StartCoroutine(KenBurns(_front, panDuration, spec.Value));
                 if (_front == imageA) _animA = c; else _animB = c;
             }
         }
     }
 
-    Sprite ResolveSprite(int index)
+    Sprite ResolveSprite(int index, out int effectiveIndex)
     {
+        effectiveIndex = -1;
         if (slides == null || slides.Length == 0) return null;
 
-        if (index >= 0 && index < slides.Length) return slides[index];
+        if (index >= 0 && index < slides.Length) { effectiveIndex = index; return slides[index]; }
 
         switch (whenMissing)
         {
             case MissingSlidePolicy.RepeatLast:
+                effectiveIndex = slides.Length - 1;
                 return slides[slides.Length - 1];
             case MissingSlidePolicy.Transparent:
+                effectiveIndex = -1; // no pan mapping
                 return null;
             case MissingSlidePolicy.ClampToFirst:
+                effectiveIndex = 0;
                 return slides[0];
             default:
+                effectiveIndex = -1;
                 return null;
         }
+    }
+
+    PanSetting? ResolvePanSetting(int effectiveIndex)
+    {
+        if (effectiveIndex < 0) return null;
+        if (panSettings == null || effectiveIndex >= panSettings.Length) return null;
+
+        var ps = panSettings[effectiveIndex];
+        if (!ps.enabled) return null;
+
+        // Normalize direction; if nearly zero, treat as no pan (but still allow pure zoom if start!=end).
+        var d = ps.direction;
+        ps.direction = (d.sqrMagnitude > 1e-6f) ? d.normalized : Vector2.zero;
+
+        return ps;
     }
 
     IEnumerator Crossfade(Image from, Image to, float seconds)
@@ -141,62 +178,54 @@ public class SlideshowController : MonoBehaviour
         float t = 0f;
 
         // ensure starting alphas
-        float startFrom = from && from.sprite ? 1f : 0f;
-        float startTo   = to   && to.sprite   ? 0f : 0f;
+        float startFrom = (from != null && from.sprite != null) ? 1f : 0f;
+        float startTo   = 0f;
 
         SetImageVisible(from, startFrom);
         SetImageVisible(to,   startTo);
 
         // if target sprite is null, just fade out the 'from'
-        bool fadeInTo = to && to.sprite != null;
+        bool fadeInTo = (to != null && to.sprite != null);
 
         while (t < seconds)
         {
             t += Time.deltaTime;
             float u = Mathf.Clamp01(t / seconds);
 
-            if (from) SetImageVisible(from, Mathf.Lerp(startFrom, 0f, u));
-            if (fadeInTo && to) SetImageVisible(to, Mathf.Lerp(startTo, 1f, u));
+            if (from != null) SetImageVisible(from, Mathf.Lerp(startFrom, 0f, u));
+            if (fadeInTo && to != null) SetImageVisible(to, Mathf.Lerp(startTo, 1f, u));
 
             yield return null;
         }
 
-        if (from) SetImageVisible(from, 0f);
-        if (to)   SetImageVisible(to, fadeInTo ? 1f : 0f);
+        if (from != null) SetImageVisible(from, 0f);
+        if (to   != null) SetImageVisible(to, fadeInTo ? 1f : 0f);
         _xfade = null;
     }
 
     void SetImageVisible(Image img, float a)
     {
-        if (!img) return;
+        if (img == null) return;
         var c = img.color; c.a = a; img.color = c;
     }
 
     void ApplySpriteSettings(Image img)
     {
-        if (!img) return;
-        if (img.sprite == null)
-        {
-            // Transparent
-            return;
-        }
+        if (img == null || img.sprite == null) return;
 
-        // IMPORTANT: Force settings for Ken Burns "cover" sizing.
-        // We manage size/position via RectTransform; do not rely on preserveAspect/native size.
+        // Force settings for Ken Burns "cover" sizing.
         img.preserveAspect = false;
         img.type = Image.Type.Simple;
-        // Do NOT call SetNativeSize.
     }
 
     void EnsureTargets()
     {
-        if (imageA && imageB) return;
+        if (imageA != null && imageB != null) return;
 
         // Try to auto-setup from a single Image on this GameObject
         var selfImg = GetComponent<Image>();
-        if (selfImg != null && (imageA == null && imageB == null))
+        if (selfImg != null && imageA == null && imageB == null)
         {
-            // Use self as A; create a child for B
             imageA = selfImg;
             imageB = CreateOverlayImage("Slideshow_ImageB", imageA);
             return;
@@ -213,7 +242,7 @@ public class SlideshowController : MonoBehaviour
 
         // As a last resort, if we at least have a RectTransform, create both
         var rt = GetComponent<RectTransform>();
-        if (rt)
+        if (rt != null)
         {
             imageA = CreateOverlayImage("Slideshow_ImageA", null);
             imageB = CreateOverlayImage("Slideshow_ImageB", imageA);
@@ -235,7 +264,7 @@ public class SlideshowController : MonoBehaviour
         rt.anchoredPosition = Vector2.zero;
         rt.sizeDelta = Vector2.zero;
 
-        if (copyLayoutFrom)
+        if (copyLayoutFrom != null)
         {
             img.raycastTarget = copyLayoutFrom.raycastTarget;
             img.type = copyLayoutFrom.type;
@@ -243,18 +272,34 @@ public class SlideshowController : MonoBehaviour
             img.material = copyLayoutFrom.material;
         }
 
-        // Ensure correct draw order: the later sibling renders on top
         go.transform.SetAsLastSibling();
         return img;
     }
 
-    IEnumerator KenBurns(Image img, float duration)
+    IEnumerator KenBurns(Image img, float duration, PanSetting spec)
     {
-        if (!img || img.sprite == null) yield break;
+        if (img == null || img.sprite == null) yield break;
+
+        // If spec disabled or has no motion (no pan and no zoom change), do nothing.
+        bool noZoomChange = Mathf.Approximately(spec.startZoom, spec.endZoom);
+        bool noPan;
+
+        if (spec.useCustomXY)
+        {
+            // Pan occurs only if startXY != endXY
+            noPan = (spec.startXY - spec.endXY).sqrMagnitude < 1e-6f;
+        }
+        else
+        {
+            // Legacy direction-based pan
+            noPan = spec.direction.sqrMagnitude < 1e-6f;
+        }
+
+        if (noZoomChange && noPan) yield break;
 
         var rt = img.rectTransform;
-        var view = (RectTransform)transform; // slideshow controller rect
-        if (!view) yield break;
+        var view = GetComponent<RectTransform>(); // slideshow controller rect
+        if (view == null) yield break;
 
         // Compute base "cover" scale in pixels
         Vector2 viewSize = view.rect.size;                    // target (screen) size in px
@@ -264,45 +309,56 @@ public class SlideshowController : MonoBehaviour
         float cover = Mathf.Max(viewSize.x / spritePx.x, viewSize.y / spritePx.y);
         cover *= overfill; // ensure we can pan without exposing edges
 
-        // Pick zoom in/out (reduced range)
-        float startZoom = Mathf.Lerp(zoomRange.x, zoomRange.y, (float)_rng.NextDouble());
-        float endZoom   = Mathf.Lerp(zoomRange.x, zoomRange.y, (float)_rng.NextDouble());
+        float s0 = cover * Mathf.Max(0.0001f, spec.startZoom <= 0f ? 1f : spec.startZoom);
+        float s1 = cover * Mathf.Max(0.0001f, spec.endZoom   <= 0f ? 1f : spec.endZoom);
 
-        float s0 = cover * startZoom;
-        float s1 = cover * endZoom;
+        Vector2 dir = (spec.direction.sqrMagnitude > 1e-6f) ? spec.direction.normalized : Vector2.zero;
 
-        // Choose direction
-        Vector2 dir = randomizeDirection ? RandomDirection() : fixedDirection.normalized;
-        if (dir.sqrMagnitude < 1e-4f) dir = new Vector2(1f, 0f); // fallback
-
-        // Compute max offsets so the image always covers at each endpoint
-        // At scale s, the image size = spritePx * s. The max center offset in each axis is (imgSize - viewSize)/2.
+        // Compute allowable max offsets at each endpoint (to preserve coverage)
         Vector2 maxOff0 = 0.5f * (spritePx * s0 - viewSize);
         Vector2 maxOff1 = 0.5f * (spritePx * s1 - viewSize);
         maxOff0 = new Vector2(Mathf.Max(0, maxOff0.x), Mathf.Max(0, maxOff0.y));
         maxOff1 = new Vector2(Mathf.Max(0, maxOff1.x), Mathf.Max(0, maxOff1.y));
 
-        // Use the smaller allowable offset across endpoints to be safe for the whole path
-        Vector2 maxOff = new Vector2(Mathf.Min(maxOff0.x, maxOff1.x), Mathf.Min(maxOff0.y, maxOff1.y));
+        // Use the smaller allowable offset across the whole path
+        Vector2 safeMax = new Vector2(Mathf.Min(maxOff0.x, maxOff1.x), Mathf.Min(maxOff0.y, maxOff1.y));
 
-        // Start at -max along dir, end at +max along dir
-        Vector2 startPos = new Vector2(-maxOff.x * dir.x, -maxOff.y * dir.y);
-        Vector2 endPos   = new Vector2( +maxOff.x * dir.x,  +maxOff.y * dir.y);
+        Vector2 startPos, endPos;
+
+        if (spec.useCustomXY)
+        {
+            // Map normalized [-1..1] to pixel offsets within safe bounds
+            Vector2 a = new Vector2(Mathf.Clamp(spec.startXY.x, -1f, 1f),
+                                    Mathf.Clamp(spec.startXY.y, -1f, 1f));
+            Vector2 b = new Vector2(Mathf.Clamp(spec.endXY.x, -1f, 1f),
+                                    Mathf.Clamp(spec.endXY.y, -1f, 1f));
+
+            // Note: +x = right, +y = up in RectTransform anchoredPosition.
+            startPos = new Vector2(a.x * safeMax.x, a.y * safeMax.y);
+            endPos   = new Vector2(b.x * safeMax.x, b.y * safeMax.y);
+        }
+        else
+        {
+            // Legacy behavior: travel along a single direction from -safeMax to +safeMax
+            startPos = dir == Vector2.zero ? Vector2.zero : new Vector2(-safeMax.x * dir.x, -safeMax.y * dir.y);
+            endPos   = dir == Vector2.zero ? Vector2.zero : new Vector2(+safeMax.x * dir.x, +safeMax.y * dir.y);
+        }
 
         // Apply start state
-        rt.sizeDelta = spritePx * s0;           // explicit pixel size
-        rt.anchoredPosition = startPos;         // center offset inside the full-screen parent
-        rt.anchorMin = new Vector2(0.5f, 0.5f); // center anchors for clean positioning
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot     = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta        = spritePx * s0;     // explicit pixel size
+        rt.anchoredPosition = startPos;          // center offset inside the full-screen parent
+        rt.anchorMin        = new Vector2(0.5f, 0.5f); // center anchors for clean positioning
+        rt.anchorMax        = new Vector2(0.5f, 0.5f);
+        rt.pivot            = new Vector2(0.5f, 0.5f);
 
         float t = 0f;
-        while (t < duration)
+        float dur = Mathf.Max(0.0001f, duration);
+        while (t < dur)
         {
-            if (!img || !img.sprite) yield break;
+            if (img == null || img.sprite == null) yield break;
 
             t += Time.deltaTime;
-            float u = Mathf.Clamp01(t / Mathf.Max(0.0001f, duration));
+            float u = Mathf.Clamp01(t / dur);
 
             // Smoothstep easing
             float e = u * u * (3f - 2f * u);
@@ -311,28 +367,14 @@ public class SlideshowController : MonoBehaviour
             float s = Mathf.Lerp(s0, s1, e);
             Vector2 pos = Vector2.Lerp(startPos, endPos, e);
 
-            rt.sizeDelta = spritePx * s;
+            rt.sizeDelta        = spritePx * s;
             rt.anchoredPosition = pos;
 
             yield return null;
         }
 
         // Hold at the end state until the next slide event
-        rt.sizeDelta = spritePx * s1;
+        rt.sizeDelta        = spritePx * s1;
         rt.anchoredPosition = endPos;
-    }
-
-    Vector2 RandomDirection()
-    {
-        // 8-way: H, V, and diagonals
-        Vector2[] dirs = new Vector2[]
-        {
-            new Vector2(1,0),  new Vector2(-1,0),
-            new Vector2(0,1),  new Vector2(0,-1),
-            new Vector2(1,1),  new Vector2(-1,1),
-            new Vector2(1,-1), new Vector2(-1,-1),
-        };
-        var d = dirs[_rng.Next(dirs.Length)];
-        return d.normalized;
     }
 }

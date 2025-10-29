@@ -15,8 +15,6 @@ public class DirtBlock : MonoBehaviour
     public bool seeded = false;
     public bool immovable = false; // NEW: cannot move or be picked up
 
-    public GameObject canvas;
-
     private void Awake()
     {
         detector = GetComponent<BlockDetector>();

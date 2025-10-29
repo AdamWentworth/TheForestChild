@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class LockOnManager : MonoBehaviour
 {
@@ -62,11 +64,29 @@ public class LockOnManager : MonoBehaviour
 
             Collider[] hits = Physics.OverlapSphere(player.position, lockOnRadius, targetLayer);
 
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                Transform t = targets[i];
+                if (t == null || Vector3.Distance(player.position, t.position) > lockOnRadius)
+                {
+                    if (currentTargetIndex == i)
+                    {
+                        TurnOffTarget();
+                    }
+                    targets.RemoveAt(i);
+                    if (currentTargetIndex == i)
+                    { 
+                        currentTargetIndex = 0;
+                    }
+
+                }
+            }
+
             foreach (string tag in targetTags)
             {
                 foreach (Collider hit in hits)
                 {
-                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform))
+                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform) && hit.GetComponent<Targetable>())
                     {
                         targets.Add(hit.transform);
                     }
@@ -74,9 +94,7 @@ public class LockOnManager : MonoBehaviour
             }
             if (CurrentTarget != null)
             {
-                DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-                if (db != null && db.canvas != null)
-                    db.canvas.SetActive(true);
+                TurnOnTarget();
             }
         }
         else
@@ -84,9 +102,7 @@ public class LockOnManager : MonoBehaviour
             isLockedOn = false;
             if (CurrentTarget != null)
             {
-                DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-                if (db != null && db.canvas != null)
-                    db.canvas.SetActive(false);
+                TurnOffTarget();
             }
             targets.Clear();
         }
@@ -117,9 +133,7 @@ public class LockOnManager : MonoBehaviour
         currentTargetIndex = 0;
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(true);
+            TurnOnTarget();
         }
     }
 
@@ -129,16 +143,12 @@ public class LockOnManager : MonoBehaviour
         if (targets.Count == 0) return;
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(false);
+            TurnOffTarget();
         }
         currentTargetIndex = (currentTargetIndex + 1) % targets.Count;
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(true);
+            TurnOnTarget();
         }
     }
 
@@ -148,17 +158,13 @@ public class LockOnManager : MonoBehaviour
         if (targets.Count == 0) return;
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(false);
+            TurnOffTarget();
         }
         currentTargetIndex--;
         if (currentTargetIndex < 0) currentTargetIndex = targets.Count - 1;
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(true);
+            TurnOnTarget();
         }
     }
 
@@ -167,16 +173,12 @@ public class LockOnManager : MonoBehaviour
     {
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(false);
+            TurnOffTarget();
         }
         UpdateTargets();
         if (CurrentTarget != null)
         {
-            DirtBlock db = CurrentTarget.GetComponent<DirtBlock>();
-            if (db != null && db.canvas != null)
-                db.canvas.SetActive(true);
+            TurnOnTarget();
         }
     }
 
@@ -197,6 +199,20 @@ public class LockOnManager : MonoBehaviour
         {
             currentTargetIndex = Mathf.Clamp(currentTargetIndex, 0, targets.Count - 1);
         }
+    }
+
+    private void TurnOnTarget()
+    {
+        Targetable target = CurrentTarget.GetComponent<Targetable>();
+        if (target != null && target.canvas != null)
+            target.canvas.SetActive(true);
+    }
+
+    private void TurnOffTarget()
+    {
+        Targetable target = CurrentTarget.GetComponent<Targetable>();
+        if (target != null && target.canvas != null)
+            target.canvas.SetActive(false);
     }
 
 }

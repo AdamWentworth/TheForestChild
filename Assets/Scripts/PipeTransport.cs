@@ -8,7 +8,7 @@ public class PipeTransport : MonoBehaviour
     [Header("Pipe Settings")]
     public float travelSpeed = 5f;
 
-    private Collider pipeCollider;
+    private BoxCollider pipeCollider;
     [SerializeField] Transform startEmpty;
     [SerializeField] Transform endEmpty;
 
@@ -18,7 +18,7 @@ public class PipeTransport : MonoBehaviour
 
     private void Awake()
     {
-        pipeCollider = GetComponent<Collider>();
+        pipeCollider = GetComponent<BoxCollider>();
         if (pipeCollider != null)
         {
             pipeCollider.isTrigger = true;
@@ -80,8 +80,12 @@ public class PipeTransport : MonoBehaviour
     private IEnumerator MoveThroughPipe(Transform player, Transform start, Transform end)
     {
         Rigidbody rb = player.GetComponent<Rigidbody>();
+        Vector3 originalScale = player.localScale;
         if (rb != null)
             rb.isKinematic = true;
+
+        // Shrink player so not visible
+        player.localScale = Vector3.zero;
 
         // Align rotation along pipe direction
         Vector3 direction = (end.position - start.position).normalized;
@@ -97,6 +101,9 @@ public class PipeTransport : MonoBehaviour
             player.position = Vector3.Lerp(start.position, end.position, t);
             yield return null;
         }
+
+        // Restore original scale and physics
+        player.localScale = originalScale;
 
         if (rb != null)
             rb.isKinematic = false;

@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 140712904656981673}
   - component: {fileID: 6944318055306979473}
   - component: {fileID: 1425123475644472151}
+  - component: {fileID: -4948359722207984713}
   m_Layer: 0
   m_Name: Pipe
   m_TagString: Untagged
@@ -60,7 +61,7 @@ Transform:
   m_GameObject: {fileID: 1768827051209321488}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 26.05, y: 1.89, z: -16.57}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 11.69, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -159,6 +160,27 @@ MonoBehaviour:
   travelSpeed: 10
   startEmpty: {fileID: 1942730358658471837}
   endEmpty: {fileID: 8311014004367580860}
+--- !u!65 &-4948359722207984713
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1768827051209321488}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7, y: 2.0000005, z: 0.7}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3313939701695624025
 GameObject:
   m_ObjectHideFlags: 0

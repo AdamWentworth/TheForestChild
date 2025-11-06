@@ -15,6 +15,10 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private GameObject normalSeedPrefab;
     [SerializeField] private GameObject fireSeedPrefab;
 
+    [Header("Seed Objects")]
+    [SerializeField] private AbilitySkill normalSeedSkill;
+    [SerializeField] private ConsumableSkill fireSeedSkill;
+
     [Header("Throw Settings")]
     [SerializeField] private Transform throwOrigin;
     [SerializeField] private float throwForce = 15f;
@@ -24,9 +28,6 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
     [SerializeField] private NemuPlayerController nemuPlayerController;
-
-    [Header("Inventory")]
-    [SerializeField] private PlayerInventory playerInventory;
 
     private InputActions inputActions;
     private InputAction throwAction;
@@ -62,7 +63,7 @@ public class ThrowSeed : MonoBehaviour
 
     private void ToggleSeedType()
     {
-        if (currentSeedType == SeedType.Normal)
+        if (currentSeedType == SeedType.Normal && fireSeedSkill.currentCount > 0)
             currentSeedType = SeedType.Fire;
         else
             currentSeedType = SeedType.Normal;
@@ -74,10 +75,18 @@ public class ThrowSeed : MonoBehaviour
     {
         if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding) return;
 
-        if (currentSeedType == SeedType.Fire)
+        if (currentSeedType == SeedType.Normal)
         {
-            if (!playerInventory.TryUseFireSeed())
+            if (!normalSeedSkill.isUnlocked)
                 return;
+        } 
+        else if (currentSeedType == SeedType.Fire)
+        {
+            if (!fireSeedSkill.Use())
+            {
+                currentSeedType = SeedType.Normal;
+                return;
+            }
         }
 
         StartCoroutine(ThrowSeedRoutine());

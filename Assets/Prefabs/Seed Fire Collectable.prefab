@@ -4955,3 +4955,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2b7eb6f4cdff524eb7a5db7f947f39c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  parentTree: {fileID: 0}
+  fireSeedSkill: {fileID: 11400000, guid: 66d47c6b9cdad234fb5edfe704370cc0, type: 2}

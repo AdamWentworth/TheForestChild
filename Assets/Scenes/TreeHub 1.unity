@@ -56076,10 +56076,27 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 27276176}
     - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: leafGlide
+      value: 
+      objectReference: {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: mainCamera
       value: 
       objectReference: {fileID: 1825484398}
-    m_RemovedComponents: []
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: fireSeedSkill
+      value: 
+      objectReference: {fileID: 11400000, guid: 66d47c6b9cdad234fb5edfe704370cc0, type: 2}
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: normalSeedSkill
+      value: 
+      objectReference: {fileID: 11400000, guid: ab97715b6f9a82645ba5e8472713c213, type: 2}
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: playerInventory
+      value: 
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 5306577797500340810, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -59385,6 +59402,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1684702900}
   - component: {fileID: 1684702899}
+  - component: {fileID: 1684702901}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -59419,6 +59437,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1684702901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684702898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 840ee37874f9267458ff69e6695c04bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  abilitySkills:
+  - {fileID: 11400000, guid: ab97715b6f9a82645ba5e8472713c213, type: 2}
+  - {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
+  - {fileID: 11400000, guid: 521d0acdfdc005043ad166c25af622c0, type: 2}
+  - {fileID: 11400000, guid: 0694703fac8300342aebcbb743a1410e, type: 2}
+  consumableSkills:
+  - {fileID: 11400000, guid: 66d47c6b9cdad234fb5edfe704370cc0, type: 2}
 --- !u!4 &1685789801 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 435974, guid: cc890b11e6968444bbb9050c8b78e8eb, type: 3}

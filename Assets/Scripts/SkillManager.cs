@@ -1,0 +1,78 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+public class SkillManager : MonoBehaviour
+{
+    public static SkillManager Instance { get; private set; }
+
+    [Header("Abilities")]
+    public List<AbilitySkill> abilitySkills;
+
+    [Header("Consumables")]
+    public List<ConsumableSkill> consumableSkills;
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            LoadSkills();
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void UnlockAbility(AbilitySkill skill)
+    {
+        skill.isUnlocked = true;
+        SaveSkills();
+    }
+
+    public void UnlockConsumable(ConsumableSkill skill)
+    {
+        skill.isUnlocked = true;
+        SaveSkills();
+    }
+
+    public void IncreaseMax(ConsumableSkill skill, int newMax)
+    {
+        skill.maxCount = newMax;
+        SaveSkills();
+    }
+
+    public void SaveSkills()
+    {
+        foreach (var skill in abilitySkills)
+        {
+            PlayerPrefs.SetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0);
+        }
+
+        foreach (var skill in consumableSkills)
+        {
+            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0);
+            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
+            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
+        }
+
+        PlayerPrefs.Save();
+    }
+
+    public void LoadSkills()
+    {
+        foreach (var skill in abilitySkills)
+        {
+            skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0) == 1;
+        }
+
+        foreach (var skill in consumableSkills)
+        {
+            skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0) == 1;
+            skill.currentCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
+            skill.maxCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
+        }
+    }
+}
+

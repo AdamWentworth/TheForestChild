@@ -3,6 +3,8 @@
 public class FireSeedPickup : MonoBehaviour
 {
     public FireSeedTree parentTree;
+    [SerializeField] private ConsumableSkill fireSeedSkill;
+
 
     private void Start()
     {
@@ -13,10 +15,9 @@ public class FireSeedPickup : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            PlayerInventory inventory = other.GetComponent<PlayerInventory>();
-            if (inventory != null && inventory.fireSeedData)
+            if (fireSeedSkill != null)
             {
-                if (inventory.CollectFireSeed())
+                if (fireSeedSkill.Add())
                 {
                     // Notify parent tree
                     if (parentTree != null)

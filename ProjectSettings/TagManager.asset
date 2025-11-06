@@ -17,6 +17,7 @@ TagManager:
   - Cobweb
   - Collectable
   - FireSeed
+  - Seed Fire
   layers:
   - Default
   - TransparentFX
@@ -24,8 +25,8 @@ TagManager:
   - 
   - Water
   - UI
-  - whatIsGround
-  - whatIsPlayer
+  - Ground
+  - Player
   - climbableLayer
   - 
   - 

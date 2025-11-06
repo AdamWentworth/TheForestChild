@@ -117,13 +117,13 @@ public class SpiderBossController : EnemyController
         
         agent.isStopped = false;
         agent.Warp(transform.position);
-        
-        StartCoroutine(ResetJumpCooldown());
-        
+
         if (Physics.CheckSphere(transform.position, attackRange, playerLayer))
         {
             AttackPlayer();
         }
+        
+        StartCoroutine(ResetJumpCooldown());
     }
 
     private IEnumerator ResetJumpCooldown()

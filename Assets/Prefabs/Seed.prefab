@@ -152,3 +152,4 @@ MonoBehaviour:
   pollenEffectPrefab: {fileID: 256293683497868792, guid: d907db8468557ac41917f1debcfb912e, type: 3}
   gravityScale: 1
   damage: 5
+  trailPrefab: {fileID: 4080318752902666435, guid: 8cd2748c71cd0544f889b704f539eb08, type: 3}

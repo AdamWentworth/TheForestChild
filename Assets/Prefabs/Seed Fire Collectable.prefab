@@ -4845,9 +4845,10 @@ GameObject:
   - component: {fileID: 3578595465791346866}
   - component: {fileID: 1170882945989387135}
   - component: {fileID: 710312116043289626}
+  - component: {fileID: 1649416111347051713}
   m_Layer: 0
   m_Name: Seed Fire Collectable
-  m_TagString: Seed Fire
+  m_TagString: Collectable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4942,3 +4943,15 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.07
   m_Center: {x: 0, y: 0.07, z: 0}
+--- !u!114 &1649416111347051713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6087221401276521289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2b7eb6f4cdff524eb7a5db7f947f39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

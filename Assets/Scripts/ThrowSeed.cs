@@ -2,20 +2,38 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum SeedType
+{
+    Normal,
+    Fire
+}
+
+
 public class ThrowSeed : MonoBehaviour
 {
-    [SerializeField] private GameObject seedPrefab;
+    [Header("Seed Prefabs")]
+    [SerializeField] private GameObject normalSeedPrefab;
+    [SerializeField] private GameObject fireSeedPrefab;
+
+    [Header("Throw Settings")]
     [SerializeField] private Transform throwOrigin;
     [SerializeField] private float throwForce = 15f;
     [SerializeField] private float throwUpwardForce = 5f;
+
+    [Header("References")]
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
     [SerializeField] private NemuPlayerController nemuPlayerController;
 
+    [Header("Inventory")]
+    [SerializeField] private PlayerInventory playerInventory;
+
     private InputActions inputActions;
     private InputAction throwAction;
+    private InputAction toggleSeedAction;
 
     private bool isThrowing;
+    private SeedType currentSeedType = SeedType.Normal;
 
     private void Awake()
     {
@@ -27,6 +45,10 @@ public class ThrowSeed : MonoBehaviour
         throwAction = inputActions.Player.ThrowSeed;
         throwAction.performed += ctx => Throw();
         throwAction.Enable();
+
+        toggleSeedAction = inputActions.Player.ToggleSeed;
+        toggleSeedAction.performed += ctx => ToggleSeedType();
+        toggleSeedAction.Enable();
     }
 
     void OnDisable()
@@ -34,11 +56,30 @@ public class ThrowSeed : MonoBehaviour
         throwAction.performed -= ctx => Throw();
         throwAction.Disable();
 
+        toggleSeedAction.performed -= ctx => ToggleSeedType();
+        toggleSeedAction.Disable();
+    }
+
+    private void ToggleSeedType()
+    {
+        if (currentSeedType == SeedType.Normal)
+            currentSeedType = SeedType.Fire;
+        else
+            currentSeedType = SeedType.Normal;
+
+        Debug.Log("Selected Seed: " + currentSeedType);
     }
 
     public void Throw()
     {
         if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding) return;
+
+        if (currentSeedType == SeedType.Fire)
+        {
+            if (!playerInventory.TryUseFireSeed())
+                return;
+        }
+
         StartCoroutine(ThrowSeedRoutine());
     }
 
@@ -50,7 +91,9 @@ public class ThrowSeed : MonoBehaviour
         //anim.SetTrigger("throwSeed");
         yield return new WaitForSeconds(0.4f); // Adjust for animation timing
 
-        GameObject seed = Instantiate(seedPrefab, throwOrigin.position, Quaternion.identity);
+        // Choose prefab based on selected type
+        GameObject prefabToThrow = currentSeedType == SeedType.Fire ? fireSeedPrefab : normalSeedPrefab;
+        GameObject seed = Instantiate(prefabToThrow, throwOrigin.position, Quaternion.identity);
 
         // Ignore collision with player
         Collider playerCollider = GetComponent<Collider>();

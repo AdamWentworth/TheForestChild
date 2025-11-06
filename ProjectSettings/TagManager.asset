@@ -15,7 +15,8 @@ TagManager:
   - Climbable
   - Enemy
   - Cobweb
-  - Seed Fire
+  - Collectable
+  - FireSeed
   layers:
   - Default
   - TransparentFX

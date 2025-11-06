@@ -4849,7 +4849,7 @@ GameObject:
   - component: {fileID: 8591297284451924965}
   m_Layer: 0
   m_Name: Seed Fire
-  m_TagString: Seed Fire
+  m_TagString: FireSeed
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4983,6 +4983,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 199e5307bdffb2f4e8673875e4f57f91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pollenEffectPrefab: {fileID: 256293683497868792, guid: d907db8468557ac41917f1debcfb912e, type: 3}
+  pollenEffectPrefab: {fileID: 256293683497868792, guid: b432c8b446764c14c9e94b296800313e, type: 3}
   gravityScale: 1
   damage: 5
+  trailPrefab: {fileID: 4080318752902666435, guid: ecbdbc1660db97a4782215e326c3b53b, type: 3}

@@ -8,7 +8,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private Healthbar _healthBar;
     public NavMeshAgent agent;
     public Transform player;
-    public LayerMask whatIsGround, whatIsPlayer;
+    public LayerMask groundLayer, playerLayer;
     public Transform patrolCenter;
 
     [Header("Combat")]
@@ -29,14 +29,14 @@ public class EnemyController : MonoBehaviour
     [Header("Death")]
     public float deathAnimationTime = 2f;
 
-    private Animator anim;
+    protected Animator anim;
 
-    private bool isDead = false;
+    protected bool isDead = false;
     private bool alreadyAttacked = false;
     private bool isMoving = false;
     private float actionTimer = 0f;
     private float currentActionTime = 0f;
-    private bool playerInSightRange, playerInAttackRange;
+    protected bool playerInSightRange, playerInAttackRange;
 
     // Animation hashes for better performance
     private readonly int speedHash = Animator.StringToHash("Speed");
@@ -53,7 +53,7 @@ public class EnemyController : MonoBehaviour
         if (patrolCenter == null) patrolCenter = transform;
     }
 
-    private void Start()
+    protected virtual void Start()
     {
         _currentHealth = _maxHealth;
         _healthBar.UpdateHealthBar(_maxHealth, _currentHealth);
@@ -61,12 +61,12 @@ public class EnemyController : MonoBehaviour
         SetIdle();
     }
 
-    private void Update()
+    protected virtual void Update()
     {
         if (isDead) return;
 
-        playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
-        playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
+        playerInSightRange = Physics.CheckSphere(transform.position, sightRange, playerLayer);
+        playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, playerLayer);
 
         if (playerInSightRange && playerInAttackRange)
         {
@@ -85,7 +85,7 @@ public class EnemyController : MonoBehaviour
         CheckHealth();
     }
 
-    private void Patrol()
+    protected void Patrol()
     {
         actionTimer += Time.deltaTime;
 
@@ -131,7 +131,7 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    private void ChasePlayer()
+    protected virtual void ChasePlayer()
     {
         isMoving = true;
         agent.isStopped = false;
@@ -140,7 +140,7 @@ public class EnemyController : MonoBehaviour
         anim.SetTrigger(chasingHash);
     }
 
-    private void AttackPlayer()
+    protected virtual void AttackPlayer()
     {
         agent.isStopped = true;
         transform.LookAt(player);
@@ -159,13 +159,13 @@ public class EnemyController : MonoBehaviour
         alreadyAttacked = false;
     }
 
-    private void UpdateAnimation()
+    protected void UpdateAnimation()
     {
         float speed = agent.velocity.magnitude;
         anim.SetFloat(speedHash, speed);
     }
 
-    private void CheckHealth()
+    protected void CheckHealth()
     {
         if (_currentHealth <= 0 && !isDead)
         {

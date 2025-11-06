@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public class SkillManager : MonoBehaviour
 {
-    public static SkillManager Instance { get; private set; }
+    public static SkillManager SkillInstance { get; private set; }
 
     [Header("Abilities")]
     public List<AbilitySkill> abilitySkills;
@@ -13,9 +13,9 @@ public class SkillManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null)
+        if (SkillInstance == null)
         {
-            Instance = this;
+            SkillInstance = this;
             DontDestroyOnLoad(gameObject);
             LoadSkills();
         }

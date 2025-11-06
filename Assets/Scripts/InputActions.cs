@@ -172,6 +172,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""VineLatch"",
+                    ""type"": ""Button"",
+                    ""id"": ""f56f5864-1511-41bf-a9ac-7b2274d4cc7c"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -383,6 +392,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""action"": ""ToggleSeed"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f37a0c7-6668-416e-aee4-08838f1687a5"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""VineLatch"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -470,6 +490,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Player_CycleRight = m_Player.FindAction("CycleRight", throwIfNotFound: true);
         m_Player_ThrowSeed = m_Player.FindAction("ThrowSeed", throwIfNotFound: true);
         m_Player_ToggleSeed = m_Player.FindAction("ToggleSeed", throwIfNotFound: true);
+        m_Player_VineLatch = m_Player.FindAction("VineLatch", throwIfNotFound: true);
         // CameraControls
         m_CameraControls = asset.FindActionMap("CameraControls", throwIfNotFound: true);
         m_CameraControls_MouseZoom = m_CameraControls.FindAction("MouseZoom", throwIfNotFound: true);
@@ -564,6 +585,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_CycleRight;
     private readonly InputAction m_Player_ThrowSeed;
     private readonly InputAction m_Player_ToggleSeed;
+    private readonly InputAction m_Player_VineLatch;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -611,6 +633,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/ToggleSeed".
         /// </summary>
         public InputAction @ToggleSeed => m_Wrapper.m_Player_ToggleSeed;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/VineLatch".
+        /// </summary>
+        public InputAction @VineLatch => m_Wrapper.m_Player_VineLatch;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -664,6 +690,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @ToggleSeed.started += instance.OnToggleSeed;
             @ToggleSeed.performed += instance.OnToggleSeed;
             @ToggleSeed.canceled += instance.OnToggleSeed;
+            @VineLatch.started += instance.OnVineLatch;
+            @VineLatch.performed += instance.OnVineLatch;
+            @VineLatch.canceled += instance.OnVineLatch;
         }
 
         /// <summary>
@@ -702,6 +731,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @ToggleSeed.started -= instance.OnToggleSeed;
             @ToggleSeed.performed -= instance.OnToggleSeed;
             @ToggleSeed.canceled -= instance.OnToggleSeed;
+            @VineLatch.started -= instance.OnVineLatch;
+            @VineLatch.performed -= instance.OnVineLatch;
+            @VineLatch.canceled -= instance.OnVineLatch;
         }
 
         /// <summary>
@@ -912,6 +944,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnToggleSeed(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "VineLatch" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnVineLatch(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "CameraControls" which allows adding and removing callbacks.

@@ -29,20 +29,16 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private LockOnManager lockOnManager;
     [SerializeField] private NemuPlayerController nemuPlayerController;
 
-    private InputActions inputActions;
     private InputAction throwAction;
     private InputAction toggleSeedAction;
 
     private bool isThrowing;
     private SeedType currentSeedType = SeedType.Normal;
 
-    private void Awake()
-    {
-        inputActions = new InputActions();
-    }
-
     void OnEnable()
     {
+        var inputActions = InputManager.Instance.InputActions;
+
         throwAction = inputActions.Player.ThrowSeed;
         throwAction.performed += ctx => Throw();
         throwAction.Enable();

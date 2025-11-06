@@ -19,18 +19,15 @@ public class LockOnManager : MonoBehaviour
 
     public bool isLockedOn;
 
-    private InputActions inputActions;
     private InputAction lockOnAction;
     private InputAction cycleLeftAction;
     private InputAction cycleRightAction;
 
-    private void Awake()
-    {
-        inputActions = new InputActions();
-    }
 
     private void OnEnable()
     {
+        var inputActions = InputManager.Instance.InputActions;
+
         lockOnAction = inputActions.Player.LockOn;
         lockOnAction.performed += ctx => LockOnClosestTarget(); 
         lockOnAction.Enable();

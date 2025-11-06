@@ -1585,6 +1585,14 @@ PrefabInstance:
       propertyPath: patrolCenter
       value: 
       objectReference: {fileID: 1733659868}
+    - target: {fileID: 340276904928531040, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
+      propertyPath: groundLayer.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 340276904928531040, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
+      propertyPath: playerLayer.m_Bits
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 5572779666037620316, guid: bb5565890ab04a0419894e9d8455e118, type: 3}
       propertyPath: m_Name
       value: Spider1

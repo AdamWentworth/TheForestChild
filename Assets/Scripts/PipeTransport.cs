@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public class PipeTransport : MonoBehaviour
 {
     [Header("Pipe Settings")]
-    public float travelSpeed = 5f;
+    public float travelSpeed = 15f;
 
     private BoxCollider pipeCollider;
     [SerializeField] Transform startEmpty;
@@ -63,19 +63,22 @@ public class PipeTransport : MonoBehaviour
         StartCoroutine(MoveThroughPipe(player, from, to));
     }
 
-    //private void OnTriggerExit(Collider other)
-    //{
-    //    if (!other.CompareTag("Player")) return;
+    private void OnTriggerExit(Collider other)
+    {
+        if (!other.CompareTag("Player")) return;
 
-    //    Transform player = other.transform;
-    //    if (transportingPlayers.Contains(player))
-    //    {
-    //        transportingPlayers.Remove(player);
-    //        playerTargetEnds.Remove(player);
-    //        Debug.Log($"{player.name} exited pipe. Now can be detected again.");
-    //    }
-    //    pipeCollider.enabled = true;
-    //}
+        Transform player = other.transform;
+        Rigidbody rb = player.GetComponent<Rigidbody>();
+        //if (transportingPlayers.Contains(player))
+        //{
+        //    transportingPlayers.Remove(player);
+        //    playerTargetEnds.Remove(player);
+        //    Debug.Log($"{player.name} exited pipe. Now can be detected again.");
+        //}
+        //pipeCollider.enabled = true;
+        if (rb != null)
+            rb.isKinematic = false;
+    }
 
     private IEnumerator MoveThroughPipe(Transform player, Transform start, Transform end)
     {

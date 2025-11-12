@@ -31,6 +31,8 @@ public class CameraFollow : MonoBehaviour
     public LockOnManager lockOnManager;  // Reference to the manager
     public float lockOnCameraSpeed = 5f; // How fast the camera rotates toward target
 
+    
+
     private void Awake()
     {
         inputActions = new InputActions();
@@ -94,7 +96,11 @@ public class CameraFollow : MonoBehaviour
         transform.rotation = targetRot;
 
         // Smooth position with offset
+       
+        //New
         Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+        
+
         mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
 
         /*
@@ -138,7 +144,10 @@ public class CameraFollow : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, lockOnCameraSpeed * Time.deltaTime);
 
         // Keep position consistent with free camera
+        
+        //New
         Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+        
         mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
 
 
@@ -177,5 +186,7 @@ public class CameraFollow : MonoBehaviour
             pitch = euler.x;
         }
     }
+
+   
 
 }

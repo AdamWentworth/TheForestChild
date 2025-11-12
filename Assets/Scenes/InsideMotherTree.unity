@@ -58931,6 +58931,7 @@ GameObject:
   - component: {fileID: 1699881021}
   - component: {fileID: 1699881020}
   - component: {fileID: 1699881019}
+  - component: {fileID: 1699881022}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -59027,6 +59028,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1699881017}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1699881022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699881017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15755d691d36ee7428fc3d32a9f88bef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneToLoad: BossBattle
 --- !u!43 &1726242423
 Mesh:
   m_ObjectHideFlags: 0
@@ -59206,11 +59220,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -22.732601
+      value: -42.5
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7
+      value: 2.92
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -62945,7 +62959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7042311708600729835, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 70
+      value: 92
       objectReference: {fileID: 0}
     - target: {fileID: 7042311708600729835, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -62953,7 +62967,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7042311708600729835, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 76.1
+      value: 98.2
       objectReference: {fileID: 0}
     - target: {fileID: 7042311708600729835, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_LocalPosition.z

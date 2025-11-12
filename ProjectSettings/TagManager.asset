@@ -18,6 +18,7 @@ TagManager:
   - Collectable
   - FireSeed
   - Seed Fire
+  - Cage
   layers:
   - Default
   - TransparentFX

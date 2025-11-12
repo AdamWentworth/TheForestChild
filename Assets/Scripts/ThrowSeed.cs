@@ -21,18 +21,32 @@ public class ThrowSeed : MonoBehaviour
 
     [Header("Throw Settings")]
     [SerializeField] private Transform throwOrigin;
-    [SerializeField] private float throwForce = 15f;
+    [SerializeField] private float baseThrowForce = 15f;
+    [SerializeField] private float maxThrowForce = 30f;
     [SerializeField] private float throwUpwardForce = 5f;
+    [SerializeField] private float moveSlowMultiplier = 0.3f;
+
 
     [Header("References")]
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
     [SerializeField] private NemuPlayerController nemuPlayerController;
 
+    [Header("Charge Settings")]
+    [SerializeField] private float maxChargeTime = 3f;
+    [SerializeField] private ChargeEffectController chargeEffect;
+    [SerializeField] private GameObject chargedSeedPrefab;
+    [SerializeField] private GameObject chargedFireSeedPrefab;
+
     private InputAction throwAction;
     private InputAction toggleSeedAction;
 
-    private bool isThrowing;
+    private bool isCharging = false;
+    private bool isThrowing = false;
+    private float chargeTimer;
+    private bool isFullyCharged = false;
+    //private bool throwButtonHeld;
+    //private float chargeStartTime;
     private SeedType currentSeedType = SeedType.Normal;
 
     void OnEnable()
@@ -40,21 +54,67 @@ public class ThrowSeed : MonoBehaviour
         var inputActions = InputManager.Instance.InputActions;
 
         throwAction = inputActions.Player.ThrowSeed;
-        throwAction.performed += ctx => Throw();
+        throwAction.performed += OnThrowStarted;
+        throwAction.canceled += OnThrowCanceled;
         throwAction.Enable();
 
         toggleSeedAction = inputActions.Player.ToggleSeed;
-        toggleSeedAction.performed += ctx => ToggleSeedType();
+        toggleSeedAction.performed += OnToggleSeed;
         toggleSeedAction.Enable();
     }
 
     void OnDisable()
     {
-        throwAction.performed -= ctx => Throw();
-        throwAction.Disable();
+        if (throwAction != null)
+        {
+            throwAction.performed -= OnThrowStarted;
+            throwAction.canceled -= OnThrowCanceled;
+            throwAction.Disable();
+        }
 
-        toggleSeedAction.performed -= ctx => ToggleSeedType();
-        toggleSeedAction.Disable();
+        if (toggleSeedAction != null)
+        {
+            toggleSeedAction.performed -= OnToggleSeed;
+            toggleSeedAction.Disable();
+        }
+    }
+
+    // Named callbacks
+    private void OnThrowStarted(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        BeginCharge();
+    }
+
+    private void OnThrowCanceled(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        ReleaseCharge();
+    }
+
+    private void OnToggleSeed(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        ToggleSeedType();
+    }
+
+
+    private void FixedUpdate()
+    {
+        if (isCharging && !isFullyCharged)
+        {
+            chargeTimer += Time.deltaTime;
+
+            if (chargeTimer > 0.5)
+                nemuPlayerController.SetMoveSpeedMultiplier(moveSlowMultiplier);
+
+            if (chargeTimer >= maxChargeTime)
+                chargeTimer = maxChargeTime; // Clamp to full
+
+            // Gradually increase particle intensity
+            if (chargeEffect != null && chargeTimer >= maxChargeTime)
+            {
+                chargeEffect.FullyCharged();
+                isFullyCharged = true;
+            }
+        }
     }
 
     private void ToggleSeedType()
@@ -67,85 +127,109 @@ public class ThrowSeed : MonoBehaviour
         Debug.Log("Selected Seed: " + currentSeedType);
     }
 
-    public void Throw()
+    private void BeginCharge()
     {
-        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding) return;
-
-        if (currentSeedType == SeedType.Normal)
+        if (nemuPlayerController == null)
         {
-            if (!normalSeedSkill.isUnlocked)
-                return;
-        } 
-        else if (currentSeedType == SeedType.Fire)
-        {
-            if (!fireSeedSkill.Use())
-            {
-                currentSeedType = SeedType.Normal;
-                return;
-            }
+            Debug.LogError("❌ ThrowSeed: Missing reference to NemuPlayerController.");
+            return;
         }
 
-        StartCoroutine(ThrowSeedRoutine());
+        if (chargeEffect == null)
+        {
+            Debug.LogError("❌ ThrowSeed: Missing reference to ChargeEffectController.");
+            return;
+        }
+
+        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding)
+            return;
+
+        if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)
+            currentSeedType = SeedType.Normal;
+
+        if (currentSeedType == SeedType.Normal && !normalSeedSkill.isUnlocked)
+            return;
+
+        chargeEffect.SetSeedType(currentSeedType);
+
+        // Start charging
+        chargeTimer = 0f; 
+        isCharging = true;
+        isFullyCharged = false;
+
+        // Start particle effect
+        if (chargeEffect != null)
+            chargeEffect.Play();
+
+        anim.SetBool("isChargingThrow", true);
+        
     }
 
-    private IEnumerator ThrowSeedRoutine()
+    private void ReleaseCharge()
+    {
+        if (!isCharging || isThrowing) return;
+
+        isCharging = false;
+
+        if (chargeEffect != null)
+            chargeEffect.Stop();
+
+        anim.SetBool("isChargingThrow", false);
+
+        float chargePercent = Mathf.Clamp01(chargeTimer / maxChargeTime);
+        float finalForce = Mathf.Lerp(baseThrowForce, maxThrowForce, chargePercent);
+
+        StartCoroutine(ThrowSeedRoutine(finalForce));
+    }
+
+    private IEnumerator ThrowSeedRoutine(float finalForce)
     {
         isThrowing = true;
 
-        anim.SetTrigger("throwBomb");
-        //anim.SetTrigger("throwSeed");
-        yield return new WaitForSeconds(0.4f); // Adjust for animation timing
+        anim.SetTrigger("throwSeed");
+        yield return new WaitForSeconds(0.4f); // Sync with animation
 
-        // Choose prefab based on selected type
-        GameObject prefabToThrow = currentSeedType == SeedType.Fire ? fireSeedPrefab : normalSeedPrefab;
+        if (currentSeedType == SeedType.Fire)
+            fireSeedSkill.Use();
+
+        nemuPlayerController.SetMoveSpeedMultiplier(1f); // Restore movement speed
+
+        GameObject prefabToThrow;
+
+        if (isFullyCharged)
+            prefabToThrow = currentSeedType == SeedType.Fire ? chargedFireSeedPrefab : chargedSeedPrefab;
+        else
+            prefabToThrow = currentSeedType == SeedType.Fire ? fireSeedPrefab : normalSeedPrefab;
+
         GameObject seed = Instantiate(prefabToThrow, throwOrigin.position, Quaternion.identity);
 
-        // Ignore collision with player
         Collider playerCollider = GetComponent<Collider>();
         Collider seedCollider = seed.GetComponent<Collider>();
-        if (playerCollider != null && seedCollider != null)
-        {
+        if (playerCollider && seedCollider)
             Physics.IgnoreCollision(seedCollider, playerCollider, true);
-        }
 
-        // Position the seed near the character’s hand or origin
-        Vector3 spawnPos = throwOrigin ? throwOrigin.position : transform.position + new Vector3(0, 2, 0);
-        seed.transform.position = spawnPos;
-
-        // Get Rigidbody
         Rigidbody rb = seed.GetComponent<Rigidbody>();
-
-        // Check if locked on to a target
         Transform target = lockOnManager.CurrentTarget;
-        Vector3 direction;
 
         if (target != null)
         {
-            Vector3 startPos = throwOrigin.position;
-            Vector3 targetPos = target.position;
-            Vector3 toTarget = targetPos - startPos;
+            // Face target
+            Vector3 lookDir = (target.position - transform.position).normalized;
+            lookDir.y = 0;
+            transform.forward = lookDir;
 
-            float distance = toTarget.magnitude;
-            float timeToHit = Mathf.Clamp(distance / 10f, 0.5f, 2f);
-
-            Vector3 horizontal = new Vector3(toTarget.x, 0, toTarget.z);
-            Vector3 velocityXZ = horizontal / timeToHit;
-            float velocityY = toTarget.y / timeToHit + 0.5f * Mathf.Abs(Physics.gravity.y) * timeToHit;
-
-            rb.linearVelocity = velocityXZ + Vector3.up * velocityY;
+            // Throw directly toward target
+            Vector3 direction = (target.position - throwOrigin.position).normalized;
+            rb.linearVelocity = direction * finalForce + Vector3.up * throwUpwardForce;
         }
         else
         {
-            // 🚶‍♂️ Throw in facing direction (based on character forward)
-            direction = transform.forward;
-            // Apply throw velocity
-            rb.linearVelocity = direction * throwForce + Vector3.up * throwUpwardForce;
+            // Throw straight ahead
+            Vector3 direction = transform.forward;
+            rb.linearVelocity = direction * finalForce + Vector3.up * throwUpwardForce;
         }
-
-        
 
         yield return new WaitForSeconds(0.5f);
         isThrowing = false;
     }
-
 }

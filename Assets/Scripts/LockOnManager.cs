@@ -29,23 +29,47 @@ public class LockOnManager : MonoBehaviour
         var inputActions = InputManager.Instance.InputActions;
 
         lockOnAction = inputActions.Player.LockOn;
-        lockOnAction.performed += ctx => LockOnClosestTarget(); 
+        lockOnAction.performed += OnLockOn;
         lockOnAction.Enable();
 
         cycleLeftAction = inputActions.Player.CycleLeft;
-        cycleLeftAction.performed += ctx => PreviousTarget();
+        cycleLeftAction.performed += OnCycleLeft;
         cycleLeftAction.Enable();
 
         cycleRightAction = inputActions.Player.CycleRight;
-        cycleRightAction.performed += ctx => NextTarget();
+        cycleRightAction.performed += OnCycleRight;
         cycleRightAction.Enable();
     }
 
     private void OnDisable()
     {
-        lockOnAction.Disable();
-        cycleLeftAction.Disable();
-        cycleRightAction.Disable();
+        if (lockOnAction != null)
+            lockOnAction.performed -= OnLockOn;
+        lockOnAction?.Disable();
+
+        if (cycleLeftAction != null)
+            cycleLeftAction.performed -= OnCycleLeft;
+        cycleLeftAction?.Disable();
+
+        if (cycleRightAction != null)
+            cycleRightAction.performed -= OnCycleRight;
+        cycleRightAction?.Disable();
+    }
+
+    // Named callbacks
+    private void OnLockOn(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        LockOnClosestTarget();
+    }
+
+    private void OnCycleLeft(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        PreviousTarget();
+    }
+
+    private void OnCycleRight(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        NextTarget();
     }
 
     private void Update()

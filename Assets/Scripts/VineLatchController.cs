@@ -40,15 +40,23 @@ public class VineLatchController : MonoBehaviour
         var inputActions = InputManager.Instance.InputActions;
 
         vineLatchAction = inputActions.Player.VineLatch;
-        vineLatchAction.performed += ctx => VineLatch();
+        vineLatchAction.performed += OnVineLatch;
         vineLatchAction.Enable();
     }
 
     void OnDisable()
     {
-        vineLatchAction.performed -= ctx => VineLatch();
-        vineLatchAction.Disable();
+        if (vineLatchAction != null)
+            vineLatchAction.performed -= OnVineLatch;
+        vineLatchAction?.Disable();
     }
+
+    // Named callback
+    private void OnVineLatch(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    {
+        VineLatch();
+    }
+
 
     void Update()
     {

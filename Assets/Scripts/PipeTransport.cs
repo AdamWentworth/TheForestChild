@@ -30,6 +30,7 @@ public class PipeTransport : MonoBehaviour
     private void Awake()
     {
         rend = GetComponent<Renderer>();
+        rend.material = dryMaterial;
         pipeCollider = GetComponent<BoxCollider>();
         if (pipeCollider != null)
         {

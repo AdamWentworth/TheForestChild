@@ -63765,6 +63765,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stump (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 4512211532127061904, guid: 194aca1cfedd5d8419ddadbdc92956be, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7036213829680169382, guid: 194aca1cfedd5d8419ddadbdc92956be, type: 3}
       propertyPath: m_LocalPosition.x
       value: -16.710701

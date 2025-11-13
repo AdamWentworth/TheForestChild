@@ -737,7 +737,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &58869067
 Transform:
   m_ObjectHideFlags: 0
@@ -100005,7 +100005,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 204918214164804389, guid: 7c68b17c1340cc54c937def5da19c39f, type: 3}
       propertyPath: maxHeight
-      value: 20
+      value: 27
       objectReference: {fileID: 0}
     - target: {fileID: 2950615774417908416, guid: 7c68b17c1340cc54c937def5da19c39f, type: 3}
       propertyPath: m_LocalScale.x

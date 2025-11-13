@@ -14,9 +14,10 @@ GameObject:
   - component: {fileID: 6383688095705893547}
   - component: {fileID: 4730541240611287506}
   - component: {fileID: 204918214164804389}
+  - component: {fileID: -194029599823668908}
   m_Layer: 0
   m_Name: Soil
-  m_TagString: Untagged
+  m_TagString: Dirt
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -144,3 +145,17 @@ MonoBehaviour:
   maxHeight: 5
   growthSpeed: 2
   seeded: 0
+--- !u!114 &-194029599823668908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4739156625336744744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 864e3a2923a8cb045870ad2d741d626b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isTargetable: 1
+  canvas: {fileID: 0}

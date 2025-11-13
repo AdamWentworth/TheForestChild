@@ -31,6 +31,7 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
     [SerializeField] private NemuPlayerController nemuPlayerController;
+    [SerializeField] private VineLatchController vineLatchController;
 
     [Header("Charge Settings")]
     [SerializeField] private float maxChargeTime = 3f;
@@ -141,7 +142,7 @@ public class ThrowSeed : MonoBehaviour
             return;
         }
 
-        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding)
+        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding || vineLatchController.isSwinging)
             return;
 
         if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)

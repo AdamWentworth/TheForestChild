@@ -107,7 +107,7 @@ public class LockOnManager : MonoBehaviour
             {
                 foreach (Collider hit in hits)
                 {
-                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform) && hit.GetComponent<Targetable>())
+                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform) && hit.GetComponent<Targetable>() && hit.GetComponent<Targetable>().isTargetable)
                     {
                         targets.Add(hit.transform);
                     }
@@ -234,6 +234,41 @@ public class LockOnManager : MonoBehaviour
         Targetable target = CurrentTarget.GetComponent<Targetable>();
         if (target != null && target.canvas != null)
             target.canvas.SetActive(false);
+    }
+
+    public void RemoveTarget(Transform t)
+    {
+        if (t == null) return;
+        int idx = targets.IndexOf(t);
+        if (idx >= 0)
+        {
+            if (t.GetComponent<Targetable>() != null && t.GetComponent<Targetable>().canvas != null)
+                t.GetComponent<Targetable>().canvas.SetActive(false);
+            targets.RemoveAt(idx);
+            // adjust currentTargetIndex
+            if (currentTargetIndex >= targets.Count) currentTargetIndex = Mathf.Max(0, targets.Count - 1);
+        }
+    }
+
+    public void AddTarget(Transform t)
+    {
+        if (t == null) return;
+        if (!targets.Contains(t))
+        {
+            if (t.CompareTag(tag) && !targets.Contains(t) && t.GetComponent<Targetable>() && t.GetComponent<Targetable>().isTargetable)
+            {
+                targets.Add(t);
+            }
+            // keep order? optionally resort by camera center:
+            SortTargetsByCameraCenter();
+        }
+    }
+
+    // Ensure currentTargetIndex valid after list changes
+    private void EnsureCurrentIndexValid()
+    {
+        if (targets.Count == 0) currentTargetIndex = 0;
+        else currentTargetIndex = Mathf.Clamp(currentTargetIndex, 0, targets.Count - 1);
     }
 
 }

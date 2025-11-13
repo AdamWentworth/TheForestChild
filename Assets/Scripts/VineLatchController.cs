@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -9,30 +10,36 @@ public class VineLatchController : MonoBehaviour
 
     [Header("Components")]
     public LineRenderer vineLine;
-    public Transform attachPoint; // e.g. player hand
+    public Transform attachPoint; // player hand or similar
     private Rigidbody rb;
-    private SpringJoint springJoint;
     private LockOnManager lockOnManager;
+    private NemuPlayerController nemuPlayerController;
+    public Transform mainCamera;
 
     [Header("Swing Settings")]
-    public float ropeSpring = 40f;
-    public float ropeDamper = 3f;
-    public float maxDistance = 25f;
-    public float minDistanceMultiplier = 0.6f;
-    public float maxDistanceMultiplier = 0.8f;
+    public float ropeLength = 25f;
+    public float swingAcceleration = 12f;      // how fast the player can push the swing
+    public float gravityScale = 1f;
+    public float releaseBoost = 1.3f;
+    public float ropeStiffness = 20f;
+    public float ropeDamping = 8f;
 
-    private Transform latchTarget;
+    [Header("Debug")]
     public bool isSwinging;
-
-    private NemuPlayerController nemuPlayerController;
+    private Transform latchTarget;
+    private Vector3 swingAnchor;
 
     private InputAction vineLatchAction;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
         if (vineLine != null) vineLine.enabled = false;
+
         lockOnManager = GetComponent<LockOnManager>();
+        nemuPlayerController = GetComponent<NemuPlayerController>();
+        mainCamera = nemuPlayerController.mainCamera;
     }
 
     void OnEnable()
@@ -40,107 +47,171 @@ public class VineLatchController : MonoBehaviour
         var inputActions = InputManager.Instance.InputActions;
 
         vineLatchAction = inputActions.Player.VineLatch;
-        vineLatchAction.performed += OnVineLatch;
+        vineLatchAction.performed += ctx => HandleVineLatch();
         vineLatchAction.Enable();
     }
 
     void OnDisable()
     {
-        if (vineLatchAction != null)
-            vineLatchAction.performed -= OnVineLatch;
-        vineLatchAction?.Disable();
+        vineLatchAction.performed -= ctx => HandleVineLatch();
+        vineLatchAction.Disable();
     }
-
-    // Named callback
-    private void OnVineLatch(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
-    {
-        VineLatch();
-    }
-
 
     void Update()
     {
-        // Update rope visual
-        if (isSwinging && vineLine != null)
+        if (isSwinging && vineLine != null && latchTarget != null)
         {
             vineLine.SetPosition(0, attachPoint.position);
-            vineLine.SetPosition(1, latchTarget.position);
+            vineLine.SetPosition(1, swingAnchor);
         }
     }
 
-    void VineLatch()
+    void FixedUpdate()
     {
-        // Skip if ability is locked
+        if (isSwinging)
+            ApplySwingPhysics();
+    }
+
+    private void HandleVineLatch()
+    {
         if (!vineSkill.isUnlocked) return;
 
-        // Start swing if target exists
-        if (lockOnManager.CurrentTarget != null)
+        Transform currentTarget = lockOnManager.CurrentTarget;
+        if (currentTarget == null) return;
+
+        // If already swinging and target is different, switch
+        if (isSwinging && currentTarget != latchTarget)
         {
-            latchTarget = lockOnManager.CurrentTarget.transform;
-            if (isSwinging)
-            {
-                StopLatch();
-                StartLatch();
-            }
-            else
-            {
-                StartLatch();
-            }
+            SwitchTarget(currentTarget);
+            return;
         }
 
+        // If already swinging and same target, release
+        if (isSwinging)
+        {
+            StopSwing();
+            return;
+        }
+
+        // Start swinging
+        StartSwing(currentTarget);
     }
 
-    void StartLatch()
+    private void StartSwing(Transform target)
     {
-        float distanceToTarget = Vector3.Distance(transform.position, latchTarget.position);
-        if (distanceToTarget > maxDistance) return;
+        latchTarget = target;
+        swingAnchor = latchTarget.position;
 
-        // Create spring joint dynamically
-        springJoint = gameObject.AddComponent<SpringJoint>();
-        springJoint.autoConfigureConnectedAnchor = false;
-        springJoint.connectedAnchor = latchTarget.position;
+        // Clamp rope length
+        float distance = Vector3.Distance(transform.position, swingAnchor);
+        ropeLength = Mathf.Min(distance, ropeLength);
 
-        float distance = Vector3.Distance(attachPoint.position, latchTarget.position);
-        springJoint.maxDistance = distance * maxDistanceMultiplier;
-        springJoint.minDistance = distance * minDistanceMultiplier;
+        // Disable target
+        Targetable t = latchTarget.GetComponent<Targetable>();
+        if (t != null) t.SetTargetable(false);
+        lockOnManager?.RemoveTarget(latchTarget);
 
-        springJoint.spring = ropeSpring;
-        springJoint.damper = ropeDamper;
-        springJoint.massScale = 1f;
-
-        rb.useGravity = true;
-        rb.linearDamping = 0.5f;
-
-        isSwinging = true;
-
+        // Enable line
         if (vineLine != null)
         {
             vineLine.enabled = true;
             vineLine.positionCount = 2;
         }
 
-        Debug.Log($"🌿 Latched to {latchTarget.name}");
+        isSwinging = true;
+        rb.useGravity = false;
+
+        Debug.Log($"🌿 Latched to {target.name}");
     }
 
-    public void StopLatch()
+    private void ApplySwingPhysics()
     {
-        if (springJoint != null)
-            Destroy(springJoint);
+        if (latchTarget == null) { StopSwing(); return; }
+
+        Vector3 toAnchor = swingAnchor - transform.position;
+        float currentLength = toAnchor.magnitude;
+
+        // Rope constraint (spring)
+        float lengthError = currentLength - ropeLength;
+        Vector3 pull = toAnchor.normalized * lengthError * ropeStiffness;
+        rb.AddForce(pull, ForceMode.Acceleration);
+
+        // Damping along rope
+        Vector3 alongRopeVel = Vector3.Project(rb.linearVelocity, toAnchor.normalized);
+        rb.AddForce(-alongRopeVel * ropeDamping, ForceMode.Acceleration);
+
+        // Swing plane
+        Vector3 tangent = Vector3.Cross(Vector3.up, toAnchor).normalized;
+
+        // Player input
+        Vector2 input = InputManager.Instance.InputActions.Player.Movement.ReadValue<Vector2>();
+        if (mainCamera != null)
+        {
+            Vector3 camForward = mainCamera.transform.forward; camForward.y = 0; camForward.Normalize();
+            Vector3 camRight = mainCamera.transform.right; camRight.y = 0; camRight.Normalize();
+            Vector3 inputDir = camForward * input.y + camRight * input.x;
+
+            float tangentInput = Vector3.Dot(inputDir, tangent);
+            rb.AddForce(tangent * tangentInput * swingAcceleration, ForceMode.Acceleration);
+
+            Vector3 perpendicular = Vector3.Cross(toAnchor.normalized, tangent).normalized;
+            float perpInput = Vector3.Dot(inputDir, perpendicular);
+            rb.AddForce(perpendicular * perpInput * swingAcceleration * 0.5f, ForceMode.Acceleration);
+        }
+
+        // Gravity
+        rb.AddForce(Physics.gravity * gravityScale, ForceMode.Acceleration);
+    }
+
+    private void SwitchTarget(Transform newTarget)
+    {
+        // Delay resetting previous target without stopping any existing coroutine
+        if (latchTarget != null)
+        {
+            StartCoroutine(ResetTargetableDelayed(latchTarget, 1f));
+        }
+
+        latchTarget = newTarget;
+        swingAnchor = newTarget.position;
+
+        Targetable t = newTarget.GetComponent<Targetable>();
+        if (t != null) t.SetTargetable(false);
+        lockOnManager?.RemoveTarget(newTarget);
+
+        Debug.Log($"🔄 Switched latch to {newTarget.name}");
+    }
+
+    private IEnumerator ResetTargetableDelayed(Transform target, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (target != null)
+        {
+            Targetable t = target.GetComponent<Targetable>();
+            if (t != null)
+                t.isTargetable = true;
+        }
+    }
+
+    public void StopSwing()
+    {
+        if (latchTarget != null)
+        {
+            Targetable t = latchTarget.GetComponent<Targetable>();
+            if (t != null) t.SetTargetable(true);
+            //lockOnManager?.AddTarget(latchTarget);
+        }
 
         isSwinging = false;
+        rb.useGravity = true;
+
+        // Add release momentum
+        rb.linearVelocity *= releaseBoost;
 
         if (vineLine != null)
             vineLine.enabled = false;
 
-        Debug.Log("💨 Released vine latch");
-    }
+        latchTarget = null;
 
-    void LateUpdate()
-    {
-        // Keeps rope anchor updated even if target moves slightly
-        if (isSwinging && springJoint != null)
-        {
-            springJoint.connectedAnchor = latchTarget.position;
-        }
+        Debug.Log("💨 Released vine latch");
     }
 }

@@ -39,7 +39,7 @@ public class VineLatchController : MonoBehaviour
 
         lockOnManager = GetComponent<LockOnManager>();
         nemuPlayerController = GetComponent<NemuPlayerController>();
-        mainCamera = nemuPlayerController.mainCamera;
+        mainCamera = nemuPlayerController?.mainCamera;
     }
 
     void OnEnable()
@@ -47,14 +47,20 @@ public class VineLatchController : MonoBehaviour
         var inputActions = InputManager.Instance.InputActions;
 
         vineLatchAction = inputActions.Player.VineLatch;
-        vineLatchAction.performed += ctx => HandleVineLatch();
+        vineLatchAction.performed += OnVineLatch;
         vineLatchAction.Enable();
     }
 
     void OnDisable()
     {
-        vineLatchAction.performed -= ctx => HandleVineLatch();
-        vineLatchAction.Disable();
+        if (vineLatchAction != null)
+            vineLatchAction.performed -= OnVineLatch;
+        vineLatchAction?.Disable();
+    }
+
+    private void OnVineLatch(InputAction.CallbackContext ctx)
+    {
+        HandleVineLatch();
     }
 
     void Update()
@@ -77,7 +83,7 @@ public class VineLatchController : MonoBehaviour
         if (!vineSkill.isUnlocked) return;
 
         Transform currentTarget = lockOnManager.CurrentTarget;
-        if (currentTarget == null) return;
+        if (currentTarget == null || !currentTarget.CompareTag("Latch Hook")) return;
 
         // If already swinging and target is different, switch
         if (isSwinging && currentTarget != latchTarget)

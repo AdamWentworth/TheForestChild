@@ -22,6 +22,14 @@ public class Soil : MonoBehaviour
         StartCoroutine(GrowStalk());
     }
 
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.CompareTag("Seed"))
+        {
+            Seed();
+        }
+    }
+
     private IEnumerator GrowStalk()
     {
         // Create stalk at soil position

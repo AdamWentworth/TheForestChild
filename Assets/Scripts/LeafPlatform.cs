@@ -4,7 +4,7 @@ public class LeafPlatform : MonoBehaviour
 {
     private Waterway waterway;
     private Renderer rend;
-    private MeshCollider meshCollider;
+    private BoxCollider meshCollider;
 
     [Header("Platform Settings")]
     public Color dryColor = new Color(0.3f, 0.8f, 0.3f, 1f);
@@ -24,7 +24,7 @@ public class LeafPlatform : MonoBehaviour
     {
         waterway = GetComponent<Waterway>();
         rend = GetComponent<Renderer>();
-        meshCollider = GetComponent<MeshCollider>();
+        meshCollider = GetComponent<BoxCollider>();
 
         initialScale = transform.localScale;
         targetScale = initialScale;
@@ -35,6 +35,10 @@ public class LeafPlatform : MonoBehaviour
     {
         // Update color
         rend.material.color = waterway.flooded ? wetColor : dryColor;
+
+        // === Enable or disable collider ===
+        if (meshCollider != null)
+            meshCollider.enabled = waterway.flooded;
 
         // Target Z scale
         float zScale = waterway.flooded ? wetZScale : dryZScale;

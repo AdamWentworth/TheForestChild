@@ -24,38 +24,67 @@ public class Waterway : MonoBehaviour
     public event Action<Waterway> OnFlooded;
     public event Action<Waterway> OnDried;
 
+    [Header("Materials")]
+    public Material dryMaterial;
+    public Material floodedMaterial;
+
     private void Awake()
     {
         originalTag = gameObject.tag;
         detector = GetComponent<BlockDetector>();
-        detector.SetTargetTag(originalTag);
+        // If this is a pipe, make it detect water blocks instead of other pipes
+        if (originalTag == "Pipe")
+            detector.SetTargetTag("Water");
+        else
+            detector.SetTargetTag(originalTag);
         rend = GetComponent<Renderer>();
     }
 
     private void Start()
     {
+        UpdateMaterial();
         StartCoroutine(DelayedInitialCheck());
     }
 
     private IEnumerator DelayedInitialCheck()
     {
         yield return null; // wait 1 frame
+
+        //Debug.Log($"{name}: Starting DelayedInitialCheck. Nearby blocks count: {detector.GetNearbyBlocks().Count}");
+        //detector.RefreshNearbyBlocks();
+
         // Add already-overlapping neighbors
         detector.ForEachNearbyBlock(block =>
         {
+            if (block == null)
+            {
+                //Debug.Log($"{name}: Skipping null block.");
+                return;
+            }
+
             Waterway neighbor = block.GetComponent<Waterway>();
             if (neighbor != null)
             {
+                //Debug.Log($"{name}: Found neighbor {neighbor.name} with tag {neighbor.gameObject.tag}, flooded: {neighbor.flooded}");
+
                 SubscribeToNeighbor(neighbor);
 
                 // If neighbor is already flooded, try flood immediately
                 if (neighbor.flooded)
+                {
+                    //Debug.Log($"{name}: Neighbor {neighbor.name} is flooded, trying to flood from neighbor...");
                     TryFloodFromNeighbor(neighbor);
+                }
+            }
+            else
+            {
+                //Debug.Log($"{name}: Block {block.name} has no Waterway component.");
             }
         });
 
         if (source)
         {
+            //Debug.Log($"{name}: Is source, calling Flood()");
             Flood();
         }
     }
@@ -100,7 +129,35 @@ public class Waterway : MonoBehaviour
     {
         float epsilon = 0.2f; // allow small height difference tolerance
 
-        if (!flooded && transform.position.y <= neighbor.transform.position.y + epsilon && gameObject.tag == originalTag)
+        // Skip if already flooded
+        if (flooded)
+            return;
+
+        // Allow pipes to flood even if their tag differs
+        bool isPipe = originalTag == "Pipe";
+        bool neighborIsPipe = neighbor.CompareTag("Pipe");
+
+        float myY = transform.position.y;
+        float neighborY = neighbor.transform.position.y;
+
+        // Check if flooding is allowed based on height or pipe rules
+        bool canFlood =
+            myY <= neighborY + epsilon ||
+            neighborIsPipe;
+
+        // Normal waterways only flood from equal/lower neighbors.
+        // Pipes can carry water upward.
+
+        // DEBUG INFO
+        //Debug.Log(
+        //    $"{name}: Checking flood from {neighbor.name}\n" +
+        //    $"- Self tag: {gameObject.tag}, Original tag: {originalTag}, IsPipe: {isPipe}\n" +
+        //    $"- Neighbor tag: {neighbor.gameObject.tag}, NeighborIsPipe: {neighborIsPipe}\n" +
+        //    $"- MyY: {myY:F2}, NeighborY: {neighborY:F2}, Epsilon: {epsilon}\n" +
+        //    $"- canFlood: {canFlood}"
+        //);
+
+        if (canFlood && (gameObject.tag == originalTag || isPipe))
         {
             Flood();
         }
@@ -183,10 +240,14 @@ public class Waterway : MonoBehaviour
     {
         yield return new WaitForSeconds(floodDelay);
 
-        flooded = true;
-        rend.material.color = Color.blue;
-        //Debug.Log($"{name} is now flooded!");
-        OnFlooded?.Invoke(this); // notify neighbors
+        // Only flood if this object is NOT tagged "Dirt"
+        if (CompareTag(originalTag))
+        {
+            flooded = true;
+            UpdateMaterial();
+            // Debug.Log($"{name} is now flooded!");
+            OnFlooded?.Invoke(this); // notify neighbors
+        }
 
         floodCoroutine = null;
     }
@@ -196,7 +257,7 @@ public class Waterway : MonoBehaviour
         if (flooded)
         {
             flooded = false;
-            rend.material.color = new Color(0.87f, 0.72f, 0.53f, 1f);
+            UpdateMaterial();
             //Debug.Log($"{name} has dried!");
             OnDried?.Invoke(this); // notify neighbors
             detector.ForEachNearbyBlock(block =>
@@ -296,5 +357,15 @@ public class Waterway : MonoBehaviour
         }
 
         periodicDryCheckCoroutine = null;
+    }
+
+    private void UpdateMaterial()
+    {
+        if (rend == null) return;
+
+        if (flooded)
+            rend.material = floodedMaterial != null ? floodedMaterial : rend.material;
+        else
+            rend.material = dryMaterial != null ? dryMaterial : rend.material;
     }
 }

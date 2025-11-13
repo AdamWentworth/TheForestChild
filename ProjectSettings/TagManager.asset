@@ -19,6 +19,7 @@ TagManager:
   - FireSeed
   - Seed Fire
   - Cage
+  - Pipe
   layers:
   - Default
   - TransparentFX

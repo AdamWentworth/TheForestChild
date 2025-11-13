@@ -12,17 +12,56 @@ public class PipeTransport : MonoBehaviour
     [SerializeField] Transform startEmpty;
     [SerializeField] Transform endEmpty;
 
+    [Header("Waterway References (Optional)")]
+    [SerializeField] private Waterway startWaterway;
+    [SerializeField] private Waterway endWaterway;
+
+    [Header("Pipe Materials")]
+    public Material dryMaterial;
+    public Material floodedMaterial;
+
+    private Renderer rend;
+    private bool isFlooded = false;
+
     // Keep track of players currently moving through this pipe
     private HashSet<Transform> transportingPlayers = new HashSet<Transform>();
     private Dictionary<Transform, Vector3> playerTargetEnds = new Dictionary<Transform, Vector3>();
 
     private void Awake()
     {
+        rend = GetComponent<Renderer>();
         pipeCollider = GetComponent<BoxCollider>();
         if (pipeCollider != null)
         {
             pipeCollider.isTrigger = true;
         }
+    }
+
+    private void Update()
+    {
+        if ((startWaterway != null && startWaterway.flooded) || (endWaterway != null && endWaterway.flooded))
+        {
+            rend.material = floodedMaterial;
+        }
+
+        if ((startWaterway != null && !startWaterway.flooded) || (endWaterway != null && !endWaterway.flooded))
+        {
+            rend.material = dryMaterial;
+        }
+
+        // Flood propagation
+        if (startWaterway != null && startWaterway.flooded)
+            FloodEnd(endWaterway);
+
+        if (endWaterway != null && endWaterway.flooded)
+            FloodEnd(startWaterway);
+
+        // Dry propagation
+        if (startWaterway != null && !startWaterway.flooded)
+            DryEnd(endWaterway);
+
+        if (endWaterway != null && !endWaterway.flooded)
+            DryEnd(startWaterway);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -117,6 +156,29 @@ public class PipeTransport : MonoBehaviour
         pipeCollider.enabled = true;
 
         Debug.Log($"{player.name} finished moving through pipe, collider re-enabled.");
+    }
+
+    /// <summary>
+    /// Helper to flood the other end.
+    /// </summary>
+    private void FloodEnd(Waterway target)
+    {
+        if (target != null && !target.flooded)
+        {
+            target.Flood();
+            // Optionally, add a visual delay to simulate water travel
+            // StartCoroutine(DelayedFlood(target));
+        }
+    }
+
+    private void DryEnd(Waterway target)
+    {
+        if (target != null && target.flooded)
+        {
+            target.Dry();
+            // Optionally, add a delay for water receding
+            // StartCoroutine(DelayedDry(target));
+        }
     }
 
     private Vector3 GetPipeEndPoint(int direction)

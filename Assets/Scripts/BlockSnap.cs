@@ -4,7 +4,7 @@ public class BlockSnap : MonoBehaviour
 {
     [Header("Snap Settings")]
     public Transform snapPoint; // position where blocks should snap
-
+    public bool snapped = false;
     private GameObject heldBlock = null;
 
     private void Reset()
@@ -31,6 +31,7 @@ public class BlockSnap : MonoBehaviour
 
         // --- Apply rotation as well ---
         dirt.transform.rotation = targetRot;
+        snapped = true;
     }
 
     // Optional: allow releasing the block

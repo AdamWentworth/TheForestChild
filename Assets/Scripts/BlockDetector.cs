@@ -147,7 +147,7 @@ public class BlockDetector : MonoBehaviour
         AddValidHits(hits);
     }
 
-    Debug.Log($"{gameObject.name} refreshed nearby blocks. Count: {nearbyBlocks.Count}");
+    //Debug.Log($"{gameObject.name} refreshed nearby blocks. Count: {nearbyBlocks.Count}");
 }
 
 // Helper to filter valid hits

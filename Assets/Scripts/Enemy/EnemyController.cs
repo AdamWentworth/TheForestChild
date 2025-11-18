@@ -44,6 +44,12 @@ public class EnemyController : MonoBehaviour
     private readonly int chasingHash = Animator.StringToHash("Chasing");
     private readonly int attackHash = Animator.StringToHash("Attack");
 
+    public Collider hitbox;
+    public Collider hurtbox;
+    public Collider targetbox;
+    public ParticleSystem evilParticles;
+    public ParticleSystem healParticles;
+
     private void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
@@ -195,8 +201,15 @@ public class EnemyController : MonoBehaviour
 
     private IEnumerator DestroyAfterDeath()
     {
+        if (healParticles != null) healParticles.Play();
+        _healthBar.gameObject.SetActive(false);
+        if (hitbox != null) hitbox.enabled = false;
+        if (hurtbox != null) hurtbox.enabled = false;
+        if (targetbox != null) targetbox.enabled = false;
         yield return new WaitForSeconds(deathAnimationTime);
-        Destroy(gameObject);
+        //Destroy(gameObject);
+        if(evilParticles != null) evilParticles.Stop();
+        
     }
 
     private bool RandomPoint(Vector3 center, float range, out Vector3 result)

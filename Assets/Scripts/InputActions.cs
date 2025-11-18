@@ -181,6 +181,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Beanstalk"",
+                    ""type"": ""Button"",
+                    ""id"": ""86719ded-08c6-4793-b855-6547446d4a69"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -414,6 +423,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""action"": ""VineLatch"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""32307b35-2f17-450c-9267-5717f260ede4"",
+                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Beanstalk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -502,6 +522,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Player_ThrowSeed = m_Player.FindAction("ThrowSeed", throwIfNotFound: true);
         m_Player_ToggleSeed = m_Player.FindAction("ToggleSeed", throwIfNotFound: true);
         m_Player_VineLatch = m_Player.FindAction("VineLatch", throwIfNotFound: true);
+        m_Player_Beanstalk = m_Player.FindAction("Beanstalk", throwIfNotFound: true);
         // CameraControls
         m_CameraControls = asset.FindActionMap("CameraControls", throwIfNotFound: true);
         m_CameraControls_MouseZoom = m_CameraControls.FindAction("MouseZoom", throwIfNotFound: true);
@@ -597,6 +618,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_ThrowSeed;
     private readonly InputAction m_Player_ToggleSeed;
     private readonly InputAction m_Player_VineLatch;
+    private readonly InputAction m_Player_Beanstalk;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -648,6 +670,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/VineLatch".
         /// </summary>
         public InputAction @VineLatch => m_Wrapper.m_Player_VineLatch;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Beanstalk".
+        /// </summary>
+        public InputAction @Beanstalk => m_Wrapper.m_Player_Beanstalk;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -704,6 +730,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @VineLatch.started += instance.OnVineLatch;
             @VineLatch.performed += instance.OnVineLatch;
             @VineLatch.canceled += instance.OnVineLatch;
+            @Beanstalk.started += instance.OnBeanstalk;
+            @Beanstalk.performed += instance.OnBeanstalk;
+            @Beanstalk.canceled += instance.OnBeanstalk;
         }
 
         /// <summary>
@@ -745,6 +774,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @VineLatch.started -= instance.OnVineLatch;
             @VineLatch.performed -= instance.OnVineLatch;
             @VineLatch.canceled -= instance.OnVineLatch;
+            @Beanstalk.started -= instance.OnBeanstalk;
+            @Beanstalk.performed -= instance.OnBeanstalk;
+            @Beanstalk.canceled -= instance.OnBeanstalk;
         }
 
         /// <summary>
@@ -962,6 +994,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnVineLatch(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Beanstalk" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnBeanstalk(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "CameraControls" which allows adding and removing callbacks.

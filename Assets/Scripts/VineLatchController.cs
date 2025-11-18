@@ -82,6 +82,11 @@ public class VineLatchController : MonoBehaviour
     {
         if (!vineSkill.isUnlocked) return;
 
+        if (nemuPlayerController.isGliding)
+        {
+            nemuPlayerController.StopGlide();
+        }
+
         Transform currentTarget = lockOnManager.CurrentTarget;
         if (currentTarget == null || !currentTarget.CompareTag("Latch Hook")) return;
 

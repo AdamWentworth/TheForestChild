@@ -53,7 +53,7 @@ public class Soil : MonoBehaviour
         stalk.transform.localScale = targetScale;
 
         // Grow something on top
-        Vector3 topPosition = stalk.transform.position + Vector3.up * targetScale.y;
+        Vector3 topPosition = stalk.transform.position + Vector3.up * targetScale.y*2;
 
         if (maxHeight > 3f)
         {

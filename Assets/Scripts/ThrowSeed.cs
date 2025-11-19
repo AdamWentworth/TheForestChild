@@ -120,7 +120,7 @@ public class ThrowSeed : MonoBehaviour
 
     private void ToggleSeedType()
     {
-        if (currentSeedType == SeedType.Normal && fireSeedSkill.currentCount > 0)
+        if (currentSeedType == SeedType.Normal && fireSeedSkill.currentCount > 0 && normalSeedSkill.isUnlocked)
             currentSeedType = SeedType.Fire;
         else
             currentSeedType = SeedType.Normal;
@@ -145,7 +145,7 @@ public class ThrowSeed : MonoBehaviour
         if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding || vineLatchController.isSwinging)
             return;
 
-        if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)
+        if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0 && !normalSeedSkill.isUnlocked)
             currentSeedType = SeedType.Normal;
 
         if (currentSeedType == SeedType.Normal && !normalSeedSkill.isUnlocked)

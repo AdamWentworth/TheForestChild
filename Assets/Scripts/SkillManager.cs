@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class SkillManager : MonoBehaviour
 {
     public static SkillManager SkillInstance { get; private set; }
+    public bool resetOnStart = false;
 
     [Header("Abilities")]
     public List<AbilitySkill> abilitySkills;
@@ -62,16 +63,32 @@ public class SkillManager : MonoBehaviour
 
     public void LoadSkills()
     {
-        foreach (var skill in abilitySkills)
+        if (resetOnStart)
         {
-            skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0) == 1;
+            foreach (var skill in abilitySkills)
+            {
+                skill.isUnlocked = false;
+            }
+            foreach (var skill in consumableSkills)
+            {
+                skill.isUnlocked = true;
+                skill.currentCount = 0;
+                skill.maxCount = 5;
+            }
         }
-
-        foreach (var skill in consumableSkills)
+        else
         {
-            skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0) == 1;
-            skill.currentCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
-            skill.maxCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
+            foreach (var skill in abilitySkills)
+            {
+                skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0) == 1;
+            }
+
+            foreach (var skill in consumableSkills)
+            {
+                skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0) == 1;
+                skill.currentCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
+                skill.maxCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
+            }
         }
     }
 }

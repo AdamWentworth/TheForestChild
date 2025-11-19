@@ -15,6 +15,8 @@ public class PipeTransport : MonoBehaviour
     [Header("Waterway References (Optional)")]
     [SerializeField] private Waterway startWaterway;
     [SerializeField] private Waterway endWaterway;
+    private Waterway bottomWaterway;
+    private Waterway topWaterway;
 
     [Header("Pipe Materials")]
     public Material dryMaterial;
@@ -38,6 +40,23 @@ public class PipeTransport : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        // Determine which is lower based on world position
+        if (startEmpty.position.y < endEmpty.position.y)
+        {
+            bottomWaterway = startWaterway;
+            topWaterway = endWaterway;
+        }
+        else
+        {
+            bottomWaterway = endWaterway;
+            topWaterway = startWaterway;
+        }
+
+        //Debug.Log($"Bottom waterway = {bottomWaterway?.name}, Top waterway = {topWaterway?.name}");
+    }
+
     private void Update()
     {
         if ((startWaterway != null && startWaterway.flooded) || (endWaterway != null && endWaterway.flooded))
@@ -52,14 +71,20 @@ public class PipeTransport : MonoBehaviour
 
         // Flood propagation
         if (startWaterway != null && startWaterway.flooded)
+        {
             FloodEnd(endWaterway);
+            endWaterway.source = true;
+        }
 
         if (endWaterway != null && endWaterway.flooded)
             FloodEnd(startWaterway);
 
         // Dry propagation
         if (startWaterway != null && !startWaterway.flooded)
+        {
+            endWaterway.source = false;
             DryEnd(endWaterway);
+        }
 
         if (endWaterway != null && !endWaterway.flooded)
             DryEnd(startWaterway);

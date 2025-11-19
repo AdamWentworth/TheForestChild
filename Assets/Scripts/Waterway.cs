@@ -171,7 +171,7 @@ public class Waterway : MonoBehaviour
             StartDryTimer();
     }
 
-    private bool IsConnectedToSource()
+    public bool IsConnectedToSource()
     {
         HashSet<Waterway> visited = new HashSet<Waterway>();
         Queue<Waterway> queue = new Queue<Waterway>();

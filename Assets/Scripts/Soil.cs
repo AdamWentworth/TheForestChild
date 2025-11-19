@@ -12,6 +12,7 @@ public class Soil : MonoBehaviour
     public float growthDuration = 3f;   // How long it takes to grow
     public float maxHeight = 5f;        // Height that determines flower vs platform
     public float growthSpeed = 2f;      // Speed of scale increase
+    public float flowerHeight = 3f;
 
     [SerializeField] private bool seeded = false;
 
@@ -55,7 +56,7 @@ public class Soil : MonoBehaviour
         // Grow something on top
         Vector3 topPosition = stalk.transform.position + Vector3.up * targetScale.y*2;
 
-        if (maxHeight > 3f)
+        if (maxHeight > flowerHeight)
         {
             // Grow a flower
             Instantiate(launchFlowerPrefab, topPosition, Quaternion.identity);

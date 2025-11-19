@@ -43,8 +43,8 @@ GameObject:
   - component: {fileID: 7893162875315658954}
   - component: {fileID: 3737778577217799225}
   - component: {fileID: 4916200471294007797}
-  - component: {fileID: 6417263336730698773}
   - component: {fileID: 2709425589909122191}
+  - component: {fileID: 6417263336730698773}
   - component: {fileID: 3159488208738844843}
   - component: {fileID: 3069485438047557622}
   - component: {fileID: 6319764100562481906}
@@ -123,27 +123,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &6417263336730698773
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8205416636426251835}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &2709425589909122191
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -165,6 +144,27 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0.5}
+--- !u!65 &6417263336730698773
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8205416636426251835}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3159488208738844843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181,6 +181,8 @@ MonoBehaviour:
   source: 0
   autoDryTime: 0.25
   floodDelay: 0.2
+  dryMaterial: {fileID: 0}
+  floodedMaterial: {fileID: 0}
 --- !u!114 &3069485438047557622
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -164417,6 +164417,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 2081686873}
     m_Modifications:
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: oneWay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: exitForce
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: allowedTag
       value: Dirt
       objectReference: {fileID: 0}
@@ -194596,6 +194604,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1543979578}
     m_Modifications:
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: oneWay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: exitForce
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: allowedTag
       value: Dirt
@@ -242182,6 +242198,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 675710293}
     m_Modifications:
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: oneWay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: exitForce
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: allowedTag
       value: Dirt
       objectReference: {fileID: 0}
@@ -272436,6 +272460,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1963128886}
     m_Modifications:
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: oneWay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: exitForce
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: allowedTag
       value: Dirt

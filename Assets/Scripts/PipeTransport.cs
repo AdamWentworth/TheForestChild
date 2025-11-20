@@ -130,12 +130,14 @@ public class PipeTransport : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag(allowedTag)) return;
         DirtBlock dirt = other.GetComponent<DirtBlock>();
         if (dirt != null && dirt.immovable)
         {
             return;
         }
+
+        if (!other.CompareTag(allowedTag)) return;
+ 
         Transform player = other.transform;
 
         // Ignore if already moving

@@ -5,31 +5,32 @@ using UnityEngine.Events;
 
 public class GameplayDialogue : MonoBehaviour
 {
-    [TextArea]
-    public string[] lines;
+    // --------- RUNTIME CONTENT (per interaction, not edited in Inspector) ---------
 
-    [Header("UI")]
+    private string[] lines;
+
+    // Per-interaction runtime data (set by Configure)
+    private string currentNpcName = "NPC";
+    private int currentFirstSpeakerLines = 1;
+
+    // --------- SHARED UI / DEFAULTS (same for all interactables) ---------
+
+    [Header("UI (same for all NPCs)")]
     public TMP_Text textBox;
     public TMP_Text speakerLabel;
 
-    [Header("Speaker Setup")]
-    [Tooltip("How many leading lines belong to Speaker A. Remaining lines belong to Speaker B.")]
-    public int firstSpeakerLines = 1;
-
+    [Header("Speaker Defaults (same for all NPCs)")]
+    [Tooltip("Default player name shown when it's Speaker A's turn.")]
     public string speakerAName = "Player";
     public Color32 speakerAColor = Color.white;
 
-    public string speakerBName = "NPC";
+    [Tooltip("Default color used for ALL NPC lines, unless you extend this later.")]
     public Color32 speakerBColor = Color.white;
 
-    [Header("Timing")]
+    [Header("Timing (same for all NPCs)")]
     public float charDelay = 0.03f;
     public float holdAfterLine = 1.0f;
     public bool clearBetweenLines = false;
-
-    [Header("Behaviour")]
-    [Tooltip("If true, dialogue starts automatically when this component is enabled.")]
-    public bool playOnEnable = false;
 
     [Header("Events")]
     public UnityEvent onDialogueComplete;
@@ -38,14 +39,15 @@ public class GameplayDialogue : MonoBehaviour
 
     public bool IsPlaying => _dialogueRoutine != null;
 
-    void OnEnable()
+    /// <summary>
+    /// Called by InteractableObject before PlayDialogue().
+    /// Only per-NPC, per-interaction data goes here.
+    /// </summary>
+    public void Configure(string[] newLines, string npcName, int firstSpeakerCount)
     {
-        if (playOnEnable &&
-            lines != null && lines.Length > 0 &&
-            textBox != null)
-        {
-            PlayDialogue();
-        }
+        lines = newLines;
+        currentNpcName = string.IsNullOrEmpty(npcName) ? "NPC" : npcName;
+        currentFirstSpeakerLines = Mathf.Max(0, firstSpeakerCount);
     }
 
     /// <summary>
@@ -126,9 +128,9 @@ public class GameplayDialogue : MonoBehaviour
         if (textBox == null)
             return;
 
-        bool isA = index < Mathf.Clamp(firstSpeakerLines, 0, lines.Length);
+        bool isPlayerLine = index < Mathf.Clamp(currentFirstSpeakerLines, 0, lines.Length);
 
-        if (isA)
+        if (isPlayerLine)
         {
             textBox.color = speakerAColor;
             if (speakerLabel != null)
@@ -142,7 +144,7 @@ public class GameplayDialogue : MonoBehaviour
             textBox.color = speakerBColor;
             if (speakerLabel != null)
             {
-                speakerLabel.text = speakerBName;
+                speakerLabel.text = currentNpcName;
                 speakerLabel.color = speakerBColor;
             }
         }

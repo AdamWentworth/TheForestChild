@@ -12081,6 +12081,8 @@ MonoBehaviour:
   charDelay: 0.03
   holdAfterLine: 1
   clearBetweenLines: 0
+  allowSkip: 1
+  submitButtonName: Submit
   onDialogueComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -14046,7 +14048,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Beanstalk (1)
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1362877804645312924, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -16134,6 +16137,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1362877804645312924, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940406452262793989, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940406452262793989, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4907777670310247995, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
       propertyPath: m_LocalScale.y
       value: 5
@@ -20569,7 +20584,7 @@ GameObject:
   - component: {fileID: 1938553882}
   - component: {fileID: 1938553878}
   m_Layer: 0
-  m_Name: Seed Glider Sage Controller
+  m_Name: Leaf Glider Sage Seed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20588,19 +20603,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
-  objectToShow: {fileID: 980886216}
+  objectToShow: {fileID: 2113227925}
   abilitySkill: {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
-  dialogueLines: []
-  npcName: NPC
-  playerOpeningLines: 1
-  abilityUnlockLineIndex: -1
-  cameraPanLineIndex: -1
-  cameraPanTargetOverride: {fileID: 0}
-  gameplayDialogue: {fileID: 0}
-  playerController: {fileID: 0}
-  cameraFollow: {fileID: 0}
+  dialogueLines:
+  - "Oh. So you've found me\u2026 and my Secret Grove."
+  - "Hm. Not much of a secret anymore, is it? I suppose I\u2019ll have to start calling
+    it the Sacred Grove instead."
+  - "Fitting, really. This is one of the last places the Blight hasn\u2019t yet corrupted."
+  - "Out there, bark splits, rivers choke, and even the Great Mother\u2019s breath
+    comes thin and ragged."
+  - "I can feel her fading through the roots. But through you\u2026 her song still
+    stirs."
+  - "The other seedlings sent you here, didn\u2019t they? They remember the old lessons,
+    even if their stems shake."
+  - "You\u2019re here to learn how to turn falling into gliding - to ride the wind
+    instead of breaking against the ground."
+  - That leaf on your head is not a decoration. It is a fragment of canopy, a promise
+    that the sky once trusted us.
+  - 'Here is how you ask it for help: jump first, just as you normally would.'
+  - Then, once your feet have left the ground, keep your jump held - A on a gamepad,
+    spacebar on keyboard.
+  - Do not let go. Hold steady, and your leaf will unfurl and catch the air.
+  - "Your fall will slow. You\u2019ll glide, not drop. Lean with your movement and
+    you can cross gaps the earth alone would never allow."
+  - This is The Leaf Glide - the space between fear and flight. Use it well, little
+    sprout.
+  - "There\u2019s a launch flower nearby that still remembers how to throw us skyward."
+  - Let it hurl you into the air, open your leaf, and glide back to the Great Mother
+    Tree.
+  - "Show her that even in the Blight\u2019s shadow, her teachings still take root."
+  npcName: Sage Seed
+  playerOpeningLines: 0
+  abilityUnlockLineIndex: 12
+  cameraPanLineIndex: 13
+  cameraPanTargetOverride: {fileID: 207182694}
+  gameplayDialogue: {fileID: 1054099693}
+  playerController: {fileID: 1959421087}
+  cameraFollow: {fileID: 73008792}
   lockCameraOnNpc: 1
-  playerInteract: {fileID: 0}
+  playerInteract: {fileID: 2128940989}
 --- !u!136 &1938553879
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -24086,10 +24127,10 @@ SceneRoots:
   - {fileID: 1016677750}
   - {fileID: 1907344442}
   - {fileID: 86247934}
+  - {fileID: 1938553881}
   - {fileID: 5438516737614527583}
   - {fileID: 453386036}
   - {fileID: 267631586}
-  - {fileID: 1938553881}
   - {fileID: 1361085837}
   - {fileID: 1633545928}
   - {fileID: 2136339797}

@@ -27,7 +27,8 @@ public class LaunchFlower : MonoBehaviour
 
         if (playerRb != null)
         {
-            playerController.StopClimbing();
+            if (playerController != null)
+                playerController.StopClimbing();
             StartCoroutine(LaunchPlayer(playerController, playerRb));
         }
     }
@@ -37,8 +38,9 @@ public class LaunchFlower : MonoBehaviour
         // Disable movement and jumping
         if (controller != null)
             controller.EnableInput(false);
+        //rb.isKinematic = true;
+        rb.linearVelocity = Vector3.zero;
         rb.position = transform.position;
-        rb.linearVelocity = Vector3.zero; // stop current motion
 
         // Hold player for holdTime seconds
         yield return new WaitForSeconds(holdTime);

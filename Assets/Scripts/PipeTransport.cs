@@ -7,10 +7,19 @@ public class PipeTransport : MonoBehaviour
 {
     [Header("Pipe Settings")]
     public float travelSpeed = 15f;
+    public string allowedTag = "Player";   // you can change this in the Inspector
 
     private BoxCollider pipeCollider;
     [SerializeField] Transform startEmpty;
     [SerializeField] Transform endEmpty;
+
+    [Header("Direction Control")]
+    public bool oneWay = false;
+    public enum PipeDirection { StartToEnd, EndToStart }
+    public PipeDirection allowedDirection = PipeDirection.StartToEnd;
+
+    [Header("Pipe Exit Settings")]
+    public float exitForce = 0f;
 
     [Header("Waterway References (Optional)")]
     [SerializeField] private Waterway startWaterway;
@@ -121,8 +130,12 @@ public class PipeTransport : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
-
+        if (!other.CompareTag(allowedTag)) return;
+        DirtBlock dirt = other.GetComponent<DirtBlock>();
+        if (dirt != null && dirt.immovable)
+        {
+            return;
+        }
         Transform player = other.transform;
 
         // Ignore if already moving
@@ -140,12 +153,20 @@ public class PipeTransport : MonoBehaviour
 
         if (distToStart < distToEnd)
         {
+            // --- ONE WAY CHECK (Start  End only) ---
+            if (oneWay && allowedDirection == PipeDirection.EndToStart)
+                return;
+
             from = startEmpty;
             to = endEmpty;
             Debug.Log($"{player.name} entered near START, moving to END");
         }
         else
         {
+            // --- ONE WAY CHECK (End  Start only) ---
+            if (oneWay && allowedDirection == PipeDirection.StartToEnd)
+                return;
+
             from = endEmpty;
             to = startEmpty;
             Debug.Log($"{player.name} entered near END, moving to START");
@@ -159,7 +180,7 @@ public class PipeTransport : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!other.CompareTag(allowedTag)) return;
 
         Transform player = other.transform;
         Rigidbody rb = player.GetComponent<Rigidbody>();
@@ -204,6 +225,13 @@ public class PipeTransport : MonoBehaviour
 
         if (rb != null)
             rb.isKinematic = false;
+
+        // --- NEW: Push player forward slightly ---
+        if (rb != null)
+        {
+            Vector3 exitDirection = (end.position - start.position).normalized;
+            rb.AddForce(exitDirection * exitForce, ForceMode.Impulse);
+        }
 
         // Player has reached the end, now allow the pipe to detect again
         transportingPlayers.Remove(player);

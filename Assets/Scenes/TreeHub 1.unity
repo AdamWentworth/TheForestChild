@@ -693,14 +693,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
-  objectToShow: {fileID: 994872525}
+  objectToShow: {fileID: 2113227925}
   abilitySkill: {fileID: 11400000, guid: ab97715b6f9a82645ba5e8472713c213, type: 2}
-  dialogueLines: []
-  npcName: NPC
-  playerOpeningLines: 1
+  dialogueLines:
+  - Nice job reaching me! These giant bouncy mushrooms are no joke.
+  - I'm the Throw Seed. I can teach you how to throw Seeds!
+  - With this skill, you can purify blight-infected creatures that lurk ahead.
+  - Hold LT on your gamepad to lock onto a target.
+  - Press RT to throw a seed. Hold RT to charge it for stronger purification power!
+  - Charged seeds can even gain extra effects as you grow stronger!
+  - Now only The Sage Seed can teach you the Leaf Glide to reach the Mother Tree.
+    And he is over in the Secret Grove.
+  - If you're ready, climb the vines nearby, clear the debris so the water can flow,
+    and follow it to the Secret Grove.
+  npcName: Throw Seedling
+  playerOpeningLines: 0
   gameplayDialogue: {fileID: 1054099693}
-  playerController: {fileID: 0}
-  cameraFollow: {fileID: 0}
+  playerController: {fileID: 1959421087}
+  cameraFollow: {fileID: 73008792}
   lockCameraOnNpc: 1
 --- !u!136 &86247936
 CapsuleCollider:
@@ -20317,8 +20327,17 @@ MonoBehaviour:
   objectToShow: {fileID: 2113227925}
   abilitySkill: {fileID: 0}
   dialogueLines:
-  - Hey! Have you tried Jumping with A on the Gamepad or Space on the Keyboard?
-  npcName: Jumpy Seed
+  - Hey! Try jumping with A on a gamepad or Space on a keyboard.
+  - Those big mushrooms ahead are bouncy!
+  - Use them to reach the tallest one and speak with Her Highness, the Great Mother
+    Tree.
+  - "For now, you\u2019ll only get about halfway up unless you know how to Leaf Glide."
+  - "Only the Sage Seed knows how to Leaf Glide. Legend says he\u2019s hiding in
+    the Secret Grove."
+  - I wish I knew where the Secret Grove was.
+  - "Anyway, up on those mushrooms you\u2019ll find the Throw Seed."
+  - "They can teach you how to throw seeds. That\u2019s something, right?"
+  npcName: Jumpy Seedling
   playerOpeningLines: 0
   gameplayDialogue: {fileID: 1054099693}
   playerController: {fileID: 1959421087}

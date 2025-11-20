@@ -32,6 +32,12 @@ public class GameplayDialogue : MonoBehaviour
     public float holdAfterLine = 1.0f;
     public bool clearBetweenLines = false;
 
+    [Header("Input (Skip / Advance)")]
+    [Tooltip("If false, input is ignored and dialogue plays automatically.")]
+    public bool allowSkip = true;
+    [Tooltip("Input Manager button name that should act like 'A' on gamepad / confirm.")]
+    public string submitButtonName = "Submit";
+
     [Header("Events")]
     public UnityEvent onDialogueComplete;
 
@@ -39,6 +45,12 @@ public class GameplayDialogue : MonoBehaviour
     public UnityEvent<int> onLineStart;
 
     private Coroutine _dialogueRoutine;
+
+    // skip/advance state
+    private bool _lineFullyShown;      // true once current line text is fully visible
+    private bool _skipTypingRequested; // first press while typing -> reveal instantly
+    private bool _advanceRequested;    // press after line fully shown -> advance
+    private bool _dialogueFinished;    // true after all lines complete
 
     public bool IsPlaying => _dialogueRoutine != null;
 
@@ -74,6 +86,11 @@ public class GameplayDialogue : MonoBehaviour
         if (_dialogueRoutine != null)
             StopCoroutine(_dialogueRoutine);
 
+        _dialogueFinished = false;
+        _lineFullyShown = false;
+        _skipTypingRequested = false;
+        _advanceRequested = false;
+
         _dialogueRoutine = StartCoroutine(PlayLines());
     }
 
@@ -86,6 +103,49 @@ public class GameplayDialogue : MonoBehaviour
         {
             StopCoroutine(_dialogueRoutine);
             _dialogueRoutine = null;
+        }
+
+        _dialogueFinished = true;
+        _lineFullyShown = false;
+        _skipTypingRequested = false;
+        _advanceRequested = false;
+    }
+
+    void Update()
+    {
+        if (!allowSkip || !IsPlaying || _dialogueFinished)
+            return;
+
+        if (IsAdvancePressed())
+        {
+            HandleAdvanceInput();
+        }
+    }
+
+    bool IsAdvancePressed()
+    {
+        // Keyboard
+        if (Input.GetKeyDown(KeyCode.Space))
+            return true;
+
+        // Gamepad / "A" via Input Manager mapping
+        if (!string.IsNullOrEmpty(submitButtonName) && Input.GetButtonDown(submitButtonName))
+            return true;
+
+        return false;
+    }
+
+    void HandleAdvanceInput()
+    {
+        // First press while text is still being typed -> reveal whole line.
+        // Second press (when line already fully shown) -> advance to next line.
+        if (!_lineFullyShown)
+        {
+            _skipTypingRequested = true;
+        }
+        else
+        {
+            _advanceRequested = true;
         }
     }
 
@@ -103,6 +163,7 @@ public class GameplayDialogue : MonoBehaviour
 
             ApplySpeakerForLine(i);
 
+            // Blank / separator lines
             if (string.IsNullOrWhiteSpace(line))
             {
                 if (clearBetweenLines)
@@ -111,12 +172,32 @@ public class GameplayDialogue : MonoBehaviour
                     textBox.maxVisibleCharacters = 0;
                 }
 
-                yield return new WaitForSeconds(holdAfterLine);
+                if (allowSkip)
+                {
+                    // treat as already "shown" so input advances
+                    _lineFullyShown = true;
+                    yield return StartCoroutine(WaitForAdvanceOrTimeout(holdAfterLine * 1.5f));
+                }
+                else
+                {
+                    yield return new WaitForSeconds(holdAfterLine * 1.5f);
+                }
+
                 continue;
             }
 
-            yield return StartCoroutine(TypeLine(line));
-            yield return new WaitForSeconds(holdAfterLine);
+            // Type out line (can be short-circuited by _skipTypingRequested)
+            yield return StartCoroutine(TypeLine(fullLine: line));
+
+            // After the line is fully visible: wait either for timeout or a second press.
+            if (allowSkip)
+            {
+                yield return StartCoroutine(WaitForAdvanceOrTimeout(holdAfterLine));
+            }
+            else
+            {
+                yield return new WaitForSeconds(holdAfterLine);
+            }
 
             if (clearBetweenLines)
             {
@@ -125,6 +206,7 @@ public class GameplayDialogue : MonoBehaviour
             }
         }
 
+        _dialogueFinished = true;
         _dialogueRoutine = null;
         onDialogueComplete?.Invoke();
     }
@@ -164,12 +246,40 @@ public class GameplayDialogue : MonoBehaviour
         int total = textBox.textInfo.characterCount;
         textBox.maxVisibleCharacters = 0;
 
+        _lineFullyShown = false;
+        _skipTypingRequested = false;
+
         for (int i = 1; i <= total; i++)
         {
+            if (_skipTypingRequested)
+            {
+                // Immediately reveal the rest of the line
+                break;
+            }
+
             textBox.maxVisibleCharacters = i;
             yield return new WaitForSeconds(charDelay);
         }
 
         textBox.maxVisibleCharacters = total;
+        _lineFullyShown = true; // from this point, presses advance to the next line
+    }
+
+    // Waits for either timeout or an advance press after the line is fully visible.
+    private IEnumerator WaitForAdvanceOrTimeout(float timeoutSeconds)
+    {
+        _lineFullyShown = true;     // ensure subsequent presses mean "advance"
+        _advanceRequested = false;  // clear any stale request
+
+        float t = 0f;
+        while (t < timeoutSeconds && !_advanceRequested)
+        {
+            t += Time.deltaTime;
+            yield return null;
+        }
+
+        // consume the advance request so next line starts clean
+        _advanceRequested = false;
+        _lineFullyShown = false;
     }
 }

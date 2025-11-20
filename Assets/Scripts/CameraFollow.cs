@@ -36,14 +36,34 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Enable special camera behavior when a dialogue is active.")]
     public bool useDialogueFocus = true;
 
-    [Tooltip("Base camera offset relative to the interactable during dialogue (LOCAL to player yaw).")]
+    [Tooltip("Base camera offset relative to the interactable during dialogue.")]
     public Vector3 dialogueOffset = new Vector3(0f, 4f, -10f);
 
-    [Tooltip("Multiplier for dialogueOffset. >1 = further back, <1 = closer.")]
+    [Tooltip("Multiplier for dialogueOffset in normal dialogue. >1 = further back, <1 = closer.")]
     public float dialogueZoom = 1.4f;
 
+    [Tooltip("Fraction of player→target distance used for pan shots. Larger = further from target (less zoom).")]
+    public float panZoomMultiplier = 1f;
+
+    [Tooltip("Minimum distance camera stays away from the pan target (world units).")]
+    public float panMinDistance = 3f;
+
+    [Tooltip("Maximum distance camera stays away from the pan target (world units).")]
+    public float panMaxDistance = 8f;
+
+    [Tooltip("Vertical offset applied when looking at the pan target.")]
+    public float panHeightOffset = 1.5f;
+
+    [Tooltip("Smoothing time for camera position when doing pan shots (seconds).")]
+    public float panPositionSmoothTime = 0.5f;
+
+    [Tooltip("Rotation lerp speed for pan shots.")]
+    public float panRotationLerpSpeed = 3f;
+
     private Transform dialogueTarget;
+    private Transform primaryDialogueTarget; // first focus of this dialogue (the NPC)
     private bool isDialogueFocus = false;
+    private bool isPanShot = false;
 
     // Saved state so we can restore EXACTLY after dialogue
     private bool hasSavedState = false;
@@ -123,20 +143,74 @@ public class CameraFollow : MonoBehaviour
     {
         if (dialogueTarget == null || target == null) return;
 
-        // Use player's yaw so we view the NPC from the same side the player is facing
-        float playerYaw = target.eulerAngles.y;
-        Quaternion yawRot = Quaternion.Euler(0f, playerYaw, 0f);
+        if (isPanShot)
+        {
+            // === PAN SHOT: move camera along player→target line, from the player's side, and zoom in ===
+            Vector3 playerPos = target.position;
+            Vector3 focusPos = dialogueTarget.position + Vector3.up * panHeightOffset;
 
-        // Treat dialogueOffset as "behind/above relative to player yaw" and scale by dialogueZoom
-        Vector3 offsetWorld = yawRot * (dialogueOffset * dialogueZoom);
+            Vector3 dir = focusPos - playerPos;
+            float fullDist = dir.magnitude;
+            if (fullDist < 0.001f) fullDist = 0.001f;
+            dir /= fullDist; // normalize
 
-        Vector3 focusPoint = dialogueTarget.position;
-        Vector3 desiredPosition = focusPoint + offsetWorld;
+            // Interpret panZoomMultiplier as fraction of full distance from focus.
+            // Larger fraction => further from the target (less zoom).
+            float fraction = Mathf.Clamp(panZoomMultiplier, 0.05f, 0.95f);
+            float camDistFromFocus = Mathf.Clamp(fullDist * fraction, panMinDistance, panMaxDistance);
 
-        mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
+            // Camera stays on the line between player and target, on the player's side
+            Vector3 desiredPosition = focusPos - dir * camDistFromFocus;
 
-        // Look slightly above the interactable's origin
-        mainCamera.LookAt(focusPoint + Vector3.up * 1.5f);
+            // Slower smoothing specifically for pan shots
+            mainCamera.position = Vector3.SmoothDamp(
+                mainCamera.position,
+                desiredPosition,
+                ref velocity,
+                panPositionSmoothTime
+            );
+
+            // Rotate camera to look at the focus, but ease the rotation too
+            Quaternion lookRot = Quaternion.LookRotation(focusPos - mainCamera.position, Vector3.up);
+            mainCamera.rotation = Quaternion.Slerp(
+                mainCamera.rotation,
+                lookRot,
+                Time.deltaTime * panRotationLerpSpeed
+            );
+
+            // Keep rig yaw/pitch roughly aligned with this look so exiting feels natural
+            Vector3 rigDir = focusPos - playerPos;
+            if (rigDir.sqrMagnitude > 0.0001f)
+            {
+                Quaternion rigRot = Quaternion.LookRotation(rigDir, Vector3.up);
+                Vector3 euler = rigRot.eulerAngles;
+                yaw = euler.y;
+                float x = euler.x;
+                if (x > 180f) x -= 360f;
+                pitch = Mathf.Clamp(x, minPitch, maxPitch);
+                transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            }
+        }
+        else
+        {
+            // === NORMAL DIALOGUE: "better dialog target focus" version ===
+            float playerYaw = target.eulerAngles.y;
+            Quaternion yawRot = Quaternion.Euler(0f, playerYaw, 0f);
+
+            float zoom = dialogueZoom;
+            Vector3 offsetWorld = yawRot * (dialogueOffset * zoom);
+
+            Vector3 focusPoint = dialogueTarget.position;
+            Vector3 desiredPosition = focusPoint + offsetWorld;
+
+            mainCamera.position = Vector3.SmoothDamp(
+                mainCamera.position,
+                desiredPosition,
+                ref velocity,
+                positionSmoothTime
+            );
+            mainCamera.LookAt(focusPoint + Vector3.up * 1.5f);
+        }
     }
 
     // ------------------- FREE CAMERA -------------------
@@ -225,7 +299,7 @@ public class CameraFollow : MonoBehaviour
             useDialogueFocus = true;
         }
 
-        // Save exact state ONCE, the first time we enter dialogue
+        // First time entering dialogue focus
         if (!isDialogueFocus && mainCamera != null)
         {
             hasSavedState = true;
@@ -234,19 +308,37 @@ public class CameraFollow : MonoBehaviour
             savedRigRot  = transform.rotation;
             savedYaw     = yaw;
             savedPitch   = pitch;
+
+            primaryDialogueTarget = targetTransform; // this is the main NPC
+            isPanShot = false;
+        }
+        else
+        {
+            // Already in dialogue: this is likely a pan to cameraPanTargetOverride
+            if (primaryDialogueTarget != null && targetTransform != primaryDialogueTarget)
+            {
+                isPanShot = true;
+            }
+            else
+            {
+                isPanShot = false;
+            }
         }
 
         dialogueTarget = targetTransform;
         isDialogueFocus = true;
 
-        Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}'.");
+        Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}', panShot={isPanShot}.");
     }
 
     public void ClearDialogueFocus()
     {
         Debug.Log($"[CameraFollow] Dialogue focus CLEARED on '{name}'.");
+
         dialogueTarget = null;
+        primaryDialogueTarget = null;
         isDialogueFocus = false;
+        isPanShot = false;
 
         // Restore EXACT previous state if we saved one
         if (hasSavedState && mainCamera != null && target != null)

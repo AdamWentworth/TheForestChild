@@ -19428,6 +19428,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3456681233286060724, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_Name
       value: CameraRig
@@ -21392,7 +21408,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   type: 1
   objectToShow: {fileID: 1119492087}
-  abilitySkill: {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
+  abilitySkill: {fileID: 0}
 --- !u!54 &1907344439
 Rigidbody:
   m_ObjectHideFlags: 0

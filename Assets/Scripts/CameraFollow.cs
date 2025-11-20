@@ -31,7 +31,22 @@ public class CameraFollow : MonoBehaviour
     public LockOnManager lockOnManager;  // Reference to the manager
     public float lockOnCameraSpeed = 5f; // How fast the camera rotates toward target
 
-    
+    private void Start()
+    {
+        // Set default camera orientation
+        yaw = 270f; // default Y rotation
+        pitch = Mathf.Clamp(0f, minPitch, maxPitch); // or whatever starting pitch you want
+
+        // Apply it to the rig immediately
+        transform.rotation = Quaternion.Euler(pitch, yaw, 0);
+
+        // Optional: place the camera at the correct offset right away
+        if (target != null && mainCamera != null)
+        {
+            Vector3 desiredPosition = target.position + transform.rotation * cameraOffset;
+            mainCamera.position = desiredPosition;
+        }
+    }
 
     private void Awake()
     {

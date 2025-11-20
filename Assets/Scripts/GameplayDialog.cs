@@ -35,6 +35,9 @@ public class GameplayDialogue : MonoBehaviour
     [Header("Events")]
     public UnityEvent onDialogueComplete;
 
+    [Tooltip("Invoked with the line index whenever a new line begins.")]
+    public UnityEvent<int> onLineStart;
+
     private Coroutine _dialogueRoutine;
 
     public bool IsPlaying => _dialogueRoutine != null;
@@ -94,6 +97,9 @@ public class GameplayDialogue : MonoBehaviour
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i];
+
+            // Notify listeners that a new line is starting
+            onLineStart?.Invoke(i);
 
             ApplySpeakerForLine(i);
 

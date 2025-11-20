@@ -708,10 +708,14 @@ MonoBehaviour:
     and follow it to the Secret Grove.
   npcName: Throw Seedling
   playerOpeningLines: 0
+  abilityUnlockLineIndex: 2
+  cameraPanLineIndex: 7
+  cameraPanTargetOverride: {fileID: 1176975050}
   gameplayDialogue: {fileID: 1054099693}
   playerController: {fileID: 1959421087}
   cameraFollow: {fileID: 73008792}
   lockCameraOnNpc: 1
+  playerInteract: {fileID: 2128940989}
 --- !u!136 &86247936
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2643,10 +2647,14 @@ MonoBehaviour:
   dialogueLines: []
   npcName: NPC
   playerOpeningLines: 1
+  abilityUnlockLineIndex: -1
+  cameraPanLineIndex: -1
+  cameraPanTargetOverride: {fileID: 0}
   gameplayDialogue: {fileID: 0}
   playerController: {fileID: 0}
   cameraFollow: {fileID: 0}
   lockCameraOnNpc: 1
+  playerInteract: {fileID: 0}
 --- !u!54 &267631583
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4640,10 +4648,14 @@ MonoBehaviour:
   dialogueLines: []
   npcName: NPC
   playerOpeningLines: 1
+  abilityUnlockLineIndex: -1
+  cameraPanLineIndex: -1
+  cameraPanTargetOverride: {fileID: 0}
   gameplayDialogue: {fileID: 0}
   playerController: {fileID: 0}
   cameraFollow: {fileID: 0}
   lockCameraOnNpc: 1
+  playerInteract: {fileID: 0}
 --- !u!54 &453386033
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -12072,6 +12084,9 @@ MonoBehaviour:
   onDialogueComplete:
     m_PersistentCalls:
       m_Calls: []
+  onLineStart:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1054099694
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13300,6 +13315,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2dc72da8b5d1d5e42b5be6a6f0c2c4d4, type: 3}
+--- !u!4 &1176975050 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4907777670310247995, guid: b6feb21775d184845a099fa8f6c38bba, type: 3}
+  m_PrefabInstance: {fileID: 1449604718}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1181196216 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8572595745595815902, guid: ccaf249f5eae46044a2d083c2fad492e, type: 3}
@@ -20339,10 +20359,14 @@ MonoBehaviour:
   - "They can teach you how to throw seeds. That\u2019s something, right?"
   npcName: Jumpy Seedling
   playerOpeningLines: 0
+  abilityUnlockLineIndex: -1
+  cameraPanLineIndex: -1
+  cameraPanTargetOverride: {fileID: 0}
   gameplayDialogue: {fileID: 1054099693}
   playerController: {fileID: 1959421087}
   cameraFollow: {fileID: 73008792}
   lockCameraOnNpc: 1
+  playerInteract: {fileID: 2128940989}
 --- !u!54 &1907344439
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -20569,10 +20593,14 @@ MonoBehaviour:
   dialogueLines: []
   npcName: NPC
   playerOpeningLines: 1
+  abilityUnlockLineIndex: -1
+  cameraPanLineIndex: -1
+  cameraPanTargetOverride: {fileID: 0}
   gameplayDialogue: {fileID: 0}
   playerController: {fileID: 0}
   cameraFollow: {fileID: 0}
   lockCameraOnNpc: 1
+  playerInteract: {fileID: 0}
 --- !u!136 &1938553879
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -23393,6 +23421,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 430142, guid: 8b9ee8d20c8c4c84f95499978c6e7d04, type: 3}
   m_PrefabInstance: {fileID: 469442137}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2128940989 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 681138785768846627, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+  m_PrefabInstance: {fileID: 1252658486}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f92f86a9ae21a1c47a78848be1d3e9aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &2129194226
 PrefabInstance:
   m_ObjectHideFlags: 0

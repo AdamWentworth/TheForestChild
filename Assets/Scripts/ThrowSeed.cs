@@ -120,12 +120,15 @@ public class ThrowSeed : MonoBehaviour
 
     private void ToggleSeedType()
     {
-        if (currentSeedType == SeedType.Normal && fireSeedSkill.currentCount > 0 && normalSeedSkill.isUnlocked)
-            currentSeedType = SeedType.Fire;
-        else
-            currentSeedType = SeedType.Normal;
+        if (!isCharging)
+        {
+            if (currentSeedType == SeedType.Normal && fireSeedSkill.currentCount > 0 && normalSeedSkill.isUnlocked)
+                currentSeedType = SeedType.Fire;
+            else
+                currentSeedType = SeedType.Normal;
 
-        Debug.Log("Selected Seed: " + currentSeedType);
+            Debug.Log("Selected Seed: " + currentSeedType);
+        }
     }
 
     private void BeginCharge()
@@ -142,14 +145,13 @@ public class ThrowSeed : MonoBehaviour
             return;
         }
 
+        if (!normalSeedSkill.isUnlocked) return;
+
         if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding || vineLatchController.isSwinging)
             return;
 
-        if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0 && !normalSeedSkill.isUnlocked)
+        if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)
             currentSeedType = SeedType.Normal;
-
-        if (currentSeedType == SeedType.Normal && !normalSeedSkill.isUnlocked)
-            return;
 
         chargeEffect.SetSeedType(currentSeedType);
 

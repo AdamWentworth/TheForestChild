@@ -11,6 +11,7 @@ public class LockOnManager : MonoBehaviour
     public float lockOnRadius = 12f;         // Area to search for targets
     public LayerMask targetLayer;            // Layer for targetable objects
     public string[] targetTags;
+    public NemuPlayerController nemuPlayerController;
 
     public List<Transform> targets = new List<Transform>();
     private int currentTargetIndex = 0;
@@ -88,7 +89,9 @@ public class LockOnManager : MonoBehaviour
             for (int i = targets.Count - 1; i >= 0; i--)
             {
                 Transform t = targets[i];
-                if (t == null || Vector3.Distance(player.position, t.position) > lockOnRadius)
+                if (t == null 
+                    || Vector3.Distance(player.position, t.position) > lockOnRadius
+                    || (nemuPlayerController != null && t == nemuPlayerController.heldBlock.transform))
                 {
                     if (currentTargetIndex == i)
                     {
@@ -107,7 +110,12 @@ public class LockOnManager : MonoBehaviour
             {
                 foreach (Collider hit in hits)
                 {
-                    if (hit.CompareTag(tag) && !targets.Contains(hit.transform) && hit.GetComponent<Targetable>() && hit.GetComponent<Targetable>().isTargetable)
+                    if (hit.CompareTag(tag) 
+                        && !targets.Contains(hit.transform) 
+                        && hit.GetComponent<Targetable>() 
+                        && hit.GetComponent<Targetable>().isTargetable 
+                        && nemuPlayerController != null 
+                        && nemuPlayerController.heldBlock == null)
                     {
                         targets.Add(hit.transform);
                     }

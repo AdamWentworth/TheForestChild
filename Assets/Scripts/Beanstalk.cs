@@ -15,6 +15,7 @@ public class Beanstalk : MonoBehaviour
     private List<GrowPlant> plantsInRange = new List<GrowPlant>();
     public ParticleSystem growParticles;
     public ParticleSystem growParticlesBlue;
+    public NemuPlayerController nemuPlayerController;
 
     private void OnEnable()
     {
@@ -45,6 +46,7 @@ public class Beanstalk : MonoBehaviour
     void UseBeanstalk()
     {
         if (!beanstalkSkill.isUnlocked) return;
+        if (nemuPlayerController != null && nemuPlayerController.heldBlock != null) return;
 
         anim.SetTrigger("Beanstalk");
         // play paritcle system

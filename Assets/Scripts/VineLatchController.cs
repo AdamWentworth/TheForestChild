@@ -81,6 +81,7 @@ public class VineLatchController : MonoBehaviour
     private void HandleVineLatch()
     {
         if (!vineSkill.isUnlocked) return;
+        if (nemuPlayerController.heldBlock != null) return;
 
         if (nemuPlayerController.isGliding)
         {

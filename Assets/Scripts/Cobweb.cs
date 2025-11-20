@@ -8,6 +8,7 @@ public class Cobweb : MonoBehaviour
     public ParticleSystem smokeEffect; // smoke particle 
     public float burnDuration = 2f;     // time before cobweb is destroyed
     public float fadeDuration = 1.5f;   // how long the fade-out lasts
+    public string damageTag = "FireSeed";
 
     private bool isBurning = false;
     private Renderer cobwebRenderer;
@@ -30,7 +31,7 @@ public class Cobweb : MonoBehaviour
     {
         if (isBurning) return;
 
-        if (other.CompareTag("FireSeed"))
+        if (other.CompareTag(damageTag))
         {
             StartCoroutine(BurnAway());
         }

@@ -48,12 +48,6 @@ public class SpiderBossController : EnemyController
         playerInSightRange = Physics.CheckSphere(transform.position, sightRange, playerLayer);
         playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, playerLayer);
 
-        // Update decal positions during targeting phases
-        if (isTargeting && jumpDecalObject != null)
-        {
-            UpdateJumpDecalPosition();
-        }
-
         if (!isJumping && !isCharging && !isTargeting)
         {
             if (playerInSightRange && playerInAttackRange)
@@ -156,6 +150,7 @@ public class SpiderBossController : EnemyController
             }
             
             targetingTimer += Time.deltaTime;
+            UpdateJumpDecalPosition();
             yield return null;
         }
 
@@ -261,11 +256,18 @@ public class SpiderBossController : EnemyController
             chargeDecalProjector = chargeDecalObject.AddComponent<DecalProjector>();
             chargeDecalProjector.material = chargeDecalMaterial;
             
-            // Rectangular decal for charge (long and narrow)
-            chargeDecalProjector.size = new Vector3(chargeWidth, chargeDistance, decalDepth);
+            // FIXED: Correct size parameters for rectangular charge decal
+            // In URP Decal Projector: 
+            // - X = width (side to side)
+            // - Y = height (up/down) 
+            // - Z = length (forward/backward)
+            chargeDecalProjector.size = new Vector3(chargeWidth, decalDepth, chargeDistance);
             chargeDecalProjector.fadeFactor = 0.8f;
-            chargeDecalProjector.pivot = new Vector3(0, 0, chargeDistance * 0.5f); // Center the decal in front
+            chargeDecalProjector.pivot = Vector3.zero;
             chargeDecalProjector.drawDistance = 20f;
+            
+            // Start with default rotation, will be updated in UpdateChargeDecalPosition
+            chargeDecalObject.transform.rotation = Quaternion.identity;
         }
         
         if (chargeDecalObject != null)
@@ -284,7 +286,10 @@ public class SpiderBossController : EnemyController
             Vector3 directionToPlayer = (player.position - transform.position).normalized;
             directionToPlayer.y = 0; // Keep it horizontal
             
-            // Calculate charge end point (15 units in front of spider towards player)
+            if (directionToPlayer == Vector3.zero)
+                directionToPlayer = transform.forward; // Fallback to spider's forward
+            
+            // Calculate charge end point
             chargeTarget = transform.position + directionToPlayer * chargeDistance;
             
             // Ensure charge target is on NavMesh
@@ -294,19 +299,21 @@ public class SpiderBossController : EnemyController
                 chargeTarget = hit.position;
             }
             
-            // Position decal between spider and charge target
-            Vector3 decalPosition = transform.position + directionToPlayer * (chargeDistance * 0.5f);
-            Vector3 groundPosition = GetGroundPosition(decalPosition);
+            // Position decal at spider's position, oriented towards charge target
+            Vector3 groundPosition = GetGroundPosition(transform.position);
+            chargeDecalObject.transform.position = groundPosition + Vector3.up * 0.1f;
             
-            chargeDecalObject.transform.position = groundPosition + Vector3.up * 2f;
-            chargeDecalObject.transform.rotation = Quaternion.LookRotation(directionToPlayer);
+            // FIXED: Correct rotation for the decal projector
+            // We need to rotate it to face the correct direction
+            // Since decal projectors project downward by default, we need to rotate it properly
+            chargeDecalObject.transform.rotation = Quaternion.LookRotation(directionToPlayer) * Quaternion.Euler(90f, 0f, 0f);
         }
     }
 
     private IEnumerator ChargeTargetingSequence()
     {
         float targetingTimer = 0f;
-        float targetingDuration = 0.8f; // Slightly longer for charge telegraphing
+        float targetingDuration = 0.8f;
         
         while (targetingTimer < targetingDuration)
         {
@@ -318,14 +325,14 @@ public class SpiderBossController : EnemyController
             
             targetingTimer += Time.deltaTime;
             
-            // Update decal position as player moves
+            // Update decal position and rotation as spider or player moves
             UpdateChargeDecalPosition();
             
             // Optional: Pulse effect
             if (chargeDecalProjector != null)
             {
                 float pulse = 1f + Mathf.Sin(Time.time * 8f) * 0.1f;
-                chargeDecalProjector.size = new Vector3(chargeWidth * pulse, chargeDistance, decalDepth);
+                chargeDecalProjector.size = new Vector3(chargeWidth * pulse, decalDepth, chargeDistance);
             }
             
             yield return null;
@@ -355,7 +362,7 @@ public class SpiderBossController : EnemyController
             transform.rotation = Quaternion.LookRotation(directionToPlayer);
         }
         
-        // Stop NavMeshAgent - we'll handle movement manually during charge
+        // Stop NavMeshAgent
         agent.isStopped = true;
         
         // Hide decal
@@ -364,7 +371,7 @@ public class SpiderBossController : EnemyController
             chargeDecalObject.SetActive(false);
         }
         
-        // Trigger charge animation (you'll need to create this)
+        // Trigger charge animation
         anim.SetTrigger(chargeHash);
         anim.SetBool(isChargingHash, true);
         
@@ -398,11 +405,10 @@ public class SpiderBossController : EnemyController
         
         // Re-enable NavMeshAgent
         agent.isStopped = false;
-        agent.Warp(transform.position); // Sync agent with current position
+        agent.Warp(transform.position);
         
         CleanupChargeDecal();
 
-        // Check if player is in attack range after charge
         if (Physics.CheckSphere(transform.position, attackRange, playerLayer))
         {
             AttackPlayer();

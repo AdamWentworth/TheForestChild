@@ -404,6 +404,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1279019755}
     m_Modifications:
+    - target: {fileID: 712323182667662836, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: m_Speed
+      value: 4.5
+      objectReference: {fileID: 0}
     - target: {fileID: 3546196284821283658, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: patrolCenter
       value: 
@@ -418,7 +422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeWidth
-      value: 5
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: patrolCenter
@@ -434,11 +438,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDistance
-      value: 20
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDuration
-      value: 3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDecalMaterial

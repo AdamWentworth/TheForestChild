@@ -6,7 +6,7 @@ public class LaunchFlower : MonoBehaviour
     [Header("Launch Settings")]
     public float holdTime = 1f;       // How long the player is held
     public float launchForce = 15f;   // Upward velocity applied to player
-    public string playerTag = "Player";
+    public string exclude;
     private Collider col;
 
     private void Start()
@@ -27,6 +27,7 @@ public class LaunchFlower : MonoBehaviour
         //        StartCoroutine(LaunchPlayer(playerController, playerRb));
         //    }
         //}
+        if (other.CompareTag(exclude)) return;
         Debug.Log("Entered Flower");
         NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
         Rigidbody playerRb = other.GetComponent<Rigidbody>();

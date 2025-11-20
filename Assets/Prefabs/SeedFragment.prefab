@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1473185557190217951, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
     - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_Name
       value: SeedFragment
@@ -55,7 +59,7 @@ PrefabInstance:
     - target: {fileID: 6385126513198685363, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ad4cbf407bdd1654f9abf2f24a7ce662, type: 2}
+      objectReference: {fileID: 2100000, guid: 8c16a524382263948afb8c64b9c3f86a, type: 2}
     - target: {fileID: 8458921159993928715, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_Enabled
       value: 0

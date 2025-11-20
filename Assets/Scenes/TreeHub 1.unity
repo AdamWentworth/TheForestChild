@@ -727,6 +727,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1654588425}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &73008792 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5955212906335816076, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
+  m_PrefabInstance: {fileID: 1711791317}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a7a930136988424e8486f3daa44e6c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &76317316
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -845,6 +856,9 @@ MonoBehaviour:
   npcName: NPC
   playerOpeningLines: 1
   gameplayDialogue: {fileID: 1054099693}
+  playerController: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  lockCameraOnNpc: 1
 --- !u!136 &86247936
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2871,6 +2885,9 @@ MonoBehaviour:
   npcName: NPC
   playerOpeningLines: 1
   gameplayDialogue: {fileID: 0}
+  playerController: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  lockCameraOnNpc: 1
 --- !u!54 &267631583
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4865,6 +4882,9 @@ MonoBehaviour:
   npcName: NPC
   playerOpeningLines: 1
   gameplayDialogue: {fileID: 0}
+  playerController: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  lockCameraOnNpc: 1
 --- !u!54 &453386033
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -19722,7 +19742,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalRotation.x
@@ -19730,11 +19750,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -19742,7 +19762,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 270
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -21742,6 +21762,9 @@ MonoBehaviour:
   npcName: Jumpy Seed
   playerOpeningLines: 0
   gameplayDialogue: {fileID: 1054099693}
+  playerController: {fileID: 1959421087}
+  cameraFollow: {fileID: 73008792}
+  lockCameraOnNpc: 1
 --- !u!54 &1907344439
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -21938,6 +21961,9 @@ MonoBehaviour:
   npcName: NPC
   playerOpeningLines: 1
   gameplayDialogue: {fileID: 0}
+  playerController: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  lockCameraOnNpc: 1
 --- !u!54 &1911903657
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -22096,6 +22122,9 @@ MonoBehaviour:
   npcName: NPC
   playerOpeningLines: 1
   gameplayDialogue: {fileID: 0}
+  playerController: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  lockCameraOnNpc: 1
 --- !u!136 &1938553879
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -22277,6 +22306,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e06c001be1f56c46a937a7fb80f8eb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1959421087 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+  m_PrefabInstance: {fileID: 1252658486}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db64bce266a2a5a44a2d39cefb2fd8f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!4 &1959588569 stripped

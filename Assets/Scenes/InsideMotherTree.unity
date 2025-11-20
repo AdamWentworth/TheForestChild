@@ -32343,6 +32343,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3654743857200035217, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: nemuPlayerController
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 3903008911818390194, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_Name
       value: NPCSeed

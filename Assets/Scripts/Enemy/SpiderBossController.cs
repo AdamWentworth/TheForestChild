@@ -8,6 +8,7 @@ public class SpiderBossController : EnemyController
     [Header("Jump Attack")]
     [SerializeField] private float jumpCooldown = 5f;
     [SerializeField] private float jumpAnticipationTime = 0.5f;
+    [SerializeField] private float jumpDuration = 1.5f; // Added: Total jump duration
     
     [Header("Jump Indicator - Decal Projector")]
     [SerializeField] private Material decalMaterial;
@@ -19,6 +20,7 @@ public class SpiderBossController : EnemyController
     private bool canJump = true;
     private bool isTargeting = false;
     private Vector3 jumpTarget;
+    private Vector3 jumpStartPosition; // Added: Store starting position
     private GameObject decalProjectorObject;
     
     // URP Decal Projector component
@@ -176,6 +178,9 @@ public class SpiderBossController : EnemyController
         // Store the final target position
         jumpTarget = GetJumpTarget();
         
+        // Store starting position for interpolation
+        jumpStartPosition = transform.position;
+        
         // Position decal at final target
         if (decalProjectorObject != null)
         {
@@ -199,11 +204,11 @@ public class SpiderBossController : EnemyController
         Vector3 pulseSize = originalSize * 1.3f;
         
         decalProjector.size = pulseSize;
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(0.3f);
         decalProjector.size = originalSize;
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(0.3f);
         decalProjector.size = pulseSize;
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(0.3f);
         decalProjector.size = originalSize;
     }
 
@@ -227,8 +232,54 @@ public class SpiderBossController : EnemyController
         anim.SetTrigger(jumpHash);
         anim.SetBool(isJumpingHash, true);
         
+        // Start movement coroutine
+        StartCoroutine(MoveDuringJump());
+        
         // Fade out decal during jump
-        yield return StartCoroutine(FadeOutDecal(0.3f));
+        yield return StartCoroutine(FadeOutDecal(jumpDuration));
+    }
+
+    private IEnumerator MoveDuringJump()
+    {
+        float jumpTimer = 0f;
+        
+        while (jumpTimer < jumpDuration && isJumping)
+        {
+            jumpTimer += Time.deltaTime;
+            float progress = jumpTimer / jumpDuration;
+            
+            // Use a curve for more natural jump motion (fast start, slow end)
+            float easedProgress = EaseOutQuad(progress);
+            
+            // Calculate horizontal position (XZ plane)
+            Vector3 currentHorizontalPos = Vector3.Lerp(jumpStartPosition, jumpTarget, easedProgress);
+            
+            // Calculate vertical position (Y axis) with arc
+            float maxHeight = 3f; // Maximum jump height
+            float verticalProgress = Mathf.Sin(progress * Mathf.PI); // Creates arc: 0 -> 1 -> 0
+            float currentHeight = verticalProgress * maxHeight;
+            
+            // Combine horizontal and vertical movement
+            Vector3 finalPosition = new Vector3(
+                currentHorizontalPos.x,
+                jumpStartPosition.y + currentHeight,
+                currentHorizontalPos.z
+            );
+            
+            // Apply the position
+            transform.position = finalPosition;
+            
+            yield return null;
+        }
+        
+        // Ensure final position is exactly the target
+        transform.position = new Vector3(jumpTarget.x, jumpStartPosition.y, jumpTarget.z);
+    }
+
+    // Easing function for smoother movement
+    private float EaseOutQuad(float t)
+    {
+        return 1 - (1 - t) * (1 - t);
     }
 
     private IEnumerator FadeOutDecal(float duration)
@@ -281,8 +332,13 @@ public class SpiderBossController : EnemyController
         isJumping = false;
         anim.SetBool(isJumpingHash, false);
         
+        // Ensure we're exactly at the target position
+        Vector3 finalPosition = new Vector3(jumpTarget.x, jumpStartPosition.y, jumpTarget.z);
+        transform.position = finalPosition;
+        
+        // Re-enable NavMeshAgent and sync position
         agent.isStopped = false;
-        agent.Warp(transform.position);
+        agent.Warp(finalPosition);
 
         // Ensure decal is cleaned up
         CleanupDecal();

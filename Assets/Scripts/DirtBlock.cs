@@ -45,6 +45,11 @@ public class DirtBlock : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         Waterway water = other.GetComponent<Waterway>();
+        LeafPlatform leaf = other.GetComponent<LeafPlatform>();
+        if (leaf != null)
+        {
+            return;
+        }
         if (water != null)
         {
             // Check if this dirt block is above the waterway
@@ -58,6 +63,11 @@ public class DirtBlock : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         Waterway water = other.GetComponent<Waterway>();
+        LeafPlatform leaf = other.GetComponent<LeafPlatform>();
+        if (leaf != null)
+        {
+            return;
+        }
         if (water != null)
         {
             water.ResetToWater();

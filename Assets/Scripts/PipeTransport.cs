@@ -59,35 +59,64 @@ public class PipeTransport : MonoBehaviour
 
     private void Update()
     {
-        if ((startWaterway != null && startWaterway.flooded) || (endWaterway != null && endWaterway.flooded))
+        //if ((startWaterway != null && startWaterway.flooded) || (endWaterway != null && endWaterway.flooded))
+        //{
+        //    rend.material = floodedMaterial;
+        //}
+
+        //if ((startWaterway != null && !startWaterway.flooded) || (endWaterway != null && !endWaterway.flooded))
+        //{
+        //    rend.material = dryMaterial;
+        //}
+
+        //// Flood propagation
+        //if (startWaterway != null && startWaterway.flooded)
+        //{
+        //    FloodEnd(endWaterway);
+        //    endWaterway.source = true;
+        //}
+
+        //if (endWaterway != null && endWaterway.flooded)
+        //    FloodEnd(startWaterway);
+
+        //// Dry propagation
+        //if (startWaterway != null && !startWaterway.flooded)
+        //{
+        //    endWaterway.source = false;
+        //    DryEnd(endWaterway);
+        //}
+
+        //if (endWaterway != null && !endWaterway.flooded)
+        //    DryEnd(startWaterway);
+
+        bool startFlooded = startWaterway != null && startWaterway.flooded;
+
+        // -------------------------
+        // VISUALS BASED ON START ONLY
+        // -------------------------
+        rend.material = startFlooded ? floodedMaterial : dryMaterial;
+
+        // -------------------------
+        // FLOOD OR DRY EVERYTHING BASED ON START
+        // -------------------------
+        if (startFlooded)
         {
-            rend.material = floodedMaterial;
+            // Start flooded, flood end and make it a source
+            if (endWaterway != null)
+            {
+                FloodEnd(endWaterway);
+                endWaterway.source = true;
+            }
         }
-
-        if ((startWaterway != null && !startWaterway.flooded) || (endWaterway != null && !endWaterway.flooded))
+        else
         {
-            rend.material = dryMaterial;
+            // Start dry, dry end and remove source
+            if (endWaterway != null)
+            {
+                DryEnd(endWaterway);
+                endWaterway.source = false;
+            }
         }
-
-        // Flood propagation
-        if (startWaterway != null && startWaterway.flooded)
-        {
-            FloodEnd(endWaterway);
-            endWaterway.source = true;
-        }
-
-        if (endWaterway != null && endWaterway.flooded)
-            FloodEnd(startWaterway);
-
-        // Dry propagation
-        if (startWaterway != null && !startWaterway.flooded)
-        {
-            endWaterway.source = false;
-            DryEnd(endWaterway);
-        }
-
-        if (endWaterway != null && !endWaterway.flooded)
-            DryEnd(startWaterway);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -192,6 +221,7 @@ public class PipeTransport : MonoBehaviour
         if (target != null && !target.flooded)
         {
             target.Flood();
+            target.flooded = true;
             // Optionally, add a visual delay to simulate water travel
             // StartCoroutine(DelayedFlood(target));
         }
@@ -202,6 +232,7 @@ public class PipeTransport : MonoBehaviour
         if (target != null && target.flooded)
         {
             target.Dry();
+            target.flooded = false;
             // Optionally, add a delay for water receding
             // StartCoroutine(DelayedDry(target));
         }

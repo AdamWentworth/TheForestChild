@@ -1485,7 +1485,7 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   autoLoadNextScene: 1
-  nextSceneName: Treehub
+  nextSceneName: TreeHub 1
   loadNextSceneDelay: 0.75
   onNarrationComplete:
     m_PersistentCalls:

@@ -65,6 +65,18 @@ public class AutoTypewriter : MonoBehaviour
     [Tooltip("Invoked when narration fully completes (before scene load).")]
     public UnityEvent onNarrationComplete;
 
+    // === NEW: Skip / advance input ===
+    [Header("Input (Skip / Advance)")]
+    [Tooltip("If false, input is ignored and narration plays automatically.")]
+    public bool allowSkip = true;
+    [Tooltip("Input Manager button name that should act like 'A' on gamepad / confirm.")]
+    public string submitButtonName = "Submit";
+
+    bool _lineFullyShown;        // true once current line text is fully visible
+    bool _skipTypingRequested;   // first press: reveal instantly
+    bool _advanceRequested;      // second press: advance to next line / slide
+    bool _narrationFinished;     // ignore input after all lines are done
+
     void Awake()
     {
         if (textBox == null)
@@ -90,6 +102,43 @@ public class AutoTypewriter : MonoBehaviour
         }
     }
 
+    // === NEW: Input polling ===
+    void Update()
+    {
+        if (!allowSkip || _narrationFinished) return;
+
+        if (IsAdvancePressed())
+        {
+            HandleAdvanceInput();
+        }
+    }
+
+    bool IsAdvancePressed()
+    {
+        // Keyboard
+        if (Input.GetKeyDown(KeyCode.Space)) return true;
+
+        // Gamepad / "A" via Input Manager mapping
+        if (!string.IsNullOrEmpty(submitButtonName) && Input.GetButtonDown(submitButtonName))
+            return true;
+
+        return false;
+    }
+
+    void HandleAdvanceInput()
+    {
+        // First press while text is still being typed -> reveal whole line.
+        // Second press (when line already fully shown) -> advance to next line.
+        if (!_lineFullyShown)
+        {
+            _skipTypingRequested = true;
+        }
+        else
+        {
+            _advanceRequested = true;
+        }
+    }
+
     void ApplyFonts()
     {
         // Helper to add unique fallbacks to a font asset's fallback table
@@ -111,7 +160,7 @@ public class AutoTypewriter : MonoBehaviour
             foreach (var f in fallbackFonts)
             {
                 if (f == null) continue;
-                if (!globalFallbacks.Contains(f)) globalFallbacks.Insert(0, f);
+                if (!globalFallbacks.Contains(f)) globalFallbacks.Insert(0, f); // <-- fixed here
             }
         }
 
@@ -181,6 +230,11 @@ public class AutoTypewriter : MonoBehaviour
         textBox.maxVisibleCharacters = 0;
         textBox.text = "";
 
+        _lineFullyShown      = false;
+        _skipTypingRequested = false;
+        _advanceRequested    = false;
+        _narrationFinished   = false;
+
         StartCoroutine(PlayLines());
     }
 
@@ -194,6 +248,7 @@ public class AutoTypewriter : MonoBehaviour
 
             if (emitSlideEvents) onLineStart?.Invoke(i);
 
+            // Blank / separator line handling
             if (string.IsNullOrWhiteSpace(line) || line.Trim() == "—")
             {
                 if (clearBetweenLines)
@@ -201,12 +256,33 @@ public class AutoTypewriter : MonoBehaviour
                     textBox.text = "";
                     textBox.maxVisibleCharacters = 0;
                 }
-                yield return new WaitForSeconds(holdAfterLine * 1.5f);
+
+                // Allow impatient players to skip this pause too
+                if (allowSkip)
+                {
+                    _lineFullyShown = true; // treat as already "shown"
+                    yield return StartCoroutine(WaitForAdvanceOrTimeout(holdAfterLine * 1.5f));
+                }
+                else
+                {
+                    yield return new WaitForSeconds(holdAfterLine * 1.5f);
+                }
+
                 continue;
             }
 
+            // Type out line (can be short-circuited by _skipTypingRequested)
             yield return StartCoroutine(TypeLineStable(line));
-            yield return new WaitForSeconds(holdAfterLine);
+
+            // After the line is fully visible: wait either for timeout or a second press.
+            if (allowSkip)
+            {
+                yield return StartCoroutine(WaitForAdvanceOrTimeout(holdAfterLine));
+            }
+            else
+            {
+                yield return new WaitForSeconds(holdAfterLine);
+            }
 
             if (clearBetweenLines)
             {
@@ -216,6 +292,8 @@ public class AutoTypewriter : MonoBehaviour
         }
 
         // ======= END OF NARRATION =======
+        _narrationFinished = true;
+
         onNarrationComplete?.Invoke();
 
         if (autoLoadNextScene && !string.IsNullOrEmpty(nextSceneName))
@@ -261,12 +339,40 @@ public class AutoTypewriter : MonoBehaviour
         int total = textBox.textInfo.characterCount;
         textBox.maxVisibleCharacters = 0;
 
+        _lineFullyShown      = false;
+        _skipTypingRequested = false;
+
         for (int i = 1; i <= total; i++)
         {
+            if (_skipTypingRequested)
+            {
+                // Immediately reveal the rest of the line
+                break;
+            }
+
             textBox.maxVisibleCharacters = i;
             yield return new WaitForSeconds(charDelay);
         }
+
         textBox.maxVisibleCharacters = total;
-        yield break;
+        _lineFullyShown = true; // from this point, presses advance to the next line
+    }
+
+    // Waits for either timeout or an advance press after the line is fully visible.
+    IEnumerator WaitForAdvanceOrTimeout(float timeoutSeconds)
+    {
+        _lineFullyShown = true;    // make sure subsequent presses mean "advance"
+        _advanceRequested = false; // consume any stale request
+
+        float t = 0f;
+        while (t < timeoutSeconds && !_advanceRequested)
+        {
+            t += Time.deltaTime;
+            yield return null;
+        }
+
+        // consume the advance request so next line starts clean
+        _advanceRequested = false;
+        _lineFullyShown = false;
     }
 }

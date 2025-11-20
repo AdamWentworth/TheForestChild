@@ -265790,9 +265790,69 @@ PrefabInstance:
       value: NPC Sage (1)
       objectReference: {fileID: 0}
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: npcName
+      value: Vine Latch Seed
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: abilitySkill
       value: 
       objectReference: {fileID: 11400000, guid: 521d0acdfdc005043ad166c25af622c0, type: 2}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraFollow
+      value: 
+      objectReference: {fileID: 1378108672}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: objectToShow
+      value: 
+      objectReference: {fileID: 1940337330}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerInteract
+      value: 
+      objectReference: {fileID: 1751264390}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: gameplayDialogue
+      value: 
+      objectReference: {fileID: 651913994}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerController
+      value: 
+      objectReference: {fileID: 1751264391}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraPanLineIndex
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerOpeningLines
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: abilityUnlockLineIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraPanTargetOverride
+      value: 
+      objectReference: {fileID: 632397420}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: dialogueLines.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[0]'
+      value: Nice Job getting this far!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[1]'
+      value: To continue, you'll need to learn the Vine Latch!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[2]'
+      value: With this, you'll be able to swing like Tarzan!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[3]'
+      value: Look for trees like this to swing from!
+      objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.x
       value: -23.085468

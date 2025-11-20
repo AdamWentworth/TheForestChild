@@ -50,7 +50,7 @@ public class EnemyController : MonoBehaviour
     public ParticleSystem evilParticles;
     public ParticleSystem healParticles;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
         agent = GetComponent<NavMeshAgent>();

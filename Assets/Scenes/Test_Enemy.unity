@@ -406,23 +406,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 712323182667662836, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: m_Speed
-      value: 4.5
+      value: 5.5
       objectReference: {fileID: 0}
     - target: {fileID: 3546196284821283658, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: patrolCenter
       value: 
       objectReference: {fileID: 1584363612}
+    - target: {fileID: 3967029282259496164, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: m_Radius
+      value: 0.55
+      objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: player
       value: 
       objectReference: {fileID: 2117164692}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: jumpHeight
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeSpeed
-      value: 20
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeWidth
-      value: 20
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: jumpDuration
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: patrolCenter
@@ -442,7 +454,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDuration
-      value: 1.5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDecalMaterial

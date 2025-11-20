@@ -7,12 +7,14 @@ public class SpiderBossController : EnemyController
 {
     [Header("Jump Attack")]
     [SerializeField] private float jumpCooldown = 5f;
+    [SerializeField] private float jumpDuration = 1.5f;
+    [SerializeField] private float jumpHeight = 3f;
     
     [Header("Charge Attack")]
     [SerializeField] private float chargeCooldown = 8f;
-    [SerializeField] private float chargeDistance = 15f;
+    [SerializeField] private float maxChargeDistance = 15f;
     [SerializeField] private float chargeWidth = 3f;
-    [SerializeField] private float chargeDuration = 1.5f;
+    [SerializeField] private float chargeDuration = 1f;
     [SerializeField] private float chargeSpeed = 15f;
     
     [Header("Decal Projectors")]
@@ -27,6 +29,7 @@ public class SpiderBossController : EnemyController
     private bool canCharge = true;
     private bool isTargeting = false;
     private Vector3 jumpTarget;
+    private Vector3 jumpStartPosition;
     private Vector3 chargeTarget;
     private GameObject jumpDecalObject;
     private GameObject chargeDecalObject;
@@ -160,6 +163,7 @@ public class SpiderBossController : EnemyController
     private void LockJumpTargetAndJump()
     {
         jumpTarget = GetJumpTarget();
+        jumpStartPosition = transform.position;
         
         if (jumpDecalObject != null)
         {
@@ -189,16 +193,55 @@ public class SpiderBossController : EnemyController
             jumpDecalObject.SetActive(false);
         }
         
+        StartCoroutine(JumpMovement());
         anim.SetTrigger(jumpHash);
         anim.SetBool(isJumpingHash, true);
+        StartCoroutine(AutoCompleteJump());
+    }
+
+    private IEnumerator JumpMovement()
+    {
+        float jumpTimer = 0f;
+        Vector3 startPosition = transform.position;
+        
+        while (jumpTimer < jumpDuration && isJumping)
+        {
+            jumpTimer += Time.deltaTime;
+            float progress = jumpTimer / jumpDuration;
+            
+            float easedProgress = EaseInOutQuad(progress);
+            Vector3 newHorizontalPosition = Vector3.Lerp(startPosition, jumpTarget, easedProgress);
+            float verticalProgress = Mathf.Sin(progress * Mathf.PI);
+            float currentHeight = verticalProgress * jumpHeight;
+            
+            Vector3 newPosition = new Vector3(
+                newHorizontalPosition.x,
+                startPosition.y + currentHeight,
+                newHorizontalPosition.z
+            );
+            
+            transform.position = newPosition;
+            yield return null;
+        }
+        
+        Vector3 finalPosition = new Vector3(jumpTarget.x, startPosition.y, jumpTarget.z);
+        transform.position = finalPosition;
+    }
+
+    private IEnumerator AutoCompleteJump()
+    {
+        yield return new WaitForSeconds(jumpDuration);
+        if (isJumping) CompleteJump();
+    }
+
+    private float EaseInOutQuad(float t)
+    {
+        return t < 0.5f ? 2 * t * t : 1 - Mathf.Pow(-2 * t + 2, 2) / 2;
     }
 
     public void OnJumpAnimationEnd()
     {
-        if (isJumping)
-        {
-            CompleteJump();
-        }
+        // Reserved for future animation events
     }
 
     private void CompleteJump()
@@ -206,9 +249,8 @@ public class SpiderBossController : EnemyController
         isJumping = false;
         anim.SetBool(isJumpingHash, false);
         
-        Vector3 finalPosition = new Vector3(jumpTarget.x, transform.position.y, jumpTarget.z);
+        Vector3 finalPosition = new Vector3(jumpTarget.x, jumpStartPosition.y, jumpTarget.z);
         transform.position = finalPosition;
-        
         agent.isStopped = false;
         agent.Warp(finalPosition);
         CleanupJumpDecal();
@@ -256,18 +298,11 @@ public class SpiderBossController : EnemyController
             chargeDecalProjector = chargeDecalObject.AddComponent<DecalProjector>();
             chargeDecalProjector.material = chargeDecalMaterial;
             
-            // FIXED: Correct size parameters for rectangular charge decal
-            // In URP Decal Projector: 
-            // - X = width (side to side)
-            // - Y = height (up/down) 
-            // - Z = length (forward/backward)
-            chargeDecalProjector.size = new Vector3(chargeWidth, decalDepth, chargeDistance);
+            // Rectangular decal with short side facing player
+            chargeDecalProjector.size = new Vector3(maxChargeDistance, decalDepth, chargeWidth);
             chargeDecalProjector.fadeFactor = 0.8f;
             chargeDecalProjector.pivot = Vector3.zero;
             chargeDecalProjector.drawDistance = 20f;
-            
-            // Start with default rotation, will be updated in UpdateChargeDecalPosition
-            chargeDecalObject.transform.rotation = Quaternion.identity;
         }
         
         if (chargeDecalObject != null)
@@ -282,32 +317,70 @@ public class SpiderBossController : EnemyController
     {
         if (chargeDecalObject != null)
         {
-            // Calculate direction to player
             Vector3 directionToPlayer = (player.position - transform.position).normalized;
-            directionToPlayer.y = 0; // Keep it horizontal
+            directionToPlayer.y = 0;
             
             if (directionToPlayer == Vector3.zero)
-                directionToPlayer = transform.forward; // Fallback to spider's forward
+                directionToPlayer = transform.forward;
             
-            // Calculate charge end point
-            chargeTarget = transform.position + directionToPlayer * chargeDistance;
+            // Calculate charge target
+            chargeTarget = transform.position + directionToPlayer * maxChargeDistance;
             
-            // Ensure charge target is on NavMesh
             NavMeshHit hit;
             if (NavMesh.SamplePosition(chargeTarget, out hit, 5.0f, NavMesh.AllAreas))
             {
                 chargeTarget = hit.position;
             }
             
-            // Position decal at spider's position, oriented towards charge target
+            // Position decal at spider's position
             Vector3 groundPosition = GetGroundPosition(transform.position);
             chargeDecalObject.transform.position = groundPosition + Vector3.up * 0.1f;
             
-            // FIXED: Correct rotation for the decal projector
-            // We need to rotate it to face the correct direction
-            // Since decal projectors project downward by default, we need to rotate it properly
-            chargeDecalObject.transform.rotation = Quaternion.LookRotation(directionToPlayer) * Quaternion.Euler(90f, 0f, 0f);
+            // Calculate rotation that accounts for negative scale
+            Quaternion correctedRotation = CalculateCorrectedRotation(directionToPlayer);
+            chargeDecalObject.transform.rotation = correctedRotation;
         }
+    }
+
+    private Quaternion CalculateCorrectedRotation(Vector3 directionToPlayer)
+    {
+        // Get the spider's scale to determine if we need to compensate for negative values
+        Vector3 spiderScale = transform.lossyScale;
+        
+        // Calculate the base rotation toward the player
+        Quaternion baseRotation = Quaternion.LookRotation(directionToPlayer);
+        
+        // Apply the standard decal rotation (lay flat)
+        Quaternion decalRotation = baseRotation * Quaternion.Euler(90f, 0f, 0f);
+        
+        // If the spider has negative scale on X and Z, we need to adjust the rotation
+        // to compensate for the mirrored coordinate system
+        if (spiderScale.x < 0 && spiderScale.z < 0)
+        {
+            // When both X and Z are negative, it's like a 180-degree rotation
+            // We need to rotate the decal 90 degrees differently to account for this
+            decalRotation = baseRotation * Quaternion.Euler(90f, 90f, 0f);
+        }
+        else if (spiderScale.x < 0)
+        {
+            // If only X is negative, adjust accordingly
+            decalRotation = baseRotation * Quaternion.Euler(90f, 180f, 0f);
+        }
+        else if (spiderScale.z < 0)
+        {
+            // If only Z is negative, adjust accordingly
+            decalRotation = baseRotation * Quaternion.Euler(90f, 0f, 180f);
+        }
+        
+        return decalRotation;
+    }
+
+    // Alternative simpler method - try this if the above doesn't work
+    private Quaternion CalculateSimpleCorrectedRotation(Vector3 directionToPlayer)
+    {
+        // Simple approach: just add 180 degrees to compensate for negative scale
+        Quaternion baseRotation = Quaternion.LookRotation(directionToPlayer);
+        return baseRotation * Quaternion.Euler(90f, 180f, 0f);
     }
 
     private IEnumerator ChargeTargetingSequence()
@@ -325,14 +398,14 @@ public class SpiderBossController : EnemyController
             
             targetingTimer += Time.deltaTime;
             
-            // Update decal position and rotation as spider or player moves
+            // Update decal position as player moves
             UpdateChargeDecalPosition();
             
-            // Optional: Pulse effect
+            // Optional: Pulse effect during targeting
             if (chargeDecalProjector != null)
             {
                 float pulse = 1f + Mathf.Sin(Time.time * 8f) * 0.1f;
-                chargeDecalProjector.size = new Vector3(chargeWidth * pulse, decalDepth, chargeDistance);
+                chargeDecalProjector.fadeFactor = 0.8f * pulse;
             }
             
             yield return null;
@@ -343,9 +416,8 @@ public class SpiderBossController : EnemyController
 
     private void LockChargeTargetAndCharge()
     {
-        // Final position update
+        // Final position update before charging
         UpdateChargeDecalPosition();
-        
         ExecuteCharge();
     }
 
@@ -362,10 +434,9 @@ public class SpiderBossController : EnemyController
             transform.rotation = Quaternion.LookRotation(directionToPlayer);
         }
         
-        // Stop NavMeshAgent
         agent.isStopped = true;
         
-        // Hide decal
+        // Hide decal when charge starts
         if (chargeDecalObject != null)
         {
             chargeDecalObject.SetActive(false);
@@ -377,6 +448,9 @@ public class SpiderBossController : EnemyController
         
         // Start charge movement
         StartCoroutine(ChargeMovement());
+        
+        // Auto-complete charge after duration
+        StartCoroutine(AutoCompleteCharge());
     }
 
     private IEnumerator ChargeMovement()
@@ -388,7 +462,6 @@ public class SpiderBossController : EnemyController
         {
             chargeTimer += Time.deltaTime;
             
-            // Move towards charge target
             Vector3 newPosition = Vector3.MoveTowards(transform.position, chargeTarget, chargeSpeed * Time.deltaTime);
             transform.position = newPosition;
             
@@ -398,15 +471,19 @@ public class SpiderBossController : EnemyController
         CompleteCharge();
     }
 
+    private IEnumerator AutoCompleteCharge()
+    {
+        yield return new WaitForSeconds(chargeDuration);
+        if (isCharging) CompleteCharge();
+    }
+
     private void CompleteCharge()
     {
         isCharging = false;
         anim.SetBool(isChargingHash, false);
         
-        // Re-enable NavMeshAgent
         agent.isStopped = false;
         agent.Warp(transform.position);
-        
         CleanupChargeDecal();
 
         if (Physics.CheckSphere(transform.position, attackRange, playerLayer))

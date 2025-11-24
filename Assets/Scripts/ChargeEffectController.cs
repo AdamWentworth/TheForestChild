@@ -3,6 +3,7 @@ using UnityEngine;
 public class ChargeEffectController : MonoBehaviour
 {
     [SerializeField] private ParticleSystem chargeParticles;
+    [SerializeField] private ParticleSystem leafRightParticles;
     private ParticleSystem.MainModule main;
     private ParticleSystem.EmissionModule emission;
     private Material chargeMaterial;
@@ -36,6 +37,7 @@ public class ChargeEffectController : MonoBehaviour
         {
             main.startSize = 1f;
             chargeParticles.Play();
+            if (leafRightParticles != null) leafRightParticles.Play();
         }
     }
 

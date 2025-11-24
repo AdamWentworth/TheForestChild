@@ -15,6 +15,8 @@ public class Beanstalk : MonoBehaviour
     private List<GrowPlant> plantsInRange = new List<GrowPlant>();
     public ParticleSystem growParticles;
     public ParticleSystem growParticlesBlue;
+    public ParticleSystem leafRightParticles;
+    public ParticleSystem LeafLeftParticles;
     public NemuPlayerController nemuPlayerController;
 
     private void OnEnable()
@@ -55,6 +57,12 @@ public class Beanstalk : MonoBehaviour
 
         if (growParticlesBlue != null)
             growParticlesBlue.Play();
+
+        if (leafRightParticles != null)
+            leafRightParticles.Play();
+
+        if (LeafLeftParticles != null)
+            LeafLeftParticles.Play();
 
         foreach (var plant in plantsInRange)
         {

@@ -10,6 +10,7 @@ public class VineLatchController : MonoBehaviour
 
     [Header("Components")]
     public LineRenderer vineLine;
+    public ParticleSystem leafRightParticles;
     public Transform attachPoint; // player hand or similar
     private Rigidbody rb;
     private LockOnManager lockOnManager;
@@ -28,6 +29,11 @@ public class VineLatchController : MonoBehaviour
     public bool isSwinging;
     private Transform latchTarget;
     private Vector3 swingAnchor;
+
+    public ParticleSystem vineTravelParticles;
+    public float travelSpeed = 6f;
+    private float travelT = 0f;
+    public ParticleSystem latchBurstParticlesPrefab;
 
     private InputAction vineLatchAction;
 
@@ -69,6 +75,8 @@ public class VineLatchController : MonoBehaviour
         {
             vineLine.SetPosition(0, attachPoint.position);
             vineLine.SetPosition(1, swingAnchor);
+
+            UpdateTravelParticles();
         }
     }
 
@@ -76,6 +84,29 @@ public class VineLatchController : MonoBehaviour
     {
         if (isSwinging)
             ApplySwingPhysics();
+    }
+
+    private void UpdateTravelParticles()
+    {
+        if (vineTravelParticles == null) return;
+
+        travelT += Time.deltaTime * travelSpeed;
+        if (travelT > 1f) travelT = 0f;
+
+        Vector3 pos = Vector3.Lerp(attachPoint.position, swingAnchor, travelT);
+        vineTravelParticles.transform.position = pos;
+
+        if (!vineTravelParticles.isPlaying)
+            vineTravelParticles.Play();
+    }
+
+    private void SpawnLatchBurst(Vector3 position)
+    {
+        if (latchBurstParticlesPrefab == null) return;
+
+        ParticleSystem burst = Instantiate(latchBurstParticlesPrefab, position, Quaternion.identity);
+        burst.Play();
+        Destroy(burst.gameObject, 2f); // cleanup
     }
 
     private void HandleVineLatch()
@@ -129,6 +160,11 @@ public class VineLatchController : MonoBehaviour
             vineLine.enabled = true;
             vineLine.positionCount = 2;
         }
+
+        if (leafRightParticles != null)
+            leafRightParticles.Play();
+
+        SpawnLatchBurst(swingAnchor);
 
         isSwinging = true;
         rb.useGravity = false;
@@ -190,6 +226,11 @@ public class VineLatchController : MonoBehaviour
         if (t != null) t.SetTargetable(false);
         lockOnManager?.RemoveTarget(newTarget);
 
+        if (leafRightParticles != null)
+            leafRightParticles.Play();
+
+        SpawnLatchBurst(swingAnchor);
+
         Debug.Log($"🔄 Switched latch to {newTarget.name}");
     }
 
@@ -223,6 +264,10 @@ public class VineLatchController : MonoBehaviour
             vineLine.enabled = false;
 
         latchTarget = null;
+
+        travelT = 0f;
+        if (vineTravelParticles != null)
+            vineTravelParticles.Stop();
 
         Debug.Log("💨 Released vine latch");
     }

@@ -22,6 +22,7 @@ TagManager:
   - Pipe
   - Latch Hook
   - BossFireSeed
+  - PureLight
   layers:
   - Default
   - TransparentFX

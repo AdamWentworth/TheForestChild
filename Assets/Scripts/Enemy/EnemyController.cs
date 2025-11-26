@@ -50,6 +50,10 @@ public class EnemyController : MonoBehaviour
     public ParticleSystem evilParticles;
     public ParticleSystem healParticles;
 
+    public GameObject alertObject;
+    public GameObject questionObject;
+    public bool foundPlayer = false;
+
     protected virtual void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
@@ -81,14 +85,41 @@ public class EnemyController : MonoBehaviour
         else if (playerInSightRange && !playerInAttackRange)
         {
             ChasePlayer();
+            if (!foundPlayer)
+            {
+                foundPlayer = true;
+                if (alertObject != null) StartCoroutine(AlertPlayer());
+            }
+            
         }
         else
         {
             Patrol();
+            if (foundPlayer)
+            {
+                foundPlayer = false;
+                if (questionObject != null) StartCoroutine(QuestionPlayer());
+            }
         }
 
         UpdateAnimation();
         CheckHealth();
+    }
+
+    private IEnumerator AlertPlayer()
+    {
+        questionObject.SetActive(false);
+        alertObject.SetActive(true);
+        yield return new WaitForSeconds(2f);
+        alertObject.SetActive(false);
+    }
+
+    private IEnumerator QuestionPlayer()
+    {
+        alertObject.SetActive(false);
+        questionObject.SetActive(true);
+        yield return new WaitForSeconds(2f);
+        questionObject.SetActive(false);
     }
 
     protected void Patrol()

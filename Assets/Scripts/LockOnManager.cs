@@ -91,7 +91,7 @@ public class LockOnManager : MonoBehaviour
                 Transform t = targets[i];
                 if (t == null 
                     || Vector3.Distance(player.position, t.position) > lockOnRadius
-                    || (nemuPlayerController != null && t == nemuPlayerController.heldBlock.transform))
+                    || (nemuPlayerController != null && nemuPlayerController.heldBlock != null && t == nemuPlayerController.heldBlock.transform))
                 {
                     if (currentTargetIndex == i)
                     {

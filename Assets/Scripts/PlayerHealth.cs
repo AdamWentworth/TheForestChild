@@ -26,6 +26,14 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Enemy"))
+        {
+            DamagePlayer();
+        }
+    }
+
     // -------------------- DAMAGE / DEATH --------------------
     public void DamagePlayer(float amount = 1f)
     {

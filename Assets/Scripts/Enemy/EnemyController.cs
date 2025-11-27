@@ -56,6 +56,10 @@ public class EnemyController : MonoBehaviour
     public bool foundPlayer = false;
     public EnemyGroup group;
 
+    [Header("Variable Properties")]
+    public Healthbar Healthbar => _healthBar;
+    public float MaxHealth => _maxHealth;
+    public float CurrentHealth => _currentHealth;
 
     protected virtual void Awake()
     {

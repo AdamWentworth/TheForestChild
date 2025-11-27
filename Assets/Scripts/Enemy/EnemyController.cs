@@ -5,15 +5,15 @@ using System.Collections;
 public class EnemyController : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Healthbar _healthBar;
+    public Healthbar _healthBar;
     public NavMeshAgent agent;
     public Transform player;
     public LayerMask groundLayer, playerLayer;
     public Transform patrolCenter;
 
     [Header("Combat")]
-    [SerializeField] private float _maxHealth = 15f;
-    private float _currentHealth;
+    public float _maxHealth = 15f;
+    public float _currentHealth;
     public float sightRange = 10f;
     public float attackRange = 3f;
     public float timeBetweenAttacks = 2f;
@@ -55,11 +55,6 @@ public class EnemyController : MonoBehaviour
     public GameObject questionObject;
     public bool foundPlayer = false;
     public EnemyGroup group;
-
-    [Header("Variable Properties")]
-    public Healthbar Healthbar => _healthBar;
-    public float MaxHealth => _maxHealth;
-    public float CurrentHealth => _currentHealth;
 
     protected virtual void Awake()
     {

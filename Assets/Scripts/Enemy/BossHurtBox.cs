@@ -10,8 +10,7 @@ public class BossHurtBox : MonoBehaviour
             SpiderBossController spiderBoss = GetComponentInParent<SpiderBossController>();
             if (spiderBoss != null)
             {
-                spiderBoss.TakeDamage(5);
-                spiderBoss.Healthbar.UpdateHealthBar(spiderBoss.CurrentHealth, spiderBoss.MaxHealth);
+                spiderBoss.TakeDamage(1);
             }
         }
     }

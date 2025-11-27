@@ -68,7 +68,7 @@ public class EnemyController : MonoBehaviour
         if (group != null)
             group.RegisterEnemy(this);
         else
-            Debug.LogWarning($"{name} has no enemy group assigned!");
+            Debug.Log($"{name} has no enemy group assigned!");
     }
 
     protected virtual void Start()
@@ -236,7 +236,7 @@ public class EnemyController : MonoBehaviour
     private void Die()
     {
         isDead = true;
-        foundPlayer = false;
+        playerInSightRange = false;
 
         if (agent != null && agent.isActiveAndEnabled)
         {

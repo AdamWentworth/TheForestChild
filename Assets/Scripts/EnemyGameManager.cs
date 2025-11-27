@@ -57,7 +57,7 @@ public class EnemyGameManager : MonoBehaviour
             foreach (var enemy in group.enemies)
             {
                 enemy.foundPlayer = false;
-                if (enemy.questionObject != null)
+                if (enemy.questionObject != null && !enemy.isDead)
                     enemy.StartCoroutine(enemy.QuestionPlayer());
             }
         }

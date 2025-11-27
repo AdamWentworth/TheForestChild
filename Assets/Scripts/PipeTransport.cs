@@ -8,6 +8,7 @@ public class PipeTransport : MonoBehaviour
     [Header("Pipe Settings")]
     public float travelSpeed = 15f;
     public string allowedTag = "Player";   // you can change this in the Inspector
+    public string allowedLayer;
 
     private BoxCollider pipeCollider;
     [SerializeField] Transform startEmpty;
@@ -17,6 +18,8 @@ public class PipeTransport : MonoBehaviour
     public bool oneWay = false;
     public enum PipeDirection { StartToEnd, EndToStart }
     public PipeDirection allowedDirection = PipeDirection.StartToEnd;
+    public bool oneTimeUse = false;
+    public bool used = false;
 
     [Header("Pipe Exit Settings")]
     public float exitForce = 0f;
@@ -30,6 +33,7 @@ public class PipeTransport : MonoBehaviour
     [Header("Pipe Materials")]
     public Material dryMaterial;
     public Material floodedMaterial;
+    public Material usedMaterial;
 
     private Renderer rend;
     private bool isFlooded = false;
@@ -130,6 +134,10 @@ public class PipeTransport : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (used && oneTimeUse)
+        {
+            return;
+        }
         DirtBlock dirt = other.GetComponent<DirtBlock>();
         if (dirt != null && dirt.immovable)
         {

@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SeedFragment
       objectReference: {fileID: 0}
+    - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

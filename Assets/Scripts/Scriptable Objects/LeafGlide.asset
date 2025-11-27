@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Leaf Glide
   description: 
-  isUnlocked: 0
+  isUnlocked: 1
   icon: {fileID: 0}

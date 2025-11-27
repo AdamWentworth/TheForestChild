@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
 
@@ -31,12 +31,12 @@ public class EnemyController : MonoBehaviour
 
     protected Animator anim;
 
-    protected bool isDead = false;
+    public bool isDead = false;
     private bool alreadyAttacked = false;
     private bool isMoving = false;
     private float actionTimer = 0f;
     private float currentActionTime = 0f;
-    protected bool playerInSightRange, playerInAttackRange;
+    public bool playerInSightRange, playerInAttackRange;
 
     // Animation hashes for better performance
     private readonly int speedHash = Animator.StringToHash("Speed");
@@ -50,9 +50,12 @@ public class EnemyController : MonoBehaviour
     public ParticleSystem evilParticles;
     public ParticleSystem healParticles;
 
+    [Header("Alert")]
     public GameObject alertObject;
     public GameObject questionObject;
     public bool foundPlayer = false;
+    public EnemyGroup group;
+
 
     protected virtual void Awake()
     {
@@ -61,6 +64,11 @@ public class EnemyController : MonoBehaviour
         anim = GetComponent<Animator>();
         
         if (patrolCenter == null) patrolCenter = transform;
+
+        if (group != null)
+            group.RegisterEnemy(this);
+        else
+            Debug.LogWarning($"{name} has no enemy group assigned!");
     }
 
     protected virtual void Start()
@@ -82,12 +90,16 @@ public class EnemyController : MonoBehaviour
         {
             AttackPlayer();
         }
-        else if (playerInSightRange && !playerInAttackRange)
+        else if (playerInSightRange && !playerInAttackRange || (group != null && group.isAlerted))
         {
             ChasePlayer();
             if (!foundPlayer)
             {
                 foundPlayer = true;
+
+                // Alert ONLY this group
+                EnemyGameManager.Instance.AlertGroup(group, player);
+
                 if (alertObject != null) StartCoroutine(AlertPlayer());
             }
             
@@ -114,12 +126,23 @@ public class EnemyController : MonoBehaviour
         alertObject.SetActive(false);
     }
 
-    private IEnumerator QuestionPlayer()
+    public IEnumerator QuestionPlayer()
     {
         alertObject.SetActive(false);
         questionObject.SetActive(true);
         yield return new WaitForSeconds(2f);
         questionObject.SetActive(false);
+    }
+
+    public void OnGroupAlert(Transform player)
+    {
+        foundPlayer = true;
+        agent.isStopped = false;
+        agent.SetDestination(player.position);
+        anim.SetTrigger(chasingHash);
+
+        if (alertObject != null)
+            StartCoroutine(AlertPlayer());
     }
 
     protected void Patrol()
@@ -225,7 +248,10 @@ public class EnemyController : MonoBehaviour
         Collider collider = GetComponent<Collider>();
         if (collider != null)
             collider.enabled = false;
-        
+
+        if (player != null && player.GetComponent<LockOnManager>() != null)
+            player.GetComponent<LockOnManager>().RemoveTarget(this.transform);
+
         CancelInvoke();
         StartCoroutine(DestroyAfterDeath());
     }

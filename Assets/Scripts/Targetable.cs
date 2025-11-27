@@ -1,3 +1,5 @@
+// Targetable.cs
+
 using UnityEngine;
 
 public class Targetable : MonoBehaviour

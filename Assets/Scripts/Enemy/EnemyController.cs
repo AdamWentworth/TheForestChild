@@ -236,7 +236,8 @@ public class EnemyController : MonoBehaviour
     private void Die()
     {
         isDead = true;
-        
+        foundPlayer = false;
+
         if (agent != null && agent.isActiveAndEnabled)
         {
             agent.isStopped = true;

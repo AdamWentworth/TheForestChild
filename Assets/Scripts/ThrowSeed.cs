@@ -147,7 +147,7 @@ public class ThrowSeed : MonoBehaviour
 
         if (!normalSeedSkill.isUnlocked) return;
 
-        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding || vineLatchController.isSwinging)
+        if (isThrowing || nemuPlayerController.heldBlock != null || nemuPlayerController.isGliding || vineLatchController.isSwinging || nemuPlayerController.isStunned)
             return;
 
         if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)

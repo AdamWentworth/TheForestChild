@@ -48,7 +48,7 @@ public class Beanstalk : MonoBehaviour
     void UseBeanstalk()
     {
         if (!beanstalkSkill.isUnlocked) return;
-        if (nemuPlayerController != null && nemuPlayerController.heldBlock != null) return;
+        if (nemuPlayerController != null && (nemuPlayerController.heldBlock != null || nemuPlayerController.isStunned)) return;
 
         anim.SetTrigger("Beanstalk");
         // play paritcle system

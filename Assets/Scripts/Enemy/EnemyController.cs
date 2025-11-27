@@ -243,7 +243,7 @@ public class EnemyController : MonoBehaviour
             agent.velocity = Vector3.zero;
         }
         
-        anim.SetTrigger(deadHash);
+        anim.SetBool(deadHash, true);
         
         Collider collider = GetComponent<Collider>();
         if (collider != null)

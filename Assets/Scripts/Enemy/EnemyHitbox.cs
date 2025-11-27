@@ -3,10 +3,10 @@ using UnityEngine;
 public class EnemyHitbox : MonoBehaviour
 {
     [Header("Knockback Settings")]
-    public float contactKnockbackForce = 6f;
-    public float contactStunDuration = 0.5f;
-    public float contactCooldown = 1f;
-    public float verticalKnockbackMultiplier = 0.3f;
+    private float contactKnockbackForce = 6f;
+    private float contactStunDuration = 0.5f;
+    private float contactCooldown = 1f;
+    private float verticalKnockbackMultiplier = 0.5f;
 
     private float lastContact = 0f;
 

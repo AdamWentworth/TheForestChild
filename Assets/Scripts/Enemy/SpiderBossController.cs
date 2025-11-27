@@ -5,6 +5,9 @@ using UnityEngine.Rendering.Universal;
 
 public class SpiderBossController : EnemyController
 {
+    [Header("Vulnerability State")]
+    public bool isVulnerable = false;
+
     [Header("Jump Attack")]
     [SerializeField] private float jumpCooldown = 5f;
     [SerializeField] private float jumpDuration = 1.5f;

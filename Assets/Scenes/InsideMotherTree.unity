@@ -199076,7 +199076,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 1401817395}
+  m_Mesh: {fileID: 1239698390}
 --- !u!33 &1184360515
 MeshFilter:
   m_ObjectHideFlags: 10
@@ -264051,7 +264051,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 2138893255}
+  m_Mesh: {fileID: 111912430}
 --- !u!33 &1633462449
 MeshFilter:
   m_ObjectHideFlags: 10

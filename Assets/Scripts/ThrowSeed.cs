@@ -50,6 +50,11 @@ public class ThrowSeed : MonoBehaviour
     //private float chargeStartTime;
     private SeedType currentSeedType = SeedType.Normal;
 
+    private void Start()
+    {
+        AbilityUIManager.AbilityInstance.UpdateSelectedSeed(currentSeedType);
+    }
+
     void OnEnable()
     {
         var inputActions = InputManager.Instance.InputActions;
@@ -127,6 +132,7 @@ public class ThrowSeed : MonoBehaviour
             else
                 currentSeedType = SeedType.Normal;
 
+            AbilityUIManager.AbilityInstance.UpdateSelectedSeed(currentSeedType);
             Debug.Log("Selected Seed: " + currentSeedType);
         }
     }
@@ -151,8 +157,10 @@ public class ThrowSeed : MonoBehaviour
             return;
 
         if (currentSeedType == SeedType.Fire && fireSeedSkill.currentCount <= 0)
+        {
             currentSeedType = SeedType.Normal;
-
+            AbilityUIManager.AbilityInstance.UpdateSelectedSeed(currentSeedType);
+        }
         chargeEffect.SetSeedType(currentSeedType);
 
         // Start charging

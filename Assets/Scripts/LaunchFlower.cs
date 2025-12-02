@@ -27,7 +27,7 @@ public class LaunchFlower : MonoBehaviour
         //        StartCoroutine(LaunchPlayer(playerController, playerRb));
         //    }
         //}
-        if (other.CompareTag(exclude)) return;
+        if (exclude != string.Empty) if (other.CompareTag(exclude)) return;
         Debug.Log("Entered Flower");
         NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
         Rigidbody playerRb = other.GetComponent<Rigidbody>();

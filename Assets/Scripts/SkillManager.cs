@@ -71,7 +71,7 @@ public class SkillManager : MonoBehaviour
             }
             foreach (var skill in consumableSkills)
             {
-                skill.isUnlocked = true;
+                skill.isUnlocked = false;
                 skill.currentCount = 0;
                 skill.maxCount = 5;
             }

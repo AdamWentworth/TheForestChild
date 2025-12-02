@@ -18,6 +18,11 @@ public class PlayerHealth : MonoBehaviour
         rb = GetComponent<Rigidbody>();
     }
 
+    private void Start()
+    {
+        AbilityUIManager.AbilityInstance.UpdateHealthUI(health);
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.collider.CompareTag("Enemy"))
@@ -40,6 +45,8 @@ public class PlayerHealth : MonoBehaviour
         if (isInvincible) return; // Ignore damage during i-frames
 
         health -= amount;
+
+        AbilityUIManager.AbilityInstance.UpdateHealthUI(health);
         Debug.Log("Player Health: " + health);
 
         if (!anim.GetBool("isDead"))

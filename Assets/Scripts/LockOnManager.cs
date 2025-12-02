@@ -79,6 +79,8 @@ public class LockOnManager : MonoBehaviour
 
         bool shouldLockOn = lockOnAction.ReadValue<float>() > 0.5f;
 
+        AbilityUIManager.AbilityInstance.UpdateVineLatch(CurrentTarget);
+
         if (shouldLockOn)
         {
             if (!isLockedOn)
@@ -125,6 +127,8 @@ public class LockOnManager : MonoBehaviour
             {
                 TurnOnTarget();
             }
+
+            
         }
         else
         {
@@ -141,7 +145,6 @@ public class LockOnManager : MonoBehaviour
     public void UpdateTargets()
     {
         targets.Clear();
-
         SortTargetsByCameraCenter();
     }
 

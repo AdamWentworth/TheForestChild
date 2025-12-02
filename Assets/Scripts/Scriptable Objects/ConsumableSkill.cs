@@ -19,14 +19,15 @@ public class ConsumableSkill : ScriptableObject
     {
         if (!isUnlocked)
         {
-            Debug.LogWarning($"🔒 {itemName} not unlocked yet!");
-            return false;
+            isUnlocked = true;
+            AbilityUIManager.AbilityInstance.UpdateUI();
         }
 
         if (currentCount < maxCount)
         {
             currentCount = Mathf.Clamp(currentCount + amount, 0, maxCount);
             Debug.Log($"➕ {itemName}: {currentCount}/{maxCount}");
+            AbilityUIManager.AbilityInstance.UpdateCount();
             return true;
         }
 
@@ -48,10 +49,11 @@ public class ConsumableSkill : ScriptableObject
         if (currentCount > 0)
         {
             currentCount--;
+            AbilityUIManager.AbilityInstance.UpdateCount();
             Debug.Log($"💨 Used {itemName}. Remaining: {currentCount}/{maxCount}");
             return true;
         }
-
+        
         Debug.Log($"❌ No {itemName}s left!");
         return false;
     }

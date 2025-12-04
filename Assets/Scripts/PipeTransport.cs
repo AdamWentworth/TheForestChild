@@ -142,11 +142,6 @@ public class PipeTransport : MonoBehaviour
         {
             return;
         }
-        DirtBlock dirt = other.GetComponent<DirtBlock>();
-        if (dirt != null && dirt.immovable)
-        {
-            return;
-        }
 
         if (!other.CompareTag(allowedTag)) return;
  

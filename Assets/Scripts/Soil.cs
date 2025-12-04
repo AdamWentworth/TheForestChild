@@ -13,6 +13,7 @@ public class Soil : MonoBehaviour
     public float maxHeight = 5f;        // Height that determines flower vs platform
     public float growthSpeed = 2f;      // Speed of scale increase
     public float flowerHeight = 3f;
+    public float launchForce = 15f;
 
     [SerializeField] private bool seeded = false;
 
@@ -59,7 +60,12 @@ public class Soil : MonoBehaviour
         if (maxHeight > flowerHeight)
         {
             // Grow a flower
-            Instantiate(launchFlowerPrefab, topPosition, Quaternion.identity);
+            GameObject flowerObj = Instantiate(launchFlowerPrefab, topPosition, Quaternion.identity);
+            LaunchFlower flower = flowerObj.GetComponent<LaunchFlower>();
+            if (launchForce != null)
+            {
+                flower.launchForce = launchForce;
+            }
         }
         else
         {

@@ -486,8 +486,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2117164692}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: decalSize
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: _maxHealth
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: decalDepth
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpHeight
@@ -499,7 +507,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeWidth
-      value: 30
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: chargeHeight
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDuration
@@ -523,14 +535,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDuration
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDecalMaterial
       value: 
       objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: maxChargeDistance
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDecalMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: secondaryJumpDecalMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: secondaryChargeDecalMaterial
       value: 
       objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
     - target: {fileID: 5572779666028121482, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}

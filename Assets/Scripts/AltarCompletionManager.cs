@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class AltarCompletionManager : MonoBehaviour
 {
@@ -8,22 +9,27 @@ public class AltarCompletionManager : MonoBehaviour
     [Header("Object To Remove")]
     public GameObject objectToRemove;  // the door, barrier, etc.
 
+    [Header("Object To Move")]
+    public GameObject objectToMove;
+
+    [SerializeField]
     private bool removed = false;
+    [SerializeField]
+    private bool allFilled = false;
 
     // Update is called once per frame
     private void Update()
     {
         if (removed) return;
 
-        // Check if all altars have snapped blocks
-        bool allFilled = true;
+        //allFilled = true;
 
         foreach (BlockSnap altar in altars)
         {
             if (altar == null) continue;
             if (altar.snapped == false)   // NO block snapped
             {
-                allFilled = false;
+                //allFilled = false;
                 break;
             }
         }
@@ -32,6 +38,7 @@ public class AltarCompletionManager : MonoBehaviour
         {
             removed = true;
             RemoveObject();
+            Open();
         }
     }
 
@@ -41,5 +48,36 @@ public class AltarCompletionManager : MonoBehaviour
         {
             Destroy(objectToRemove);
         }
+    }
+
+    private void Open()
+    {
+        if (objectToMove != null)
+        {
+            StartCoroutine(SlideDown(objectToMove, 1f));
+        }
+    }
+
+    private IEnumerator SlideDown(GameObject obj, float duration = 1.5f)
+    {
+        Debug.Log("Sliding Down");
+        if (obj == null) yield break;
+
+        // Best possible world height of any mesh (ProBuilder included)
+        float height = obj.GetComponent<Renderer>().bounds.size.y;
+        Vector3 startPos = obj.transform.position;
+        Vector3 endPos = startPos - new Vector3(0, height, 0);
+
+        float t = 0f;
+
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float blend = Mathf.SmoothStep(0, 1, t / duration);
+            obj.transform.position = Vector3.Lerp(startPos, endPos, blend);
+            yield return null;
+        }
+
+        obj.transform.position = endPos; // final clamp
     }
 }

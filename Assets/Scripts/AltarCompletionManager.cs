@@ -22,14 +22,14 @@ public class AltarCompletionManager : MonoBehaviour
     {
         if (removed) return;
 
-        //allFilled = true;
+        allFilled = true;
 
         foreach (BlockSnap altar in altars)
         {
             if (altar == null) continue;
             if (altar.snapped == false)   // NO block snapped
             {
-                //allFilled = false;
+                allFilled = false;
                 break;
             }
         }

@@ -66928,15 +66928,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -45.2
+      value: -23.05
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 142.6
+      value: 131.91
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.3
+      value: -60.98
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -287740,6 +287740,9 @@ MonoBehaviour:
   altars:
   - {fileID: 2062650048}
   objectToRemove: {fileID: 44179985}
+  objectToMove: {fileID: 0}
+  removed: 0
+  allFilled: 1
 --- !u!1001 &1822303282
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -297000,6 +297003,9 @@ MonoBehaviour:
   - {fileID: 1005658022}
   - {fileID: 2117956680}
   objectToRemove: {fileID: 2104872508}
+  objectToMove: {fileID: 1288746991}
+  removed: 0
+  allFilled: 0
 --- !u!4 &2033653448
 Transform:
   m_ObjectHideFlags: 0

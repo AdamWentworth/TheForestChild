@@ -370,4 +370,9 @@ public class Waterway : MonoBehaviour
         else
             rend.material = dryMaterial != null ? dryMaterial : rend.material;
     }
+
+    private void OnDestroy()
+    {
+        Dry();
+    }
 }

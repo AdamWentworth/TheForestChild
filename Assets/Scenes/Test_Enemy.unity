@@ -502,8 +502,16 @@ PrefabInstance:
       value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: sightRange
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: attackRange
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeSpeed
-      value: 30
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeWidth
@@ -535,7 +543,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDuration
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDecalMaterial

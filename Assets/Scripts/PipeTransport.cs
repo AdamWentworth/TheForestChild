@@ -108,6 +108,10 @@ public class PipeTransport : MonoBehaviour
         // VISUALS BASED ON START ONLY
         // -------------------------
         rend.material = startFlooded ? floodedMaterial : dryMaterial;
+        if (used)
+        {
+            rend.material = usedMaterial;
+        }
 
         // -------------------------
         // FLOOD OR DRY EVERYTHING BASED ON START
@@ -249,6 +253,10 @@ public class PipeTransport : MonoBehaviour
         pipeCollider.enabled = true;
 
         Debug.Log($"{player.name} finished moving through pipe, collider re-enabled.");
+        if (oneTimeUse)
+        {
+            used = true;
+        }
     }
 
     /// <summary>

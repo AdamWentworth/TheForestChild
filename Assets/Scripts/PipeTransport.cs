@@ -143,6 +143,15 @@ public class PipeTransport : MonoBehaviour
             return;
         }
 
+        NemuPlayerController nemu = other.GetComponent<NemuPlayerController>();
+        if (nemu != null)
+        {
+            if (nemu.heldBlock)
+            {
+                return;
+            }
+        }
+
         if (!other.CompareTag(allowedTag)) return;
  
         Transform player = other.transform;

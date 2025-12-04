@@ -12,14 +12,15 @@ public class SpiderBossController : EnemyController
     [SerializeField] private float jumpCooldown = 5f;
     [SerializeField] private float jumpDuration = 1.5f;
     [SerializeField] private float jumpHeight = 3f;
-    
+
     [Header("Charge Attack")]
     [SerializeField] private float chargeCooldown = 8f;
     [SerializeField] private float maxChargeDistance = 15f;
     [SerializeField] private float chargeWidth = 3f;
+    [SerializeField] private float chargeHeight = 2f; // NEW: Added height parameter
     [SerializeField] private float chargeDuration = 1f;
     [SerializeField] private float chargeSpeed = 15f;
-    
+
     [Header("Decal Projectors")]
     [SerializeField] private Material jumpDecalMaterial;
     [SerializeField] private Material chargeDecalMaterial;
@@ -300,14 +301,19 @@ public class SpiderBossController : EnemyController
             chargeDecalObject = new GameObject("ChargeDecalProjector");
             chargeDecalProjector = chargeDecalObject.AddComponent<DecalProjector>();
             chargeDecalProjector.material = chargeDecalMaterial;
-            
-            // Rectangular decal with short side facing player
-            chargeDecalProjector.size = new Vector3(maxChargeDistance, decalDepth, chargeWidth);
+
+            // Rectangular decal with height parameter
+            chargeDecalProjector.size = new Vector3(maxChargeDistance, chargeHeight, chargeWidth);
             chargeDecalProjector.fadeFactor = 0.8f;
+
+            // Set pivot offset to move decal forward
+            // X offset equals its x position (half of the distance)
+            //chargeDecalProjector.pivot = new Vector3(maxChargeDistance * 0.5f, 0, 0);
             chargeDecalProjector.pivot = Vector3.zero;
+
             chargeDecalProjector.drawDistance = 20f;
         }
-        
+
         if (chargeDecalObject != null)
         {
             chargeDecalObject.SetActive(true);
@@ -322,59 +328,51 @@ public class SpiderBossController : EnemyController
         {
             Vector3 directionToPlayer = (player.position - transform.position).normalized;
             directionToPlayer.y = 0;
-            
+
             if (directionToPlayer == Vector3.zero)
                 directionToPlayer = transform.forward;
-            
+
             // Calculate charge target
             chargeTarget = transform.position + directionToPlayer * maxChargeDistance;
-            
+
             NavMeshHit hit;
             if (NavMesh.SamplePosition(chargeTarget, out hit, 5.0f, NavMesh.AllAreas))
             {
                 chargeTarget = hit.position;
             }
-            
-            // Position decal at spider's position
+
+            // Position decal so it starts at spider and extends forward
             Vector3 groundPosition = GetGroundPosition(transform.position);
-            chargeDecalObject.transform.position = groundPosition + Vector3.up * 0.1f;
-            
-            // Calculate rotation that accounts for negative scale
+
+            // Move decal forward by half its length
+            Vector3 decalPosition = groundPosition + Vector3.up * 0.1f +
+                                    directionToPlayer * (maxChargeDistance * 0.5f);
+
+            chargeDecalObject.transform.position = decalPosition;
+
+            // Calculate rotation
             Quaternion correctedRotation = CalculateCorrectedRotation(directionToPlayer);
             chargeDecalObject.transform.rotation = correctedRotation;
+
+            // Update size
+            chargeDecalProjector.size = new Vector3(maxChargeDistance, chargeHeight, chargeWidth);
         }
     }
 
     private Quaternion CalculateCorrectedRotation(Vector3 directionToPlayer)
     {
-        // Get the spider's scale to determine if we need to compensate for negative values
         Vector3 spiderScale = transform.lossyScale;
-        
-        // Calculate the base rotation toward the player
+
+        // Start with standard look rotation
         Quaternion baseRotation = Quaternion.LookRotation(directionToPlayer);
-        
-        // Apply the standard decal rotation (lay flat)
-        Quaternion decalRotation = baseRotation * Quaternion.Euler(90f, 0f, 0f);
-        
-        // If the spider has negative scale on X and Z, we need to adjust the rotation
-        // to compensate for the mirrored coordinate system
-        if (spiderScale.x < 0 && spiderScale.z < 0)
-        {
-            // When both X and Z are negative, it's like a 180-degree rotation
-            // We need to rotate the decal 90 degrees differently to account for this
-            decalRotation = baseRotation * Quaternion.Euler(90f, 90f, 0f);
-        }
-        else if (spiderScale.x < 0)
-        {
-            // If only X is negative, adjust accordingly
-            decalRotation = baseRotation * Quaternion.Euler(90f, 180f, 0f);
-        }
-        else if (spiderScale.z < 0)
-        {
-            // If only Z is negative, adjust accordingly
-            decalRotation = baseRotation * Quaternion.Euler(90f, 0f, 180f);
-        }
-        
+
+        // Rotate to lay flat on ground (90 degrees around X axis)
+        //Quaternion decalRotation = baseRotation * Quaternion.Euler(90f, 0f, 0f);
+
+        // If using pivot offset method, you might need different rotation
+        // Try this alternative if the decal appears sideways:
+         Quaternion decalRotation = Quaternion.LookRotation(directionToPlayer) * Quaternion.Euler(90f, 0f, 0f);
+
         return decalRotation;
     }
 

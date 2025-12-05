@@ -179,12 +179,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   travelSpeed: 10
+  allowedTag: Player
+  allowedLayer: 
   startEmpty: {fileID: 1942730358658471837}
   endEmpty: {fileID: 8311014004367580860}
+  oneWay: 0
+  allowedDirection: 0
+  oneTimeUse: 0
+  used: 0
+  exitForce: 0
   startWaterway: {fileID: 0}
   endWaterway: {fileID: 0}
   dryMaterial: {fileID: 2100000, guid: 40ff0a21cf10bef4eb1b935a3143a251, type: 2}
-  floodedMaterial: {fileID: 2100000, guid: b017c8261e56b4c4e98023f5c0b8ce13, type: 2}
+  floodedMaterial: {fileID: 2100000, guid: c037f93d26f8663468f07190f0ee2b47, type: 2}
+  usedMaterial: {fileID: 2100000, guid: 1dd1248b1d6620a4093da975b634be1b, type: 2}
 --- !u!1 &3313939701695624025
 GameObject:
   m_ObjectHideFlags: 0

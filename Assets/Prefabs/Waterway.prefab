@@ -162,4 +162,4 @@ MonoBehaviour:
   autoDryTime: 0.25
   floodDelay: 0.2
   dryMaterial: {fileID: 2100000, guid: 40ff0a21cf10bef4eb1b935a3143a251, type: 2}
-  floodedMaterial: {fileID: 2100000, guid: b017c8261e56b4c4e98023f5c0b8ce13, type: 2}
+  floodedMaterial: {fileID: 2100000, guid: 5385a4bd150865b46b946a7b98fe8691, type: 2}

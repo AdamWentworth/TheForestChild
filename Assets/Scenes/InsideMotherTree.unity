@@ -251580,7 +251580,7 @@ PrefabInstance:
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: floodedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: b017c8261e56b4c4e98023f5c0b8ce13, type: 2}
+      objectReference: {fileID: 2100000, guid: c037f93d26f8663468f07190f0ee2b47, type: 2}
     - target: {fileID: 1768827051209321488, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_Name
       value: Pipe (2)
@@ -310145,7 +310145,7 @@ PrefabInstance:
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: floodedMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: b017c8261e56b4c4e98023f5c0b8ce13, type: 2}
+      objectReference: {fileID: 2100000, guid: c037f93d26f8663468f07190f0ee2b47, type: 2}
     - target: {fileID: 1768827051209321488, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: m_Name
       value: Pipe (1)

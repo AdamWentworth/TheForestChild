@@ -119,6 +119,245 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &137439
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -252.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 47.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3910990755373119420, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_Name
+      value: SageSeed
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: -4748361991329772099, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 137441}
+    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 137446}
+    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 137445}
+    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 137444}
+    - targetCorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 137443}
+  m_SourcePrefab: {fileID: -4161369568681901532, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+--- !u!1 &137440 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8771091787928289351, guid: 40af52499fa75c14badcaa0dabc11392, type: 3}
+  m_PrefabInstance: {fileID: 137439}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &137441
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137440}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ce40ab8218761c945b22213e53352b77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &137443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 554014870fe1c0b44afa372d585ffbaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  type: 1
+  objectToShow: {fileID: 2113227925}
+  abilitySkill: {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
+  dialogueLines:
+  - "Oh. So you've found me\u2026 and my Secret Grove."
+  - "Hm. Not much of a secret anymore, is it? I suppose I\u2019ll have to start calling
+    it the Sacred Grove instead."
+  - "Fitting, really. This is one of the last places the Blight hasn\u2019t yet corrupted."
+  - "Out there, bark splits, rivers choke, and even the Great Mother\u2019s breath
+    comes thin and ragged."
+  - "I can feel her fading through the roots. But through you\u2026 her song still
+    stirs."
+  - "The other seedlings sent you here, didn\u2019t they? They remember the old lessons,
+    even if their stems shake."
+  - "You\u2019re here to learn how to turn falling into gliding - to ride the wind
+    instead of breaking against the ground."
+  - That leaf on your head is not a decoration. It is a fragment of canopy, a promise
+    that the sky once trusted us.
+  - 'Here is how you ask it for help: jump first, just as you normally would.'
+  - Then, once your feet have left the ground, keep your jump held - A on a gamepad,
+    spacebar on keyboard.
+  - Do not let go. Hold steady, and your leaf will unfurl and catch the air.
+  - "Your fall will slow. You\u2019ll glide, not drop. Lean with your movement and
+    you can cross gaps the earth alone would never allow."
+  - This is The Leaf Glide - the space between fear and flight. Use it well, little
+    sprout.
+  - "There\u2019s a launch flower nearby that still remembers how to throw us skyward."
+  - Let it hurl you into the air, open your leaf, and glide back to the Great Mother
+    Tree.
+  - "Show her that even in the Blight\u2019s shadow, her teachings still take root."
+  npcName: Sage Seed
+  playerOpeningLines: 0
+  abilityUnlockLineIndex: 12
+  cameraPanLineIndex: 13
+  cameraPanTargetOverride: {fileID: 207182694}
+  gameplayDialogue: {fileID: 1054099693}
+  playerController: {fileID: 1959421087}
+  cameraFollow: {fileID: 73008792}
+  lockCameraOnNpc: 1
+  playerInteract: {fileID: 2128940989}
+--- !u!54 &137444
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137440}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!136 &137445
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137440}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.75
+  m_Height: 2.9
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!135 &137446
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137440}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.95
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &2649564 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 426426, guid: 888a19a6a2e12e240b806f77f4d0ed07, type: 3}
@@ -1012,8 +1251,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -1182,8 +1421,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -1438,6 +1677,38 @@ Transform:
   - {fileID: 618218729}
   m_Father: {fileID: 1808429404}
   m_LocalEulerAnglesHint: {x: 0.00000017729349, y: 0.00013292076, z: -0.0716379}
+--- !u!1 &145238416 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8098169881513260187, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+  m_PrefabInstance: {fileID: 635260015}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &145238417
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 145238416}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1050908021570271116, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+--- !u!4 &145238420 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+  m_PrefabInstance: {fileID: 635260015}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &148444473
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2808,8 +3079,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -3270,7 +3541,7 @@ MonoBehaviour:
   movementThreshold: 0.05
   minTimeBeforeTrigger: 3
   cameraFollow: {fileID: 73008792}
-  cameraFocusTarget: {fileID: 1704786708}
+  cameraFocusTarget: {fileID: 1193294358}
   cameraPanLineIndex: 1
   cameraFocusTarget2: {fileID: 1295594367}
   cameraPanLineIndex2: 3
@@ -3601,6 +3872,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 444082, guid: 1d456465ccee43b43a70e33675d29bd8, type: 3}
   m_PrefabInstance: {fileID: 95719453}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &333400586 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8098169881513260187, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+  m_PrefabInstance: {fileID: 2069632529}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &333400587 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+  m_PrefabInstance: {fileID: 2069632529}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &333400588
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333400586}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1050908021570271116, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
 --- !u!1001 &335223867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3994,8 +4297,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -4867,8 +5170,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -6696,8 +6999,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -7205,8 +7508,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -7615,6 +7918,85 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 390c2bf1514a09e49a2aa0361d9e314c, type: 3}
+--- !u!1001 &635260015
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8098169881513260187, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_Name
+      value: TheGreatMotherTreeMouthOpen
+      objectReference: {fileID: 0}
+    - target: {fileID: -8098169881513260187, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -156.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 42
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.0339348
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.64278764
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.76604444
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3447742079981357586, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1704786708}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -8098169881513260187, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 145238417}
+  m_SourcePrefab: {fileID: 3150474306388093854, guid: 9fdfd5d8d3f04a341b2262282c125586, type: 3}
 --- !u!4 &642117642 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2950615774417908416, guid: 7c68b17c1340cc54c937def5da19c39f, type: 3}
@@ -8841,8 +9223,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -10071,8 +10453,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -12068,7 +12450,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1044632612
 Transform:
   m_ObjectHideFlags: 0
@@ -12084,7 +12466,6 @@ Transform:
   m_Children:
   - {fileID: 1263484755}
   - {fileID: 1603536439}
-  - {fileID: 1704786708}
   - {fileID: 982469760}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -13435,6 +13816,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
   m_PrefabInstance: {fileID: 376435580}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1193294357
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1193294358}
+  m_Layer: 0
+  m_Name: MotherTreeFace
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1193294358
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193294357}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.005999994, y: -0.36799997, z: 0.353}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 333400587}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1203848745
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14055,7 +14467,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -80.346016
+      value: -78.5
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -14063,7 +14475,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -5.9562454
+      value: -5.4
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -14806,8 +15218,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -18039,12 +18451,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1704786707}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -24.63, y: -6.22, z: -1.94}
-  m_LocalScale: {x: 0.25, y: 5, z: 8}
+  m_LocalRotation: {x: -0, y: -0.76604444, z: -0, w: 0.64278764}
+  m_LocalPosition: {x: 0.01, y: -0.622, z: 0.343}
+  m_LocalScale: {x: 0.005555555, y: 0.111111104, z: 0.17777777}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1044632612}
+  m_Father: {fileID: 145238420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1704786709
 BoxCollider:
@@ -19986,8 +20398,8 @@ MonoBehaviour:
   - Use them to reach the tallest one and speak with Her Highness, the Great Mother
     Tree.
   - "For now, you\u2019ll only get about halfway up unless you know how to Leaf Glide."
-  - "Only the Sage Seed knows how to Leaf Glide. Legend says he\u2019s hiding in
-    the Secret Grove."
+  - "Only the Sage Seed knows how to Leaf Glide. Legend says he\u2019s hiding in the
+    Secret Grove."
   - I wish I knew where the Secret Grove was.
   - "Anyway, up on those mushrooms you\u2019ll find the Throw Seed."
   - "They can teach you how to throw seeds. That\u2019s something, right?"
@@ -20170,66 +20582,13 @@ GameObject:
   - component: {fileID: 1938553880}
   - component: {fileID: 1938553879}
   - component: {fileID: 1938553882}
-  - component: {fileID: 1938553878}
   m_Layer: 0
   m_Name: Leaf Glider Sage Seed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1938553878
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1938553877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 554014870fe1c0b44afa372d585ffbaa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  type: 1
-  objectToShow: {fileID: 2113227925}
-  abilitySkill: {fileID: 11400000, guid: cfc2e976f4174514692c68c4eb4aacc5, type: 2}
-  dialogueLines:
-  - "Oh. So you've found me\u2026 and my Secret Grove."
-  - "Hm. Not much of a secret anymore, is it? I suppose I\u2019ll have to start calling
-    it the Sacred Grove instead."
-  - "Fitting, really. This is one of the last places the Blight hasn\u2019t yet corrupted."
-  - "Out there, bark splits, rivers choke, and even the Great Mother\u2019s breath
-    comes thin and ragged."
-  - "I can feel her fading through the roots. But through you\u2026 her song still
-    stirs."
-  - "The other seedlings sent you here, didn\u2019t they? They remember the old lessons,
-    even if their stems shake."
-  - "You\u2019re here to learn how to turn falling into gliding - to ride the wind
-    instead of breaking against the ground."
-  - That leaf on your head is not a decoration. It is a fragment of canopy, a promise
-    that the sky once trusted us.
-  - 'Here is how you ask it for help: jump first, just as you normally would.'
-  - Then, once your feet have left the ground, keep your jump held - A on a gamepad,
-    spacebar on keyboard.
-  - Do not let go. Hold steady, and your leaf will unfurl and catch the air.
-  - "Your fall will slow. You\u2019ll glide, not drop. Lean with your movement and
-    you can cross gaps the earth alone would never allow."
-  - This is The Leaf Glide - the space between fear and flight. Use it well, little
-    sprout.
-  - "There\u2019s a launch flower nearby that still remembers how to throw us skyward."
-  - Let it hurl you into the air, open your leaf, and glide back to the Great Mother
-    Tree.
-  - "Show her that even in the Blight\u2019s shadow, her teachings still take root."
-  npcName: Sage Seed
-  playerOpeningLines: 0
-  abilityUnlockLineIndex: 12
-  cameraPanLineIndex: 13
-  cameraPanTargetOverride: {fileID: 207182694}
-  gameplayDialogue: {fileID: 1054099693}
-  playerController: {fileID: 1959421087}
-  cameraFollow: {fileID: 73008792}
-  lockCameraOnNpc: 1
-  playerInteract: {fileID: 2128940989}
+  m_IsActive: 0
 --- !u!136 &1938553879
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -20475,8 +20834,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -20843,7 +21202,7 @@ RectTransform:
   m_GameObject: {fileID: 1975975613}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
+  m_LocalScale: {x: 0.010000001, y: 0.010000001, z: 0.010000001}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 980886219}
@@ -20851,7 +21210,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 6.5}
+  m_AnchoredPosition: {x: 0, y: 6.4999986}
   m_SizeDelta: {x: 971, y: 470}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1975975615
@@ -21387,8 +21746,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -21584,8 +21943,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1.4134517
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 1.4134517
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -22297,6 +22656,85 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
   m_PrefabInstance: {fileID: 982879314}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &2069632529
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8098169881513260187, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_Name
+      value: TheGreatMotherTree
+      objectReference: {fileID: 0}
+    - target: {fileID: -8098169881513260187, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -155
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 42
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.0339348
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.64278764
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.76604444
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3447742079981357586, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1193294358}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -8098169881513260187, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 333400588}
+  m_SourcePrefab: {fileID: 3150474306388093854, guid: c250516558d825d4b9cb86d367bfecda, type: 3}
 --- !u!4 &2073110766 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 433594, guid: bd797f8b461dda044840c3a0bd197fe7, type: 3}
@@ -22533,8 +22971,8 @@ Mesh:
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 4.2950244
-  'm_MeshMetrics[1]': 1
+  m_MeshMetrics[0]: 4.2950244
+  m_MeshMetrics[1]: 1
   m_MeshOptimizationFlags: 1
   m_StreamData:
     serializedVersion: 2
@@ -23833,6 +24271,8 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 488363814}
   - {fileID: 1097933173}
+  - {fileID: 2069632529}
+  - {fileID: 635260015}
   - {fileID: 1044632612}
   - {fileID: 1733659868}
   - {fileID: 1252658486}
@@ -23841,6 +24281,7 @@ SceneRoots:
   - {fileID: 1907344442}
   - {fileID: 86247934}
   - {fileID: 1938553881}
+  - {fileID: 137439}
   - {fileID: 1361085837}
   - {fileID: 1633545928}
   - {fileID: 2136339797}

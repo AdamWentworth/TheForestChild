@@ -116,7 +116,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -190,7 +190,14 @@ MonoBehaviour:
   maxPitch: 60
   rotationSmoothTime: 1
   positionSmoothTime: 0.15
-  yaw: 0
-  pitch: 0
   lockOnManager: {fileID: 0}
   lockOnCameraSpeed: 5
+  useDialogueFocus: 1
+  dialogueOffset: {x: 0, y: 4, z: -10}
+  dialogueZoom: 1.4
+  panZoomMultiplier: 1
+  panMinDistance: 3
+  panMaxDistance: 8
+  panHeightOffset: 1.5
+  panPositionSmoothTime: 0.5
+  panRotationLerpSpeed: 3

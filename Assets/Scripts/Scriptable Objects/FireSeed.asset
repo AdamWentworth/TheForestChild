@@ -15,5 +15,5 @@ MonoBehaviour:
   itemName: Fire Seed
   icon: {fileID: 0}
   isUnlocked: 1
-  currentCount: 3
+  currentCount: 1
   maxCount: 5

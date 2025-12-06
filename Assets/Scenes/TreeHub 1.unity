@@ -18538,22 +18538,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2335102708218979747, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3456681233286060724, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_Name
       value: CameraRig
@@ -18568,7 +18552,7 @@ PrefabInstance:
       objectReference: {fileID: 1959421079}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -113.11833
+      value: -75.1
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18576,7 +18560,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.1059113
+      value: -3.7
       objectReference: {fileID: 0}
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -18605,10 +18589,6 @@ PrefabInstance:
     - target: {fileID: 6519484552820078148, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7184260422092195608, guid: af51097458a69fc42b98cd26da004d6c, type: 3}
-      propertyPath: m_RenderPostProcessing
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

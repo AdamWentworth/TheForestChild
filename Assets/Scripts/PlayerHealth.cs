@@ -1,13 +1,16 @@
-using UnityEngine;
-using UnityEngine.SceneManagement;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour
 {
     public float health = 3f;
+    public float maxHealth = 3f;
     public float delay = 3f;
     private Rigidbody rb;
     public Animator anim;
+    public ParticleSystem heal;
 
     [Header("Invincibility Frames")]
     public float iFrameDuration = 2f;
@@ -39,12 +42,30 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public void HealPlayer(float amount = 1f)
+    {
+        health += amount;
+        var vignetteFX = GetComponent<PlayerVignetteFX>();
+        vignetteFX.PlayHealFlash();
+        vignetteFX.UpdateLowHealth(health / maxHealth);
+
+        AbilityUIManager.AbilityInstance.UpdateHealthUI(health);
+        Debug.Log("Player Health: " + health);
+
+        if (heal != null)
+            heal.Play();
+
+    }
+
     // -------------------- DAMAGE / DEATH --------------------
     public void DamagePlayer(float amount = 1f)
     {
         if (isInvincible) return; // Ignore damage during i-frames
 
         health -= amount;
+        var vignetteFX = GetComponent<PlayerVignetteFX>();
+        vignetteFX.PlayDamageFlash();
+        vignetteFX.UpdateLowHealth(health / 3f);
 
         AbilityUIManager.AbilityInstance.UpdateHealthUI(health);
         Debug.Log("Player Health: " + health);

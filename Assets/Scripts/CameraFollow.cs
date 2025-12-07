@@ -93,7 +93,7 @@ public class CameraFollow : MonoBehaviour
     private Vector3 motherTreeIntroStartCamPos;
     private Vector3 motherTreeIntroTargetPos;
 
-    // --- Mother Tree intro (SECOND SHOT – panorama) ---
+    // --- Mother Tree intro (SECOND SHOT) ---
     [Header("Mother Tree Intro (Second Shot)")]
     [Tooltip("Vertical offset above the second focus target for the second-shot focus point.")]
     public float motherTreeSecondShotHeightOffset = 1.5f;
@@ -141,17 +141,17 @@ public class CameraFollow : MonoBehaviour
     private MotherTreeSecondPhase motherTreeSecondPhase = MotherTreeSecondPhase.None;
 
     // Precomputed key positions
-    private Vector3 motherTreeSecondZoomPos;      // where we zoom to (in front/above second target)
-    private Vector3 motherTreeSecondOvershootPos; // where we overshoot past second target
-    private Vector3 motherTreeSecondStartPos;     // starting cam pos for second shot (for logs)
+    private Vector3 motherTreeSecondZoomPos;
+    private Vector3 motherTreeSecondOvershootPos;
+    private Vector3 motherTreeSecondStartPos;
 
     // Orbit state
     private float motherTreeSecondOrbitRadius;
-    private float motherTreeSecondOrbitStartAngle;   // starting angle in XZ plane
-    private float motherTreeSecondOrbitAccumAngle;   // accumulated orbit angle
+    private float motherTreeSecondOrbitStartAngle;
+    private float motherTreeSecondOrbitAccumAngle;
 
     private Transform dialogueTarget;
-    private Transform primaryDialogueTarget; // first focus of this dialogue (the NPC)
+    private Transform primaryDialogueTarget;
     private bool isDialogueFocus = false;
     private bool isPanShot = false;
 
@@ -162,6 +162,23 @@ public class CameraFollow : MonoBehaviour
     private Quaternion savedRigRot;
     private float savedYaw;
     private float savedPitch;
+
+    // --- Hint-style shot (timed dialogue) ---
+    [Header("Hint Shot (Timed Dialogue)")]
+    [Tooltip("Time to move from current position to the hint shot position.")]
+    public float hintMoveDuration = 1.0f;
+
+    // Internal hint-shot state
+    private bool hintShotActive = false;
+    private float hintShotElapsed = 0f;
+
+    private Vector3 hintStartPos;
+    private Quaternion hintStartRot;
+    private Vector3 hintTargetPos;
+    private Quaternion hintTargetRot;
+
+    // Are we in "hint dialogue" mode (timed sequence)?
+    private bool isHintDialogueShot = false;
 
     private void Awake()
     {
@@ -244,7 +261,7 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        // Player-perspective focus: keep camera position exactly where it was, just rotate to look at target.
+        // Player-perspective focus
         if (usePlayerPerspectiveFocus)
         {
             if (mainCamera == null) return;
@@ -265,7 +282,6 @@ public class CameraFollow : MonoBehaviour
                 Time.deltaTime * panRotationLerpSpeed
             );
 
-            // Keep rig roughly aligned with camera so restoring to gameplay is clean
             Vector3 euler = mainCamera.rotation.eulerAngles;
             yaw = euler.y;
             float x = euler.x;
@@ -276,9 +292,48 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
+        // ----- Hint-style timed dialogue shot -----
+        if (isHintDialogueShot)
+        {
+            if (hintShotActive)
+            {
+                hintShotElapsed += Time.deltaTime;
+
+                if (hintMoveDuration <= 0f)
+                {
+                    mainCamera.position = hintTargetPos;
+                    mainCamera.rotation = hintTargetRot;
+                    hintShotActive = false;
+                }
+                else
+                {
+                    float t = Mathf.Clamp01(hintShotElapsed / hintMoveDuration);
+                    float eased = t * t * (3f - 2f * t); // smoothstep
+
+                    mainCamera.position = Vector3.Lerp(hintStartPos, hintTargetPos, eased);
+                    mainCamera.rotation = Quaternion.Slerp(hintStartRot, hintTargetRot, eased);
+
+                    if (t >= 1f - 0.0001f)
+                    {
+                        mainCamera.position = hintTargetPos;
+                        mainCamera.rotation = hintTargetRot;
+                        hintShotActive = false;
+                    }
+                }
+            }
+            else
+            {
+                // After reaching the target: hard lock, no drift
+                mainCamera.position = hintTargetPos;
+                mainCamera.rotation = hintTargetRot;
+            }
+
+            return;
+        }
+
         if (isPanShot)
         {
-            // Generic NPC pan (still uses player->target line)
+            // Pan shot: camera on the far side of focus along player->target line.
             Vector3 playerPos = target.position;
             Vector3 focusPos = dialogueTarget.position + Vector3.up * panHeightOffset;
 
@@ -320,7 +375,7 @@ public class CameraFollow : MonoBehaviour
         }
         else
         {
-            // Generic dialogue
+            // ----- Normal smoothed dialogue shot (non-hint) -----
             float playerYaw = target.eulerAngles.y;
             Quaternion yawRot = Quaternion.Euler(0f, playerYaw, 0f);
 
@@ -365,7 +420,6 @@ public class CameraFollow : MonoBehaviour
     {
         if (motherTreeSecondTarget == null || mainCamera == null) return;
 
-        // Focus point for look direction (second target)
         Vector3 focusPos = motherTreeSecondTarget.position + Vector3.up * motherTreeSecondShotHeightOffset;
 
         if (motherTreeSecondPhase == MotherTreeSecondPhase.None)
@@ -375,7 +429,6 @@ public class CameraFollow : MonoBehaviour
         {
             case MotherTreeSecondPhase.ZoomIn:
             {
-                // Move from current camera position toward zoom position (in front/above second target)
                 mainCamera.position = Vector3.SmoothDamp(
                     mainCamera.position,
                     motherTreeSecondZoomPos,
@@ -393,7 +446,6 @@ public class CameraFollow : MonoBehaviour
 
             case MotherTreeSecondPhase.Overshoot:
             {
-                // Move past the second target
                 mainCamera.position = Vector3.SmoothDamp(
                     mainCamera.position,
                     motherTreeSecondOvershootPos,
@@ -411,7 +463,6 @@ public class CameraFollow : MonoBehaviour
 
             case MotherTreeSecondPhase.Orbit:
             {
-                // Orbit around the second focus, always looking at it
                 float step = motherTreeSecondOrbitSpeed * Time.deltaTime;
                 float remaining = motherTreeSecondOrbitTotalAngle - motherTreeSecondOrbitAccumAngle;
                 float deltaAngle = Mathf.Min(step, remaining);
@@ -428,17 +479,10 @@ public class CameraFollow : MonoBehaviour
                 );
 
                 mainCamera.position = orbitPos;
-
-                // Once orbit is complete, optionally stop
-                if (motherTreeSecondOrbitAccumAngle >= motherTreeSecondOrbitTotalAngle - 0.01f)
-                {
-                    // motherTreeSecondPhase = MotherTreeSecondPhase.None;
-                }
                 break;
             }
         }
 
-        // Rotate camera to look at the second focus point
         Quaternion lookRot2 = Quaternion.LookRotation(focusPos - mainCamera.position, Vector3.up);
         mainCamera.rotation = Quaternion.Slerp(
             mainCamera.rotation,
@@ -446,7 +490,6 @@ public class CameraFollow : MonoBehaviour
             Time.deltaTime * motherTreeSecondRotationLerpSpeed
         );
 
-        // Keep rig aligned so returning to gameplay camera is clean
         if (target != null)
         {
             Vector3 rigDir = focusPos - target.position;
@@ -529,9 +572,10 @@ public class CameraFollow : MonoBehaviour
         }
     }
 
-    // ------------------- PUBLIC DIALOGUE API (generic NPCs) -------------------
+    // ------------------- PUBLIC DIALOGUE API -------------------
 
-    public void SetDialogueFocus(Transform targetTransform)
+    // allowPanShot controls whether we ever use the pan-shot branch.
+    public void SetDialogueFocus(Transform targetTransform, bool allowPanShot = true)
     {
         if (targetTransform == null)
         {
@@ -572,7 +616,7 @@ public class CameraFollow : MonoBehaviour
         }
         else
         {
-            if (primaryDialogueTarget != null && targetTransform != primaryDialogueTarget)
+            if (allowPanShot && primaryDialogueTarget != null && targetTransform != primaryDialogueTarget)
             {
                 isPanShot = true;
             }
@@ -585,7 +629,50 @@ public class CameraFollow : MonoBehaviour
         dialogueTarget = targetTransform;
         isDialogueFocus = true;
 
-        Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}', panShot={isPanShot}.");
+        // Hint-style shot setup (used by timed hint sequence)
+        if (!allowPanShot)
+        {
+            isHintDialogueShot = true;
+
+            float playerYaw = target != null ? target.eulerAngles.y : transform.eulerAngles.y;
+            Quaternion yawRot = Quaternion.Euler(0f, playerYaw, 0f);
+
+            float zoom = overrideDialogueZoom ? overrideDialogueZoomValue : dialogueZoom;
+            Vector3 offsetWorld = yawRot * (dialogueOffset * zoom);
+
+            Vector3 focusPoint = targetTransform.position;
+            Vector3 lookPoint  = focusPoint + Vector3.up * 1.5f;
+
+            hintTargetPos = focusPoint + offsetWorld;
+
+            Vector3 lookDir = lookPoint - hintTargetPos;
+            if (lookDir.sqrMagnitude < 0.0001f)
+                lookDir = targetTransform.forward;
+
+            hintTargetRot = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+
+            if (mainCamera != null)
+            {
+                hintStartPos = mainCamera.position;
+                hintStartRot = mainCamera.rotation;
+            }
+            else
+            {
+                hintStartPos = hintTargetPos;
+                hintStartRot = hintTargetRot;
+            }
+
+            hintShotElapsed = 0f;
+            hintShotActive  = true;
+        }
+        else
+        {
+            isHintDialogueShot = false;
+            hintShotActive  = false;
+            hintShotElapsed = 0f;
+        }
+
+        Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}', panShot={isPanShot}, hintShot={hintShotActive}, hintMode={isHintDialogueShot}.");
     }
 
     public void SetDialogueFocusNoZoom(Transform targetTransform)
@@ -595,7 +682,6 @@ public class CameraFollow : MonoBehaviour
         SetDialogueFocus(targetTransform);
     }
 
-    // Player-perspective focus: freeze camera position, only rotate to look at target
     public void SetPlayerPerspectiveFocus(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -616,7 +702,6 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        // Save current state once for later restore
         if (!isDialogueFocus)
         {
             hasSavedState = true;
@@ -648,12 +733,16 @@ public class CameraFollow : MonoBehaviour
         usePlayerPerspectiveFocus = true;
         playerPerspectiveCamPos = mainCamera.position;
 
+        // Ensure hint shot is off
+        isHintDialogueShot = false;
+        hintShotActive  = false;
+        hintShotElapsed = 0f;
+
         Debug.Log($"[CameraFollow] Player-perspective focus ENABLED on '{name}', fixedCamPos={playerPerspectiveCamPos}, target='{dialogueTarget.name}'.");
     }
 
     // ------------------- PUBLIC MOTHER TREE INTRO API -------------------
 
-    // First Mother Tree shot: simple look-at + small zoom from current camera position.
     public void SetMotherTreeSimpleIntro(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -680,8 +769,11 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        // Clear player-perspective mode
+        // Clear player-perspective and hint-shot mode
         usePlayerPerspectiveFocus = false;
+        isHintDialogueShot = false;
+        hintShotActive  = false;
+        hintShotElapsed = 0f;
 
         if (!isDialogueFocus)
         {
@@ -715,9 +807,6 @@ public class CameraFollow : MonoBehaviour
         Debug.Log($"[CameraFollow] Mother Tree SIMPLE intro enabled on '{name}', target='{dialogueTarget.name}', zoomFraction={motherTreeZoomFraction}.");
     }
 
-    // Second Mother Tree shot: continuous from current camera position,
-    // zoom above 2nd target with mirrored (and steeper) look-down angle,
-    // then overshoot + orbit for panorama.
     public void SetMotherTreeSecondShot(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -738,13 +827,15 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        // Clear player-perspective mode
+        // Clear player-perspective and hint-shot modes
         usePlayerPerspectiveFocus = false;
+        isHintDialogueShot = false;
+        hintShotActive  = false;
+        hintShotElapsed = 0f;
 
         Vector3 camPosBeforeSecond = mainCamera.position;
         Debug.Log($"[CameraFollow] SetMotherTreeSecondShot ENTER currentCamPos={camPosBeforeSecond}");
 
-        // Save state if not already in dialogue focus
         if (!isDialogueFocus)
         {
             hasSavedState = true;
@@ -759,7 +850,6 @@ public class CameraFollow : MonoBehaviour
         motherTreeSecondTarget = targetTransform;
         motherTreeSecondVelocity = Vector3.zero;
 
-        // ORIGIN for PATH logic: EXACT coords of FIRST FOCUS TARGET (if available)
         Vector3 firstFocusWorld;
         Vector3 firstFocusLook;
         if (motherTreeIntroTarget != null)
@@ -773,15 +863,12 @@ public class CameraFollow : MonoBehaviour
             firstFocusLook  = motherTreeSecondTarget.position + Vector3.up * motherTreeSecondShotHeightOffset;
         }
 
-        // SECOND focus point (used for look direction)
         Vector3 secondFocusPos = motherTreeSecondTarget.position + Vector3.up * motherTreeSecondShotHeightOffset;
 
         Debug.Log($"[CameraFollow] SetMotherTreeSecondShot ORIGIN firstFocusWorld={firstFocusWorld}, firstFocusLook={firstFocusLook}, secondFocusPos={secondFocusPos}");
 
-        // CONTINUOUS: start at current camera position
         motherTreeSecondStartPos = camPosBeforeSecond;
 
-        // --- Mirrored & steeper look-down angle for zoom position ---
         Vector3 toFirst = firstFocusLook - camPosBeforeSecond;
         Vector3 dirToFirstNorm;
         bool canMirrorAngle = toFirst.sqrMagnitude > 0.0001f;
@@ -790,7 +877,6 @@ public class CameraFollow : MonoBehaviour
         {
             dirToFirstNorm = toFirst.normalized;
 
-            // Mirror vertical + exaggerate for steeper down angle
             Vector3 dirDown = new Vector3(
                 dirToFirstNorm.x,
                 -dirToFirstNorm.y * motherTreeSecondDownAngleMultiplier,
@@ -814,7 +900,6 @@ public class CameraFollow : MonoBehaviour
             );
         }
 
-        // --- Path axis and overshoot use FIRST->SECOND line ---
         Vector3 firstToSecond = secondFocusPos - firstFocusWorld;
         float baseDist = firstToSecond.magnitude;
         Vector3 pathDir;
@@ -830,7 +915,6 @@ public class CameraFollow : MonoBehaviour
             pathDir = firstToSecond / baseDist;
         }
 
-        // Fallback zoom if we couldn't mirror
         if (!canMirrorAngle)
         {
             float zoomDistFallback = Mathf.Clamp(
@@ -844,14 +928,12 @@ public class CameraFollow : MonoBehaviour
             Debug.Log($"[CameraFollow] SetMotherTreeSecondShot FALLBACK_ZOOM zoomPos={motherTreeSecondZoomPos}");
         }
 
-        // Overshoot: past second focus along pathDir
         float frac2 = Mathf.Clamp01(motherTreeSecondOvershootFraction);
         float overshootBase = baseDist * frac2;
         float overshoot = Mathf.Clamp(overshootBase, motherTreeSecondOvershootMin, motherTreeSecondOvershootMax);
 
         motherTreeSecondOvershootPos = secondFocusPos + pathDir * overshoot;
 
-        // Orbit setup
         Vector3 fromCenter = motherTreeSecondOvershootPos - motherTreeSecondTarget.position;
         motherTreeSecondOrbitRadius = fromCenter.magnitude;
         if (motherTreeSecondOrbitRadius < 0.1f)
@@ -860,7 +942,6 @@ public class CameraFollow : MonoBehaviour
         motherTreeSecondOrbitStartAngle = Mathf.Atan2(fromCenter.x, fromCenter.z) * Mathf.Rad2Deg;
         motherTreeSecondOrbitAccumAngle = 0f;
 
-        // Align rig yaw/pitch roughly to focus
         if (target != null)
         {
             Vector3 rigDir = secondFocusPos - target.position;
@@ -917,6 +998,11 @@ public class CameraFollow : MonoBehaviour
         motherTreeSecondVelocity = Vector3.zero;
         motherTreeSecondPhase = MotherTreeSecondPhase.None;
         motherTreeSecondOrbitAccumAngle = 0f;
+
+        // Clear hint-shot state
+        isHintDialogueShot = false;
+        hintShotActive  = false;
+        hintShotElapsed = 0f;
 
         if (hasSavedState && mainCamera != null && target != null)
         {

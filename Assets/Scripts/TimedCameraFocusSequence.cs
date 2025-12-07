@@ -21,11 +21,27 @@ public class TimedLine
     [Tooltip("Optional PlayerPrefs key. If not empty AND PlayerPrefs.GetInt(key, 0) == 1, this line will be skipped.")]
     public string skipIfPlayerPrefIntEqualsOneKey;
 
+    [Tooltip("If assigned AND this altar manager reports at least ONE seed on an altar, this line will be skipped.")]
+    public AltarCompletionManager skipIfAnySeedOnAltar;
+
+    [Header("Grouping")]
+    [Tooltip(
+        "If TRUE, this line starts a NEW timed dialogue block.\n" +
+        "All following lines with this set to FALSE are treated as part of the same block, " +
+        "until another TRUE is encountered."
+    )]
+    [SerializeField] private bool startNewDialogueBlock = true;
+    public bool StartNewDialogueBlock => startNewDialogueBlock;
+
     [Header("Timed Line Camera Zoom")]
+    [Tooltip("If true, this line will override CameraFollow's dialogue zoom.")]
     [SerializeField] private bool overrideZoomForTimedLines = true;
 
-    [Tooltip("<1 = closer; 1 = default; >1 = further.")]
+    [Tooltip("<1 = closer; 1 = default; >1 = further for THIS line.")]
     [SerializeField] private float timedLineZoomMultiplier = 0.6f;
+
+    public bool OverrideZoom => overrideZoomForTimedLines;
+    public float ZoomMultiplier => timedLineZoomMultiplier;
 
     public bool ShouldSkip()
     {
@@ -41,61 +57,43 @@ public class TimedLine
                 return true;
         }
 
+        if (skipIfAnySeedOnAltar != null && skipIfAnySeedOnAltar.hasAnySeedOnAltar)
+            return true;
+
         return false;
     }
 }
 
-/// <summary>
-/// Time-driven narrative beat controller with per-line skip conditions.
-///
-/// - After initialDelaySeconds, evaluates line 0:
-///     * If its skip condition is true -> skip silently.
-///     * Otherwise, plays it as one-line dialogue (camera focus + frozen player).
-/// - Every intervalSeconds after that, repeats for the next line.
-/// - When all lines are consumed (played or skipped), disables itself.
-/// </summary>
 public class TimedCameraFocusSequence : MonoBehaviour
 {
     private const string LogPrefix = "[TimedCameraFocusSequence] ";
 
     [Header("Timing")]
-    [Tooltip("Delay before the FIRST line is evaluated (seconds).")]
     [SerializeField] private float initialDelaySeconds = 3f;
-
-    [Tooltip("Delay between subsequent line evaluations (seconds). For 3 minutes, use 180.")]
     [SerializeField] private float intervalSeconds = 180f;
-
-    [Tooltip("Max seconds to wait for a one-line dialogue before forcing cleanup.")]
     [SerializeField] private float maxDialogueDuration = 10f;
 
     [Header("Lines")]
-    [Tooltip("Timed lines in order. Each can have its own focus target and skip conditions.")]
     [SerializeField] private TimedLine[] timedLines;
 
     [Header("Dialogue System")]
-    [Tooltip("Root dialogue canvas used everywhere else.")]
     [SerializeField] private GameObject dialogueCanvas;
-
-    [Tooltip("Shared GameplayDialogue component.")]
     [SerializeField] private GameplayDialogue gameplayDialogue;
 
     [Header("Camera & Player")]
-    [Tooltip("CameraFollow rig used for dialogue focus.")]
     [SerializeField] private CameraFollow cameraFollow;
-
-    [Tooltip("Player controller whose input will be disabled while a line is showing.")]
     [SerializeField] private NemuPlayerController playerController;
 
     [Header("Speaker")]
-    [Tooltip("Name shown in the dialogue UI for these timed lines.")]
     [SerializeField] private string speakerName = "Narrator";
 
-    // --- internal state ---
     private int currentLineIndex = 0;
     private bool sequenceRunning;
-    private bool lineDialogueFinished;
+    private bool dialogueFinished;
     private bool cachedCanvasActive;
     private bool hasCachedCanvasState;
+
+    private TimedLine[] currentDialogueLines;
 
     private Coroutine sequenceCoroutine;
 
@@ -124,8 +122,7 @@ public class TimedCameraFocusSequence : MonoBehaviour
             sequenceCoroutine = null;
         }
 
-        // Safety: clean up if disabled mid-dialogue
-        CleanupAfterLine();
+        CleanupAfterDialogue();
     }
 
     private IEnumerator RunSequence()
@@ -137,67 +134,91 @@ public class TimedCameraFocusSequence : MonoBehaviour
 
         while (currentLineIndex < timedLines.Length)
         {
-            TimedLine line = timedLines[currentLineIndex];
+            int blockStart = currentLineIndex;
 
-            // --- Skip logic ---
-            if (line != null && line.ShouldSkip())
+            if (blockStart == 0 || timedLines[blockStart].StartNewDialogueBlock)
             {
-                Debug.Log(
-                    LogPrefix +
-                    $"Skipping line {currentLineIndex} due to skip condition. Text=\"{line.text}\""
-                );
+                int blockEnd = blockStart + 1;
+                while (blockEnd < timedLines.Length && !timedLines[blockEnd].StartNewDialogueBlock)
+                {
+                    blockEnd++;
+                }
 
-                currentLineIndex++;
+                yield return StartCoroutine(PlayBlock(blockStart, blockEnd));
+
+                currentLineIndex = blockEnd;
 
                 if (currentLineIndex >= timedLines.Length)
                     break;
 
                 if (intervalSeconds > 0f)
                     yield return new WaitForSeconds(intervalSeconds);
-
-                continue;
             }
-
-            // --- Play this line as a one-line dialogue ---
-            yield return StartCoroutine(PlaySingleLine(currentLineIndex));
-
-            currentLineIndex++;
-
-            if (currentLineIndex >= timedLines.Length)
-                break;
-
-            if (intervalSeconds > 0f)
-                yield return new WaitForSeconds(intervalSeconds);
+            else
+            {
+                Debug.LogWarning(
+                    LogPrefix +
+                    $"Line {currentLineIndex} not marked as StartNewDialogueBlock; treating it as new block start."
+                );
+            }
         }
 
-        Debug.Log(LogPrefix + "All lines consumed (played or skipped). Disabling component.");
+        Debug.Log(LogPrefix + "All blocks consumed. Disabling component.");
         sequenceRunning = false;
         enabled = false;
     }
 
-    private IEnumerator PlaySingleLine(int lineIndex)
+    private IEnumerator PlayBlock(int startIndex, int endIndexExclusive)
     {
-        TimedLine tl = (timedLines != null &&
-                        lineIndex >= 0 &&
-                        lineIndex < timedLines.Length)
-            ? timedLines[lineIndex]
-            : null;
+        if (timedLines == null || timedLines.Length == 0)
+            yield break;
 
-        string text = (tl != null && !string.IsNullOrEmpty(tl.text)) ? tl.text : "...";
+        var lineList = new System.Collections.Generic.List<TimedLine>();
+        for (int i = startIndex; i < endIndexExclusive; i++)
+        {
+            TimedLine tl = timedLines[i];
+            if (tl == null) continue;
 
-        Debug.Log(LogPrefix + $"Starting line {lineIndex}: \"{text}\"");
+            if (tl.ShouldSkip())
+            {
+                Debug.Log(
+                    LogPrefix +
+                    $"Block line {i} skipped due to conditions. Text=\"{tl.text}\""
+                );
+                continue;
+            }
 
-        // Disable player input
+            lineList.Add(tl);
+        }
+
+        if (lineList.Count == 0)
+        {
+            Debug.Log(
+                LogPrefix +
+                $"Block [{startIndex}-{endIndexExclusive}) has no active lines (all skipped). Skipping block."
+            );
+            yield break;
+        }
+
+        currentDialogueLines = lineList.ToArray();
+
+        string[] texts = new string[currentDialogueLines.Length];
+        for (int i = 0; i < currentDialogueLines.Length; i++)
+        {
+            string t = currentDialogueLines[i].text;
+            texts[i] = string.IsNullOrEmpty(t) ? "..." : t;
+        }
+
+        Debug.Log(
+            LogPrefix +
+            $"Starting block [{startIndex}-{endIndexExclusive}) with {currentDialogueLines.Length} active lines."
+        );
+
         if (playerController != null)
         {
             playerController.EnableInput(false);
         }
-        else
-        {
-            Debug.LogWarning(LogPrefix + "playerController is NULL – player movement will not be disabled.");
-        }
 
-        // Show dialogue canvas
         if (dialogueCanvas != null)
         {
             if (!hasCachedCanvasState)
@@ -208,17 +229,13 @@ public class TimedCameraFocusSequence : MonoBehaviour
 
             dialogueCanvas.SetActive(true);
         }
-        else
-        {
-            Debug.LogWarning(LogPrefix + "dialogueCanvas is NULL – dialogue may not be visible.");
-        }
 
         if (gameplayDialogue != null)
         {
-            lineDialogueFinished = false;
+            dialogueFinished = false;
 
             gameplayDialogue.Configure(
-                new[] { text },  // one line
+                texts,
                 speakerName,
                 0
             );
@@ -226,32 +243,32 @@ public class TimedCameraFocusSequence : MonoBehaviour
             gameplayDialogue.onDialogueComplete.RemoveAllListeners();
             gameplayDialogue.onLineStart.RemoveAllListeners();
 
-            gameplayDialogue.onDialogueComplete.AddListener(OnDialogueCompleteForLine);
-            gameplayDialogue.onLineStart.AddListener(OnLineStartForLine);
+            gameplayDialogue.onDialogueComplete.AddListener(OnDialogueCompleteForBlock);
+            gameplayDialogue.onLineStart.AddListener(OnLineStartForBlock);
 
             gameplayDialogue.PlayDialogue();
 
             float elapsed = 0f;
-            while (!lineDialogueFinished && elapsed < maxDialogueDuration)
+            while (!dialogueFinished && elapsed < maxDialogueDuration)
             {
                 elapsed += Time.deltaTime;
 
                 if (gameplayDialogue == null || !gameplayDialogue.gameObject.activeInHierarchy)
                 {
-                    Debug.LogWarning(LogPrefix + "GameplayDialogue disabled mid-line. Forcing cleanup.");
+                    Debug.LogWarning(LogPrefix + "GameplayDialogue disabled mid-block. Forcing cleanup.");
                     break;
                 }
 
                 yield return null;
             }
 
-            if (!lineDialogueFinished)
+            if (!dialogueFinished)
             {
-                Debug.LogWarning(LogPrefix + "Line dialogue did not complete normally (timeout/abort).");
+                Debug.LogWarning(LogPrefix + "Block dialogue did not complete normally (timeout/abort).");
             }
 
-            gameplayDialogue.onDialogueComplete.RemoveListener(OnDialogueCompleteForLine);
-            gameplayDialogue.onLineStart.RemoveListener(OnLineStartForLine);
+            gameplayDialogue.onDialogueComplete.RemoveListener(OnDialogueCompleteForBlock);
+            gameplayDialogue.onLineStart.RemoveListener(OnLineStartForBlock);
         }
         else
         {
@@ -259,52 +276,59 @@ public class TimedCameraFocusSequence : MonoBehaviour
             yield return new WaitForSeconds(3f);
         }
 
-        CleanupAfterLine();
+        CleanupAfterDialogue();
+        currentDialogueLines = null;
     }
 
-    // -------- Dialogue callbacks --------
-
-    private void OnLineStartForLine(int lineIndexInDialogue)
+    private void OnLineStartForBlock(int lineIndexInDialogue)
     {
         if (cameraFollow == null)
             return;
 
-        Transform focus = GetFocusTargetForCurrentLine();
-        if (focus == null)
+        if (currentDialogueLines == null ||
+            lineIndexInDialogue < 0 ||
+            lineIndexInDialogue >= currentDialogueLines.Length)
         {
-            focus = transform; // final fallback
+            Debug.LogWarning(
+                LogPrefix +
+                $"OnLineStartForBlock: invalid lineIndexInDialogue={lineIndexInDialogue} (no currentDialogueLines)."
+            );
+            return;
+        }
+
+        TimedLine tl = currentDialogueLines[lineIndexInDialogue];
+
+        Transform focus = tl.focusTarget != null ? tl.focusTarget : transform;
+
+        if (tl.OverrideZoom)
+        {
+            cameraFollow.overrideDialogueZoom = true;
+            cameraFollow.overrideDialogueZoomValue = tl.ZoomMultiplier;
+        }
+        else
+        {
+            cameraFollow.overrideDialogueZoom = false;
         }
 
         Debug.Log(
             LogPrefix +
-            $"OnLineStartForLine: sequence line {currentLineIndex}, focus='{focus.name}', local lineIndex={lineIndexInDialogue}"
+            $"OnLineStartForBlock: blockLine={lineIndexInDialogue}, focus='{focus.name}', " +
+            $"overrideZoom={(tl.OverrideZoom ? "YES" : "NO")}, zoomMul={tl.ZoomMultiplier}"
         );
 
-        cameraFollow.SetDialogueFocus(focus);
+        // For hint shots: no pan-orbit logic, but allow hint-style movement/orbit in CameraFollow
+        cameraFollow.SetDialogueFocus(focus, false);
     }
 
-    private void OnDialogueCompleteForLine()
+    private void OnDialogueCompleteForBlock()
     {
-        if (lineDialogueFinished) return;
+        if (dialogueFinished) return;
 
-        lineDialogueFinished = true;
-        Debug.Log(LogPrefix + "OnDialogueCompleteForLine: one-line dialogue finished.");
+        dialogueFinished = true;
+        Debug.Log(LogPrefix + "OnDialogueCompleteForBlock: block dialogue finished.");
     }
 
-    // -------- Helpers --------
-
-    private Transform GetFocusTargetForCurrentLine()
-    {
-        if (timedLines == null ||
-            currentLineIndex < 0 ||
-            currentLineIndex >= timedLines.Length)
-            return null;
-
-        TimedLine tl = timedLines[currentLineIndex];
-        return tl != null ? tl.focusTarget : null;
-    }
-
-    private void CleanupAfterLine()
+    private void CleanupAfterDialogue()
     {
         if (dialogueCanvas != null && hasCachedCanvasState)
         {

@@ -4,7 +4,7 @@ using System.Collections;
 public class AltarCompletionManager : MonoBehaviour
 {
     [Header("Altar Snappers")]
-    public BlockSnap[] altars;   // drag your 4 altar objects here
+    public BlockSnap[] altars;   // drag your altar BlockSnap components here
 
     [Header("Object To Remove")]
     public GameObject objectToRemove;  // the door, barrier, etc.
@@ -16,27 +16,40 @@ public class AltarCompletionManager : MonoBehaviour
     public GameObject objectToRotate;
     public float degrees = 180f;
 
+    [Header("Progress Flags")]
+    [Tooltip("True if at least ONE altar currently has a snapped seed fragment.")]
+    public bool hasAnySeedOnAltar = false;
+
+    [Tooltip("True if ALL altars currently have snapped seed fragments.")]
+    public bool allFilled = false;
+
     [SerializeField]
     private bool removed = false;
-    [SerializeField]
-    private bool allFilled = false;
 
-    // Update is called once per frame
     private void Update()
     {
         if (removed) return;
 
-        allFilled = true;
+        bool localAllFilled = true;
+        bool localAnyFilled = false;
 
+        // Evaluate altar state
         foreach (BlockSnap altar in altars)
         {
             if (altar == null) continue;
-            if (altar.snapped == false)   // NO block snapped
+
+            if (altar.snapped)
             {
-                allFilled = false;
-                break;
+                localAnyFilled = true;
+            }
+            else
+            {
+                localAllFilled = false;
             }
         }
+
+        hasAnySeedOnAltar = localAnyFilled;
+        allFilled = localAllFilled;
 
         if (allFilled)
         {
@@ -72,7 +85,6 @@ public class AltarCompletionManager : MonoBehaviour
         Debug.Log("Sliding Down");
         if (obj == null) yield break;
 
-        // Best possible world height of any mesh (ProBuilder included)
         float height = obj.GetComponent<Renderer>().bounds.size.y;
         Vector3 startPos = obj.transform.position;
         Vector3 endPos = startPos - new Vector3(0, height, 0);

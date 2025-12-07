@@ -75202,11 +75202,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -10
+      value: -11.89
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -88
+      value: -89.93
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -75242,7 +75242,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8458921159993928715, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: seeded
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8458921159993928715, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: immovable
@@ -75251,7 +75251,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2145903770}
   m_SourcePrefab: {fileID: 100100000, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
 --- !u!1 &541498215
 GameObject:
@@ -160649,7 +160652,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3888877815827602690, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_Name
-      value: NPC Sage
+      value: Beanstalk Seedling
       objectReference: {fileID: 0}
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: npcName
@@ -160694,7 +160697,7 @@ PrefabInstance:
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: cameraPanTargetOverride
       value: 
-      objectReference: {fileID: 229095677}
+      objectReference: {fileID: 1731178208}
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: dialogueLines.Array.size
       value: 2
@@ -160710,27 +160713,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 31.986336
+      value: 30.23
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 53.744507
+      value: 33.63
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.3489494
+      value: 18.06
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7176168
+      value: -0.42261827
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.6964382
+      value: 0.9063079
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalRotation.z
@@ -160742,7 +160745,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 88.284
+      value: 230
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -272035,6 +272038,137 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
+--- !u!1001 &1689454989
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3888877815827602690, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_Name
+      value: Fire Seed Seedling
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: npcName
+      value: Fire Seed Seedling
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: abilitySkill
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraFollow
+      value: 
+      objectReference: {fileID: 1378108672}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: objectToShow
+      value: 
+      objectReference: {fileID: 1940337330}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerInteract
+      value: 
+      objectReference: {fileID: 1751264390}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: gameplayDialogue
+      value: 
+      objectReference: {fileID: 651913994}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerController
+      value: 
+      objectReference: {fileID: 1751264391}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraPanLineIndex
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: playerOpeningLines
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: abilityUnlockLineIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: cameraPanTargetOverride
+      value: 
+      objectReference: {fileID: 1934041020}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: dialogueLines.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[0]'
+      value: Oh I guess you've found me!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[1]'
+      value: Oh you weren't looking for me? You were just trying to find your way?
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[2]'
+      value: No matter! Sometimes it helps to clear a path by fire.
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[3]'
+      value: Trees like these Grow a special Fire Seed you can collect!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[4]'
+      value: You can toggle on your D Pad to use fire seeds instead of the regular
+        seed.
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: 'dialogueLines.Array.data[5]'
+      value: 'I can tell you now that Spiders and Cobwebs don''t like bright lights
+        and fire! '
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 36.350002
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 158.51
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 13.440006
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9063078
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.42261836
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
 --- !u!1001 &1689563336
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -275067,6 +275201,10 @@ PrefabInstance:
       propertyPath: flowerHeight
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 204918214164804389, guid: 7c68b17c1340cc54c937def5da19c39f, type: 3}
+      propertyPath: launchFlowerPrefab
+      value: 
+      objectReference: {fileID: 8934881914517710084, guid: bed731266fcc1e143a7114d22ac88481, type: 3}
     - target: {fileID: 2950615774417908416, guid: 7c68b17c1340cc54c937def5da19c39f, type: 3}
       propertyPath: m_LocalScale.x
       value: 2
@@ -287409,7 +287547,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 105.1
+      value: 107.287
       objectReference: {fileID: 0}
     - target: {fileID: 4757542755513191505, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -287871,6 +288009,10 @@ PrefabInstance:
     - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_Name
       value: Dirt Block (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -291737,7 +291879,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3888877815827602690, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_Name
-      value: NPC Sage (1)
+      value: Vine Latch Seedling
       objectReference: {fileID: 0}
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: npcName
@@ -291782,7 +291924,7 @@ PrefabInstance:
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: cameraPanTargetOverride
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2112238659}
     - target: {fileID: 4635840074425388654, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: dialogueLines.Array.size
       value: 4
@@ -291805,15 +291947,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -23.085468
+      value: -24.2
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 178.67004
+      value: 154.1
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -40.55146
+      value: -40.9
       objectReference: {fileID: 0}
     - target: {fileID: 8306244639528557070, guid: 68a01f018c326b04abf39aaf93b95f80, type: 3}
       propertyPath: m_LocalRotation.w
@@ -293028,6 +293170,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
   m_PrefabInstance: {fileID: 1912520470}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1915727259 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+  m_PrefabInstance: {fileID: 540430995}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1917815503 stripped
 Transform:
@@ -296415,7 +296562,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7795780947741579722, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -88
+      value: -89.85
       objectReference: {fileID: 0}
     - target: {fileID: 7795780947741579722, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
       propertyPath: m_LocalPosition.z
@@ -319356,6 +319503,10 @@ PrefabInstance:
     - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_Name
       value: Dirt Block (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3933422398352274946, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -364183,6 +364334,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
   m_PrefabInstance: {fileID: 866024637}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &2112238659 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7465260404269171263, guid: 4e4a3b93bb37c9f4480d32248383c507, type: 3}
+  m_PrefabInstance: {fileID: 634282766}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2112484945 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
@@ -367152,6 +367308,21 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5522131365051842125, guid: 470636fc5d5ca464f825b90a73cb176d, type: 3}
   m_PrefabInstance: {fileID: 540430995}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2145903770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915727259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1ca624c786f6a847ba9f12f89ffaeb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  destroyOnFirstSeed: 1
+  forceImmovable: 1
+  waterCheckRadius: 0.6
 --- !u!114 &4033337634758358895 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8052410828194967723, guid: cd3d949e6f0508d4996bf97e8460f659, type: 3}
@@ -367248,6 +367419,7 @@ SceneRoots:
   - {fileID: 404827444}
   - {fileID: 979493089}
   - {fileID: 1859692209}
+  - {fileID: 1689454989}
   - {fileID: 1940337334}
   - {fileID: 2072626131}
   - {fileID: 634282766}

@@ -54,6 +54,14 @@ public class LaunchFlower : MonoBehaviour
         // Hold player for holdTime seconds
         yield return new WaitForSeconds(holdTime);
 
+        // Check if Block is still in roughly the same position
+        float distanceMoved = Vector3.Distance(rb.position, this.gameObject.transform.position);
+        if (distanceMoved > 0.1f) // small tolerance
+        {
+            // Block moved (e.g., picked up), do nothing
+            yield break;
+        }
+
         // Launch player vertically
         rb.isKinematic = false;                // re-enable physics
         rb.linearVelocity = new Vector3(

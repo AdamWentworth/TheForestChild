@@ -12,6 +12,10 @@ public class AltarCompletionManager : MonoBehaviour
     [Header("Object To Move")]
     public GameObject objectToMove;
 
+    [Header("Object To Rotate")]
+    public GameObject objectToRotate;
+    public float degrees = 180f;
+
     [SerializeField]
     private bool removed = false;
     [SerializeField]
@@ -56,6 +60,11 @@ public class AltarCompletionManager : MonoBehaviour
         {
             StartCoroutine(SlideDown(objectToMove, 1f));
         }
+
+        if (objectToRotate != null)
+        {
+            StartCoroutine(RotateObject(objectToRotate, degrees, 3f));
+        }
     }
 
     private IEnumerator SlideDown(GameObject obj, float duration = 1.5f)
@@ -79,5 +88,24 @@ public class AltarCompletionManager : MonoBehaviour
         }
 
         obj.transform.position = endPos; // final clamp
+    }
+
+    private IEnumerator RotateObject(GameObject obj, float degrees, float duration = 1f)
+    {
+        if (obj == null) yield break;
+
+        Quaternion startRot = obj.transform.rotation;
+        Quaternion endRot = startRot * Quaternion.Euler(0f, degrees, 0f); // rotate around Y axis
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float blend = Mathf.SmoothStep(0, 1, t / duration);
+            obj.transform.rotation = Quaternion.Slerp(startRot, endRot, blend);
+            yield return null;
+        }
+
+        obj.transform.rotation = endRot; // final clamp
     }
 }

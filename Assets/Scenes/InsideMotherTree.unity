@@ -11225,13 +11225,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 82937669}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.688415, z: -0, w: 0.72531706}
+  m_LocalRotation: {x: -0, y: -0.7253143, z: 0, w: -0.6884179}
   m_LocalPosition: {x: 4.6000004, y: 17.8, z: -0.47999954}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9571990}
-  m_LocalEulerAnglesHint: {x: 0, y: -87.01, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -267.01, z: 0}
 --- !u!64 &82937671
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -167137,6 +167137,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
   m_PrefabInstance: {fileID: 930443481}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1053482097 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7738089405588886385, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
+  m_PrefabInstance: {fileID: 1539380670}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1053893885
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -170189,6 +170194,10 @@ PrefabInstance:
       propertyPath: dryMaterial
       value: 
       objectReference: {fileID: 2100000, guid: df52f4d0325777d49bbe6e566536e284, type: 2}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: allowedLayer
+      value: SeedFragment
+      objectReference: {fileID: 0}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: usedMaterial
       value: 
@@ -200732,6 +200741,10 @@ PrefabInstance:
       propertyPath: dryMaterial
       value: 
       objectReference: {fileID: 2100000, guid: df52f4d0325777d49bbe6e566536e284, type: 2}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: allowedLayer
+      value: SeedFragment
+      objectReference: {fileID: 0}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: usedMaterial
       value: 
@@ -263287,7 +263300,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7738089405588886385, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1958185870}
   m_SourcePrefab: {fileID: 100100000, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
 --- !u!1 &1539684779
 GameObject:
@@ -264757,6 +264773,14 @@ PrefabInstance:
       propertyPath: dryMaterial
       value: 
       objectReference: {fileID: 2100000, guid: df52f4d0325777d49bbe6e566536e284, type: 2}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: travelSpeed
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: allowedLayer
+      value: SeedFragment
+      objectReference: {fileID: 0}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: usedMaterial
       value: 
@@ -290762,6 +290786,8 @@ MonoBehaviour:
   - {fileID: 2062650048}
   objectToRemove: {fileID: 44179985}
   objectToMove: {fileID: 0}
+  objectToRotate: {fileID: 0}
+  degrees: 180
   removed: 0
   allFilled: 1
 --- !u!1001 &1822303282
@@ -296448,6 +296474,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7795780947741579722, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
   m_PrefabInstance: {fileID: 1539380670}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1958185868 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 429878983655181973, guid: 3d9fde4c04a529d419f3742b7c2db19e, type: 3}
+  m_PrefabInstance: {fileID: 1539380670}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053482097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49b96a66a3c09564d97eeb7480cfa6b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1958185870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053482097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d49e9bf1a2be2554cb9226179022c2a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  altars:
+  - {fileID: 1958185868}
+  objectToRemove: {fileID: 0}
+  objectToMove: {fileID: 0}
+  objectToRotate: {fileID: 82937669}
+  degrees: 180
+  removed: 0
+  allFilled: 0
 --- !u!1001 &1958654383
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -299865,6 +299922,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: df52f4d0325777d49bbe6e566536e284, type: 2}
     - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
+      propertyPath: allowedLayer
+      value: SeedFragment
+      objectReference: {fileID: 0}
+    - target: {fileID: 1425123475644472151, guid: aad1e1c7c03dc4d45a321ae14e928a6d, type: 3}
       propertyPath: usedMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 1dd1248b1d6620a4093da975b634be1b, type: 2}
@@ -300286,6 +300347,8 @@ MonoBehaviour:
   - {fileID: 2117956680}
   objectToRemove: {fileID: 2104872508}
   objectToMove: {fileID: 1288746991}
+  objectToRotate: {fileID: 0}
+  degrees: 180
   removed: 0
   allFilled: 0
 --- !u!4 &2033653448

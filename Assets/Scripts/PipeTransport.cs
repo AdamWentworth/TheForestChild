@@ -153,7 +153,17 @@ public class PipeTransport : MonoBehaviour
         }
 
         if (!other.CompareTag(allowedTag)) return;
- 
+
+        // Convert allowed layer string to int
+        int allowedLayerIndex = LayerMask.NameToLayer(allowedLayer);
+
+        // Check if the object's layer matches
+        if (other.gameObject.layer != allowedLayerIndex && allowedLayer != "")
+        {
+            // Not the right layer, ignore
+            return;
+        }
+
         Transform player = other.transform;
 
         // Ignore if already moving

@@ -36544,6 +36544,66 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 143997518}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &145026717
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 145026719}
+  - component: {fileID: 145026718}
+  m_Layer: 0
+  m_Name: GlobalGuidanceSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &145026718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 145026717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e43726882c470e489c18580f41bcf3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  initialDelaySeconds: 3
+  intervalSeconds: 180
+  maxDialogueDuration: 10
+  timedLines:
+  - text: First things first - I need you to clear my water ways!
+    focusTarget: {fileID: 2145903769}
+    skipIfAbilityAlreadyUnlocked: {fileID: 0}
+    skipIfConsumableAlreadyUnlocked: {fileID: 0}
+    skipIfPlayerPrefIntEqualsOneKey: 
+    overrideZoomForTimedLines: 1
+    timedLineZoomMultiplier: 0.6
+  dialogueCanvas: {fileID: 1940337330}
+  gameplayDialogue: {fileID: 651913994}
+  cameraFollow: {fileID: 1378108672}
+  playerController: {fileID: 1751264391}
+  speakerName: The Great Mother Tree
+--- !u!4 &145026719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 145026717}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.21000007, y: 55.15474, z: -0.60019934}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &146293177
 GameObject:
   m_ObjectHideFlags: 0
@@ -367430,3 +367490,4 @@ SceneRoots:
   - {fileID: 517953574}
   - {fileID: 1750500132}
   - {fileID: 1151833326}
+  - {fileID: 145026719}

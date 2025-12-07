@@ -8593,7 +8593,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 712323182667662836, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: m_Speed
-      value: 5.5
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 712323182667662836, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: m_Acceleration
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 712323182667662836, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: m_AngularSpeed
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 3546196284821283658, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: patrolCenter
@@ -8625,7 +8633,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: decalSize
-      value: 10
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: _maxHealth
@@ -8676,6 +8684,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
+      propertyPath: chargeCooldown
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDistance
       value: 40
       objectReference: {fileID: 0}
@@ -8690,10 +8702,10 @@ PrefabInstance:
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: jumpDecalMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+      objectReference: {fileID: 2100000, guid: 5049ce1798f968d4daed8734be51732f, type: 2}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: maxChargeDistance
-      value: 20
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeChargeUpTime
@@ -8702,15 +8714,15 @@ PrefabInstance:
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: chargeDecalMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+      objectReference: {fileID: 2100000, guid: dc8a28a01685e7e4581a2d49cc9f223f, type: 2}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: secondaryJumpDecalMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+      objectReference: {fileID: 2100000, guid: 5049ce1798f968d4daed8734be51732f, type: 2}
     - target: {fileID: 5018615906179090695, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: secondaryChargeDecalMaterial
       value: 
-      objectReference: {fileID: 2100000, guid: e385313a95dc4414a8f503244cfa5ed7, type: 2}
+      objectReference: {fileID: 2100000, guid: dc8a28a01685e7e4581a2d49cc9f223f, type: 2}
     - target: {fileID: 5572779666028121482, guid: 2b765ae3b6eefcc4da09c0252913276b, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0

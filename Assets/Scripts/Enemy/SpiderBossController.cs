@@ -584,37 +584,22 @@ public class SpiderBossController : EnemyController
 
     private IEnumerator ChargeMovement()
     {
-        Vector3 startPosition = transform.position;
-        float chargeTimer = 0f;
-        
-        // Get the forward direction at the start of the charge
         Vector3 chargeDirection = transform.forward;
         chargeDirection.y = 0;
         chargeDirection.Normalize();
-        
+
+        float chargeTimer = 0f;
+
         while (chargeTimer < chargeDuration && isCharging)
         {
             chargeTimer += Time.deltaTime;
-            
-            // Charge forward in the direction the spider is facing
+
             Vector3 newPosition = transform.position + chargeDirection * (chargeSpeed * Time.deltaTime);
-            
-            // Optional: Add a check to prevent going through walls or obstacles
-            RaycastHit hit;
-            if (!Physics.Raycast(transform.position + Vector3.up * 0.5f, chargeDirection, out hit, 1f))
-            {
-                transform.position = newPosition;
-            }
-            else
-            {
-                // Hit an obstacle, stop early
-                CompleteCharge();
-                yield break;
-            }
-            
+            transform.position = newPosition;
+
             yield return null;
         }
-        
+
         CompleteCharge();
     }
 

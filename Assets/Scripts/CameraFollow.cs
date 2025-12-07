@@ -42,6 +42,10 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Multiplier for dialogueOffset in normal dialogue. >1 = further back, <1 = closer.")]
     public float dialogueZoom = 1.4f;
 
+    [Header("Dialogue Focus Overrides")]
+    [HideInInspector] public bool overrideDialogueZoom = false;
+    [HideInInspector] public float overrideDialogueZoomValue = 1f;
+
     [Tooltip("Fraction of player→target distance used for pan shots. Larger = further from target (less zoom).")]
     public float panZoomMultiplier = 1f;
 
@@ -57,8 +61,13 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Smoothing time for camera position when doing pan shots (seconds).")]
     public float panPositionSmoothTime = 0.5f;
 
-    [Tooltip("Rotation lerp speed for pan shots.")]
+    [Tooltip("Rotation lerp speed for pan shots and player-perspective focus.")]
     public float panRotationLerpSpeed = 3f;
+
+    [Header("Player Perspective Focus")]
+    [Tooltip("When true, dialogue focus keeps current camera position and only rotates to look at the target.")]
+    [HideInInspector] public bool usePlayerPerspectiveFocus = false;
+    private Vector3 playerPerspectiveCamPos;
 
     // --- Mother Tree intro (FIRST SHOT) ---
     [Header("Mother Tree Intro (Simple First Shot)")]
@@ -235,6 +244,38 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
+        // Player-perspective focus: keep camera position exactly where it was, just rotate to look at target.
+        if (usePlayerPerspectiveFocus)
+        {
+            if (mainCamera == null) return;
+
+            mainCamera.position = playerPerspectiveCamPos;
+
+            Vector3 focusPos = dialogueTarget.position + Vector3.up * 1.5f;
+            Vector3 toTarget = focusPos - mainCamera.position;
+            if (toTarget.sqrMagnitude < 0.0001f)
+            {
+                toTarget = mainCamera.forward;
+            }
+
+            Quaternion lookRot = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
+            mainCamera.rotation = Quaternion.Slerp(
+                mainCamera.rotation,
+                lookRot,
+                Time.deltaTime * panRotationLerpSpeed
+            );
+
+            // Keep rig roughly aligned with camera so restoring to gameplay is clean
+            Vector3 euler = mainCamera.rotation.eulerAngles;
+            yaw = euler.y;
+            float x = euler.x;
+            if (x > 180f) x -= 360f;
+            pitch = Mathf.Clamp(x, minPitch, maxPitch);
+            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            return;
+        }
+
         if (isPanShot)
         {
             // Generic NPC pan (still uses player->target line)
@@ -283,7 +324,7 @@ public class CameraFollow : MonoBehaviour
             float playerYaw = target.eulerAngles.y;
             Quaternion yawRot = Quaternion.Euler(0f, playerYaw, 0f);
 
-            float zoom = dialogueZoom;
+            float zoom = overrideDialogueZoom ? overrideDialogueZoomValue : dialogueZoom;
             Vector3 offsetWorld = yawRot * (dialogueOffset * zoom);
 
             Vector3 focusPoint = dialogueTarget.position;
@@ -398,10 +439,10 @@ public class CameraFollow : MonoBehaviour
         }
 
         // Rotate camera to look at the second focus point
-        Quaternion lookRot = Quaternion.LookRotation(focusPos - mainCamera.position, Vector3.up);
+        Quaternion lookRot2 = Quaternion.LookRotation(focusPos - mainCamera.position, Vector3.up);
         mainCamera.rotation = Quaternion.Slerp(
             mainCamera.rotation,
-            lookRot,
+            lookRot2,
             Time.deltaTime * motherTreeSecondRotationLerpSpeed
         );
 
@@ -504,7 +545,7 @@ public class CameraFollow : MonoBehaviour
             useDialogueFocus = true;
         }
 
-        // Clear Mother Tree specials when switching to generic dialogue focus
+        // Clear Mother Tree specials and player-perspective on generic focus
         isMotherTreeSimpleIntro = false;
         motherTreeIntroTarget = null;
         motherTreeIntroVelocity = Vector3.zero;
@@ -514,6 +555,8 @@ public class CameraFollow : MonoBehaviour
         motherTreeSecondVelocity = Vector3.zero;
         motherTreeSecondPhase = MotherTreeSecondPhase.None;
         motherTreeSecondOrbitAccumAngle = 0f;
+
+        usePlayerPerspectiveFocus = false;
 
         if (!isDialogueFocus && mainCamera != null)
         {
@@ -545,6 +588,69 @@ public class CameraFollow : MonoBehaviour
         Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}', panShot={isPanShot}.");
     }
 
+    public void SetDialogueFocusNoZoom(Transform targetTransform)
+    {
+        overrideDialogueZoom = true;
+        overrideDialogueZoomValue = 1f;
+        SetDialogueFocus(targetTransform);
+    }
+
+    // Player-perspective focus: freeze camera position, only rotate to look at target
+    public void SetPlayerPerspectiveFocus(Transform targetTransform)
+    {
+        if (targetTransform == null)
+        {
+            Debug.LogWarning($"[CameraFollow] SetPlayerPerspectiveFocus called with NULL target on '{name}'.");
+            return;
+        }
+
+        if (!useDialogueFocus)
+        {
+            Debug.LogWarning($"[CameraFollow] SetPlayerPerspectiveFocus called but useDialogueFocus is FALSE on '{name}'. Enabling anyway.");
+            useDialogueFocus = true;
+        }
+
+        if (mainCamera == null)
+        {
+            Debug.LogError("[CameraFollow] SetPlayerPerspectiveFocus called but mainCamera is NULL.");
+            return;
+        }
+
+        // Save current state once for later restore
+        if (!isDialogueFocus)
+        {
+            hasSavedState = true;
+            savedCamPos  = mainCamera.position;
+            savedCamRot  = mainCamera.rotation;
+            savedRigRot  = transform.rotation;
+            savedYaw     = yaw;
+            savedPitch   = pitch;
+        }
+
+        // Disable other special modes
+        isMotherTreeSimpleIntro = false;
+        motherTreeIntroTarget = null;
+        motherTreeIntroVelocity = Vector3.zero;
+
+        isMotherTreeSecondShot = false;
+        motherTreeSecondTarget = null;
+        motherTreeSecondVelocity = Vector3.zero;
+        motherTreeSecondPhase = MotherTreeSecondPhase.None;
+        motherTreeSecondOrbitAccumAngle = 0f;
+
+        overrideDialogueZoom = false;
+
+        dialogueTarget = targetTransform;
+        primaryDialogueTarget = targetTransform;
+        isDialogueFocus = true;
+        isPanShot = false;
+
+        usePlayerPerspectiveFocus = true;
+        playerPerspectiveCamPos = mainCamera.position;
+
+        Debug.Log($"[CameraFollow] Player-perspective focus ENABLED on '{name}', fixedCamPos={playerPerspectiveCamPos}, target='{dialogueTarget.name}'.");
+    }
+
     // ------------------- PUBLIC MOTHER TREE INTRO API -------------------
 
     // First Mother Tree shot: simple look-at + small zoom from current camera position.
@@ -573,6 +679,9 @@ public class CameraFollow : MonoBehaviour
             Debug.LogError("[CameraFollow] SetMotherTreeSimpleIntro called but mainCamera is NULL.");
             return;
         }
+
+        // Clear player-perspective mode
+        usePlayerPerspectiveFocus = false;
 
         if (!isDialogueFocus)
         {
@@ -628,6 +737,9 @@ public class CameraFollow : MonoBehaviour
             Debug.LogError("[CameraFollow] SetMotherTreeSecondShot called but mainCamera is NULL.");
             return;
         }
+
+        // Clear player-perspective mode
+        usePlayerPerspectiveFocus = false;
 
         Vector3 camPosBeforeSecond = mainCamera.position;
         Debug.Log($"[CameraFollow] SetMotherTreeSecondShot ENTER currentCamPos={camPosBeforeSecond}");
@@ -733,8 +845,8 @@ public class CameraFollow : MonoBehaviour
         }
 
         // Overshoot: past second focus along pathDir
-        float frac = Mathf.Clamp01(motherTreeSecondOvershootFraction);
-        float overshootBase = baseDist * frac;
+        float frac2 = Mathf.Clamp01(motherTreeSecondOvershootFraction);
+        float overshootBase = baseDist * frac2;
         float overshoot = Mathf.Clamp(overshootBase, motherTreeSecondOvershootMin, motherTreeSecondOvershootMax);
 
         motherTreeSecondOvershootPos = secondFocusPos + pathDir * overshoot;
@@ -788,6 +900,13 @@ public class CameraFollow : MonoBehaviour
         primaryDialogueTarget = null;
         isDialogueFocus = false;
         isPanShot = false;
+
+        // Reset overrides and special modes
+        overrideDialogueZoom = false;
+        overrideDialogueZoomValue = 1f;
+
+        usePlayerPerspectiveFocus = false;
+        playerPerspectiveCamPos = Vector3.zero;
 
         isMotherTreeSimpleIntro = false;
         motherTreeIntroTarget = null;

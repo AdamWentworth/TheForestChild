@@ -221,7 +221,8 @@ public class CameraFollow : MonoBehaviour
     {
         if (mainCamera == null) return;
 
-        if (target != null)
+        // Only move rig with player when we're NOT in player-perspective focus
+        if (target != null && !usePlayerPerspectiveFocus)
             transform.position = target.position;
 
         if (useDialogueFocus && isDialogueFocus && dialogueTarget != null)
@@ -712,6 +713,12 @@ public class CameraFollow : MonoBehaviour
             savedPitch   = pitch;
         }
 
+        // Reset smoothing state to avoid residual drift/jitter
+        velocity = Vector3.zero;
+        yawSmoothVelocity = 0f;
+        motherTreeIntroVelocity = Vector3.zero;
+        motherTreeSecondVelocity = Vector3.zero;
+
         // Disable other special modes
         isMotherTreeSimpleIntro = false;
         motherTreeIntroTarget = null;
@@ -739,6 +746,61 @@ public class CameraFollow : MonoBehaviour
         hintShotElapsed = 0f;
 
         Debug.Log($"[CameraFollow] Player-perspective focus ENABLED on '{name}', fixedCamPos={playerPerspectiveCamPos}, target='{dialogueTarget.name}'.");
+    }
+
+    /// <summary>
+    /// Hard-freezes the camera at its current world position and rotates it once to look at targetTransform,
+    /// then disables this component so no further camera logic can introduce jitter during the shot.
+    /// Use this for the Mother Tree intro player-perspective shot.
+    /// </summary>
+    public void SetPlayerPerspectiveFreeze(Transform targetTransform)
+    {
+        if (targetTransform == null)
+        {
+            Debug.LogWarning($"[CameraFollow] SetPlayerPerspectiveFreeze called with NULL target on '{name}'.");
+            return;
+        }
+
+        if (mainCamera == null)
+        {
+            Debug.LogError("[CameraFollow] SetPlayerPerspectiveFreeze called but mainCamera is NULL.");
+            return;
+        }
+
+        // Save state so ClearDialogueFocus can restore us later
+        if (!isDialogueFocus)
+        {
+            hasSavedState = true;
+            savedCamPos  = mainCamera.position;
+            savedCamRot  = mainCamera.rotation;
+            savedRigRot  = transform.rotation;
+            savedYaw     = yaw;
+            savedPitch   = pitch;
+        }
+
+        // Compute one-time look rotation from current camera position toward target
+        Vector3 focusPos = targetTransform.position + Vector3.up * 1.5f;
+        Vector3 toTarget = focusPos - mainCamera.position;
+        if (toTarget.sqrMagnitude < 0.0001f)
+            toTarget = mainCamera.forward;
+
+        Quaternion lookRot = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
+        mainCamera.rotation = lookRot;
+
+        // Mark minimal dialogue state so ClearDialogueFocus knows what to do
+        dialogueTarget        = targetTransform;
+        primaryDialogueTarget = targetTransform;
+        isDialogueFocus       = true;
+        isPanShot             = false;
+        usePlayerPerspectiveFocus = false;    // we are NOT using the dynamic PP branch here
+
+        // Completely freeze CameraFollow logic; camera stays at this pos/rot
+        enabled = false;
+
+        Debug.Log(
+            $"[CameraFollow] Player-perspective FREEZE enabled on '{name}', " +
+            $"camPos={mainCamera.position}, target='{dialogueTarget.name}'."
+        );
     }
 
     // ------------------- PUBLIC MOTHER TREE INTRO API -------------------

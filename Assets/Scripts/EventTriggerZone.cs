@@ -230,6 +230,7 @@ public class EventTriggerZone : MonoBehaviour
         Debug.Log(LogPrefix + "OnLineStart: lineIndex=" + lineIndex);
 
         // --- Camera focus for this event: turn the CURRENT player camera to look at the target, no zoom / no position move ---
+        // First focus – HARD FREEZE, no camera updates during the shot
         if (cameraFollow != null &&
             cameraFocusTarget != null &&
             cameraFocusLineIndex >= 0 &&
@@ -237,10 +238,10 @@ public class EventTriggerZone : MonoBehaviour
         {
             Debug.Log(
                 LogPrefix +
-                "Setting player-perspective focus (NO ZOOM / NO POSITION CHANGE) on '" +
+                "Setting player-perspective FREEZE (NO ZOOM / NO POSITION CHANGE) on '" +
                 cameraFocusTarget.name + "'."
             );
-            cameraFollow.SetPlayerPerspectiveFocus(cameraFocusTarget);
+            cameraFollow.SetPlayerPerspectiveFreeze(cameraFocusTarget);
         }
 
         // Optional second focus from the same fixed camera position
@@ -251,10 +252,10 @@ public class EventTriggerZone : MonoBehaviour
         {
             Debug.Log(
                 LogPrefix +
-                "Switching player-perspective focus (NO ZOOM / NO POSITION CHANGE) to second target '" +
+                "Switching player-perspective FREEZE (NO ZOOM / NO POSITION CHANGE) to second target '" +
                 cameraFocusTarget2.name + "'."
             );
-            cameraFollow.SetPlayerPerspectiveFocus(cameraFocusTarget2);
+            cameraFollow.SetPlayerPerspectiveFreeze(cameraFocusTarget2);
         }
 
         // --- Mother Tree visual transition (healthy -> sick) ---

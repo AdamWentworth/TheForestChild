@@ -361,7 +361,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 095dbb2832166c744b427c0bd4ecd4a3, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -1490,6 +1490,8 @@ MonoBehaviour:
   onNarrationComplete:
     m_PersistentCalls:
       m_Calls: []
+  allowSkip: 1
+  submitButtonName: Submit
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

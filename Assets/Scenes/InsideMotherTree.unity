@@ -4193,11 +4193,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
---- !u!1 &44179985 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 9131519881863819196, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
-  m_PrefabInstance: {fileID: 1426256651}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &46676231 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
@@ -250922,6 +250917,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
   m_PrefabInstance: {fileID: 1426256651}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1426256653 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 33905749043549529, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
+  m_PrefabInstance: {fileID: 1426256651}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9269c417bc3e323418ae3c60c8c01bd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &1427677350 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7711731452131599740, guid: 8bd6165aae514cd48ac97e600ba42d01, type: 3}
@@ -291499,10 +291505,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   altars:
   - {fileID: 2062650048}
-  objectToRemove: {fileID: 44179985}
+  objectToRemove: {fileID: 0}
   objectToMove: {fileID: 0}
   objectToRotate: {fileID: 0}
   degrees: 180
+  water: {fileID: 1426256653}
   hasAnySeedOnAltar: 0
   allFilled: 1
   removed: 0
@@ -297224,6 +297231,7 @@ MonoBehaviour:
   objectToMove: {fileID: 0}
   objectToRotate: {fileID: 82937669}
   degrees: 180
+  water: {fileID: 0}
   hasAnySeedOnAltar: 0
   allFilled: 0
   removed: 0
@@ -301071,6 +301079,7 @@ MonoBehaviour:
   objectToMove: {fileID: 1288746991}
   objectToRotate: {fileID: 0}
   degrees: 180
+  water: {fileID: 0}
   hasAnySeedOnAltar: 0
   allFilled: 0
   removed: 0

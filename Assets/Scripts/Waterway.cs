@@ -375,6 +375,11 @@ public class Waterway : MonoBehaviour
 
     private void BeginShutdown()
     {
+        if (source)
+        {
+            source = false;
+        }
+        Dry();
         if (isShuttingDown)
             return;
 
@@ -411,6 +416,7 @@ public class Waterway : MonoBehaviour
     private void OnDestroy()
     {
         // IMPORTANT: do NOT call Dry() here — it can start coroutines.
+        //Dry();
         BeginShutdown();
     }
 }

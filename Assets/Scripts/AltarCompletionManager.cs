@@ -16,6 +16,9 @@ public class AltarCompletionManager : MonoBehaviour
     public GameObject objectToRotate;
     public float degrees = 180f;
 
+    [Header("Object To Dry")]
+    public Waterway water;
+
     [Header("Progress Flags")]
     [Tooltip("True if at least ONE altar currently has a snapped seed fragment.")]
     public bool hasAnySeedOnAltar = false;
@@ -77,6 +80,15 @@ public class AltarCompletionManager : MonoBehaviour
         if (objectToRotate != null)
         {
             StartCoroutine(RotateObject(objectToRotate, degrees, 3f));
+        }
+
+        if (water != null)
+        {
+            if (water.source)
+            {
+                water.source = false;
+            }
+            water.Dry();
         }
     }
 

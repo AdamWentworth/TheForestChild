@@ -24,7 +24,6 @@ public class LockOnManager : MonoBehaviour
     private InputAction cycleLeftAction;
     private InputAction cycleRightAction;
 
-
     private void OnEnable()
     {
         var inputActions = InputManager.Instance.InputActions;
@@ -58,17 +57,17 @@ public class LockOnManager : MonoBehaviour
     }
 
     // Named callbacks
-    private void OnLockOn(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnLockOn(InputAction.CallbackContext ctx)
     {
         LockOnClosestTarget();
     }
 
-    private void OnCycleLeft(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnCycleLeft(InputAction.CallbackContext ctx)
     {
         PreviousTarget();
     }
 
-    private void OnCycleRight(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnCycleRight(InputAction.CallbackContext ctx)
     {
         NextTarget();
     }
@@ -77,75 +76,72 @@ public class LockOnManager : MonoBehaviour
     {
         CleanDestroyedTargets();
 
+        // Button value still used for "hold to stay locked" behaviour
         bool shouldLockOn = lockOnAction.ReadValue<float>() > 0.5f;
 
         AbilityUIManager.AbilityInstance.UpdateVineLatch(CurrentTarget);
 
         if (shouldLockOn)
         {
-            if (!isLockedOn)
+            if (!isLockedOn && CurrentTarget != null)
+            {
                 isLockedOn = true;
-
-            Collider[] hits = Physics.OverlapSphere(player.position, lockOnRadius, targetLayer);
-
-            for (int i = targets.Count - 1; i >= 0; i--)
-            {
-                Transform t = targets[i];
-                if (t == null 
-                    || Vector3.Distance(player.position, t.position) > lockOnRadius
-                    || (nemuPlayerController != null && nemuPlayerController.heldBlock != null && t == nemuPlayerController.heldBlock.transform))
-                {
-                    if (currentTargetIndex == i)
-                    {
-                        TurnOffTarget();
-                    }
-                    targets.RemoveAt(i);
-                    if (currentTargetIndex == i)
-                    { 
-                        currentTargetIndex = 0;
-                    }
-
-                }
-            }
-
-            foreach (string tag in targetTags)
-            {
-                foreach (Collider hit in hits)
-                {
-                    if (hit.CompareTag(tag) 
-                        && !targets.Contains(hit.transform) 
-                        && hit.GetComponent<Targetable>() 
-                        && hit.GetComponent<Targetable>().isTargetable 
-                        && nemuPlayerController != null 
-                        && nemuPlayerController.heldBlock == null)
-                    {
-                        targets.Add(hit.transform);
-                    }
-                }
-            }
-            if (CurrentTarget != null)
-            {
                 TurnOnTarget();
             }
-
-            
         }
         else
         {
-            isLockedOn = false;
-            if (CurrentTarget != null)
+            if (isLockedOn)
             {
-                TurnOffTarget();
+                isLockedOn = false;
+                if (CurrentTarget != null)
+                    TurnOffTarget();
+                targets.Clear();
             }
-            targets.Clear();
         }
+    }
+
+    // -------- target building --------
+    private void RebuildTargets()
+    {
+        targets.Clear();
+
+        if (player == null)
+        {
+            Debug.LogError("LockOnManager: player is not assigned.");
+            return;
+        }
+
+        Collider[] hits = Physics.OverlapSphere(player.position, lockOnRadius, targetLayer);
+
+        foreach (Collider hit in hits)
+        {
+            foreach (string tag in targetTags)
+            {
+                if (!hit.CompareTag(tag))
+                    continue;
+
+                Targetable t = hit.GetComponent<Targetable>();
+                if (t == null || !t.isTargetable)
+                    continue;
+
+                if (nemuPlayerController != null &&
+                    nemuPlayerController.heldBlock != null &&
+                    hit.transform == nemuPlayerController.heldBlock.transform)
+                    continue;
+
+                if (!targets.Contains(hit.transform))
+                    targets.Add(hit.transform);
+            }
+        }
+
+        SortTargetsByCameraCenter();
     }
 
     // Call this to update the list of targets in the area
     public void UpdateTargets()
     {
-        targets.Clear();
-        SortTargetsByCameraCenter();
+        RebuildTargets();
     }
 
     // Picks the target closest to camera center
@@ -162,25 +158,26 @@ public class LockOnManager : MonoBehaviour
             float distB = Vector2.Distance(new Vector2(0.5f, 0.5f), new Vector2(screenB.x, screenB.y));
             return distA.CompareTo(distB);
         });
+
         currentTargetIndex = 0;
-        if (CurrentTarget != null)
-        {
-            TurnOnTarget();
-        }
     }
+
+    // -------- cycling / locking --------
 
     // Cycle to next target
     public void NextTarget()
     {
         if (targets.Count == 0) return;
+
         if (CurrentTarget != null)
-        {
             TurnOffTarget();
-        }
+
         currentTargetIndex = (currentTargetIndex + 1) % targets.Count;
+
         if (CurrentTarget != null)
         {
             TurnOnTarget();
+            PlayLockOnSfx();
         }
     }
 
@@ -188,15 +185,17 @@ public class LockOnManager : MonoBehaviour
     public void PreviousTarget()
     {
         if (targets.Count == 0) return;
+
         if (CurrentTarget != null)
-        {
             TurnOffTarget();
-        }
+
         currentTargetIndex--;
         if (currentTargetIndex < 0) currentTargetIndex = targets.Count - 1;
+
         if (CurrentTarget != null)
         {
             TurnOnTarget();
+            PlayLockOnSfx();
         }
     }
 
@@ -204,24 +203,29 @@ public class LockOnManager : MonoBehaviour
     public void LockOnClosestTarget()
     {
         if (CurrentTarget != null)
-        {
             TurnOffTarget();
-        }
-        UpdateTargets();
+
+        RebuildTargets();
+
         if (CurrentTarget != null)
         {
+            isLockedOn = true;
             TurnOnTarget();
+            PlayLockOnSfx();
+        }
+        else
+        {
+            isLockedOn = false;
         }
     }
 
     public bool IsLockedOn() => isLockedOn;
 
+    // -------- maintenance --------
     private void CleanDestroyedTargets()
     {
-        // Remove any targets that have been destroyed
         targets.RemoveAll(t => t == null);
 
-        // Clamp currentTargetIndex so it doesn't go out of bounds
         if (targets.Count == 0)
         {
             currentTargetIndex = 0;
@@ -235,14 +239,14 @@ public class LockOnManager : MonoBehaviour
 
     private void TurnOnTarget()
     {
-        Targetable target = CurrentTarget.GetComponent<Targetable>();
+        Targetable target = CurrentTarget != null ? CurrentTarget.GetComponent<Targetable>() : null;
         if (target != null && target.canvas != null)
             target.canvas.SetActive(true);
     }
 
     private void TurnOffTarget()
     {
-        Targetable target = CurrentTarget.GetComponent<Targetable>();
+        Targetable target = CurrentTarget != null ? CurrentTarget.GetComponent<Targetable>() : null;
         if (target != null && target.canvas != null)
             target.canvas.SetActive(false);
     }
@@ -253,10 +257,11 @@ public class LockOnManager : MonoBehaviour
         int idx = targets.IndexOf(t);
         if (idx >= 0)
         {
-            if (t.GetComponent<Targetable>() != null && t.GetComponent<Targetable>().canvas != null)
-                t.GetComponent<Targetable>().canvas.SetActive(false);
+            Targetable target = t.GetComponent<Targetable>();
+            if (target != null && target.canvas != null)
+                target.canvas.SetActive(false);
+
             targets.RemoveAt(idx);
-            // adjust currentTargetIndex
             if (currentTargetIndex >= targets.Count) currentTargetIndex = Mathf.Max(0, targets.Count - 1);
         }
     }
@@ -266,20 +271,29 @@ public class LockOnManager : MonoBehaviour
         if (t == null) return;
         if (!targets.Contains(t))
         {
-            if (t.CompareTag(tag) && !targets.Contains(t) && t.GetComponent<Targetable>() && t.GetComponent<Targetable>().isTargetable)
+            Targetable target = t.GetComponent<Targetable>();
+            if (target != null && target.isTargetable)
             {
                 targets.Add(t);
             }
-            // keep order? optionally resort by camera center:
             SortTargetsByCameraCenter();
         }
     }
 
-    // Ensure currentTargetIndex valid after list changes
     private void EnsureCurrentIndexValid()
     {
         if (targets.Count == 0) currentTargetIndex = 0;
         else currentTargetIndex = Mathf.Clamp(currentTargetIndex, 0, targets.Count - 1);
     }
 
+    private void PlayLockOnSfx()
+    {
+        if (nemuPlayerController == null)
+        {
+            Debug.LogError("LockOnManager: nemuPlayerController is NOT assigned in the inspector.");
+            return;
+        }
+
+        nemuPlayerController.PlayLockOnSfx();
+    }
 }

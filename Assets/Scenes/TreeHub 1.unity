@@ -546,7 +546,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 796025c485acd1641af14fd3dd7b4070, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -14547,6 +14547,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1313228395602896176, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: lockOnSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 585bcea5838a7a0408d99cb3615f55bf, type: 3}
     - target: {fileID: 2524291006835377638, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: globalVolume
       value: 
@@ -14596,13 +14600,85 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: jumpSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 7be0a778598d001419f9fdadbc79568a, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: cameraRig
       value: 
       objectReference: {fileID: 27276176}
     - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: lockOnSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 585bcea5838a7a0408d99cb3615f55bf, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
       propertyPath: mainCamera
       value: 
       objectReference: {fileID: 1825484398}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: seedHitSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 19ee078f61e81aa478ca75c45229fffc, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: footstepLoop
+      value: 
+      objectReference: {fileID: 8300000, guid: 166f57f3a5a68ad4f826687c218bf8fd, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: glideLoopSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: f7dd9d666f7459d4687c11b2df1d7d5d, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: seedThrowSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: dca60c17a20488d49b7566a66f6d93d7, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: jumpSfxVolume
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: glideExpandSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 8c56183be867dd2448377bab61c7e702, type: 3}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: lockOnSfxVolume
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: seedHitSfxVolume
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: glideLoopSfxVolume
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6042576599817374520, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: glideExpandSfxVolume
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: chargeSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 0769e12a36c63ee45b63f9a24ed4d0b8, type: 3}
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: maxThrowForce
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 7496173946519810499, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: baseThrowForce
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 8199848323892819494, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: Loop
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8199848323892819494, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8199848323892819494, guid: 44c3b710946a9fd4b86494b60089384d, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

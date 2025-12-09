@@ -8,7 +8,6 @@ public enum SeedType
     Fire
 }
 
-
 public class ThrowSeed : MonoBehaviour
 {
     [Header("Seed Prefabs")]
@@ -26,7 +25,6 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private float throwUpwardForce = 5f;
     [SerializeField] private float moveSlowMultiplier = 0.3f;
 
-
     [Header("References")]
     [SerializeField] private Animator anim;
     [SerializeField] private LockOnManager lockOnManager;
@@ -39,6 +37,19 @@ public class ThrowSeed : MonoBehaviour
     [SerializeField] private GameObject chargedSeedPrefab;
     [SerializeField] private GameObject chargedFireSeedPrefab;
 
+    [Header("Charge Audio")]
+    [Tooltip("9s charge clip. 0–3s = intro, 3–6s loop, 6–9s unused.")]
+    [SerializeField] private AudioClip chargeSfx;
+    [SerializeField] private float chargeSfxVolume = 1f;
+
+    [Tooltip("Time (seconds) where the loop segment starts inside the clip.")]
+    [SerializeField] private float chargeLoopStart = 3f;
+
+    [Tooltip("Time (seconds) where the loop segment ends inside the clip.")]
+    [SerializeField] private float chargeLoopEnd = 6f;
+
+    private AudioSource chargeSource;
+
     private InputAction throwAction;
     private InputAction toggleSeedAction;
 
@@ -46,9 +57,27 @@ public class ThrowSeed : MonoBehaviour
     private bool isThrowing = false;
     private float chargeTimer;
     private bool isFullyCharged = false;
-    //private bool throwButtonHeld;
-    //private float chargeStartTime;
     private SeedType currentSeedType = SeedType.Normal;
+
+    private void Awake()
+    {
+        // Create a dedicated AudioSource for the charge SFX
+        chargeSource = gameObject.AddComponent<AudioSource>();
+        chargeSource.playOnAwake = false;
+        chargeSource.loop = false; // manual loop window
+        chargeSource.volume = chargeSfxVolume;
+
+        // Try to match spatial settings + mixer group with the player's main AudioSource
+        if (nemuPlayerController != null)
+        {
+            var playerSource = nemuPlayerController.GetComponent<AudioSource>();
+            if (playerSource != null)
+            {
+                chargeSource.outputAudioMixerGroup = playerSource.outputAudioMixerGroup;
+                chargeSource.spatialBlend = playerSource.spatialBlend;
+            }
+        }
+    }
 
     private void Start()
     {
@@ -83,24 +112,30 @@ public class ThrowSeed : MonoBehaviour
             toggleSeedAction.performed -= OnToggleSeed;
             toggleSeedAction.Disable();
         }
+
+        StopChargeAudio();
     }
 
     // Named callbacks
-    private void OnThrowStarted(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnThrowStarted(InputAction.CallbackContext ctx)
     {
         BeginCharge();
     }
 
-    private void OnThrowCanceled(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnThrowCanceled(InputAction.CallbackContext ctx)
     {
         ReleaseCharge();
     }
 
-    private void OnToggleSeed(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
+    private void OnToggleSeed(InputAction.CallbackContext ctx)
     {
         ToggleSeedType();
     }
 
+    private void Update()
+    {
+        UpdateChargeAudioLoop();
+    }
 
     private void FixedUpdate()
     {
@@ -108,13 +143,12 @@ public class ThrowSeed : MonoBehaviour
         {
             chargeTimer += Time.deltaTime;
 
-            if (chargeTimer > 0.5)
+            if (chargeTimer > 0.5f)
                 nemuPlayerController.SetMoveSpeedMultiplier(moveSlowMultiplier);
 
             if (chargeTimer >= maxChargeTime)
                 chargeTimer = maxChargeTime; // Clamp to full
 
-            // Gradually increase particle intensity
             if (chargeEffect != null && chargeTimer >= maxChargeTime)
             {
                 chargeEffect.FullyCharged();
@@ -164,7 +198,7 @@ public class ThrowSeed : MonoBehaviour
         chargeEffect.SetSeedType(currentSeedType);
 
         // Start charging
-        chargeTimer = 0f; 
+        chargeTimer = 0f;
         isCharging = true;
         isFullyCharged = false;
 
@@ -172,8 +206,10 @@ public class ThrowSeed : MonoBehaviour
         if (chargeEffect != null)
             chargeEffect.Play();
 
+        // Start charge SFX
+        StartChargeAudio();
+
         anim.SetBool("isChargingThrow", true);
-        
     }
 
     private void ReleaseCharge()
@@ -184,6 +220,9 @@ public class ThrowSeed : MonoBehaviour
 
         if (chargeEffect != null)
             chargeEffect.Stop();
+
+        // Stop charge SFX
+        StopChargeAudio();
 
         anim.SetBool("isChargingThrow", false);
 
@@ -200,6 +239,10 @@ public class ThrowSeed : MonoBehaviour
         anim.SetTrigger("throwSeed");
         yield return new WaitForSeconds(0.4f); // Sync with animation
 
+        // play throw SFX at release
+        if (nemuPlayerController != null)
+            nemuPlayerController.PlaySeedThrowSfx();
+
         if (currentSeedType == SeedType.Fire)
             fireSeedSkill.Use();
 
@@ -213,6 +256,11 @@ public class ThrowSeed : MonoBehaviour
             prefabToThrow = currentSeedType == SeedType.Fire ? fireSeedPrefab : normalSeedPrefab;
 
         GameObject seed = Instantiate(prefabToThrow, throwOrigin.position, Quaternion.identity);
+
+        // give the seed a reference to the player for hit SFX
+        Seed seedComponent = seed.GetComponent<Seed>();
+        if (seedComponent != null)
+            seedComponent.Init(nemuPlayerController);
 
         Collider playerCollider = GetComponent<Collider>();
         Collider seedCollider = seed.GetComponent<Collider>();
@@ -242,5 +290,40 @@ public class ThrowSeed : MonoBehaviour
 
         yield return new WaitForSeconds(0.5f);
         isThrowing = false;
+    }
+
+    // ----------------- Charge Audio helpers -----------------
+
+    private void StartChargeAudio()
+    {
+        if (chargeSource == null || chargeSfx == null) return;
+
+        chargeSource.clip = chargeSfx;
+        chargeSource.volume = chargeSfxVolume;
+        chargeSource.time = 0f;   // play intro once
+        chargeSource.Play();
+    }
+
+    private void StopChargeAudio()
+    {
+        if (chargeSource != null && chargeSource.isPlaying)
+            chargeSource.Stop();
+    }
+
+    private void UpdateChargeAudioLoop()
+    {
+        if (!isCharging) return;
+        if (chargeSource == null || !chargeSource.isPlaying) return;
+        if (chargeSfx == null) return;
+
+        // Safety clamp so loop window is valid
+        float start = Mathf.Clamp(chargeLoopStart, 0f, chargeSfx.length);
+        float end   = Mathf.Clamp(chargeLoopEnd, start, chargeSfx.length);
+
+        if (chargeSource.time >= end)
+        {
+            // Jump back into the loop segment
+            chargeSource.time = start;
+        }
     }
 }

@@ -54,7 +54,17 @@ public class Cobweb : MonoBehaviour
         // Start fade-out
         yield return StartCoroutine(FadeOut());
 
-        Destroy(gameObject);
+        if (BossVolumeLightManager.Instance != null)
+        {
+            BossVolumeLightManager.Instance.ActivateLight();
+        }
+        else
+        {
+            Debug.Log("Instance not in this scene");
+        }
+
+
+            Destroy(gameObject);
     }
 
     private IEnumerator FadeOut()

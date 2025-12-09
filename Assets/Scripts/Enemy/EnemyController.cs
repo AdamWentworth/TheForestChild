@@ -296,6 +296,6 @@ public class EnemyController : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
         Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(patrolCenter.position, sphereRange);
+        if (patrolCenter != null) Gizmos.DrawWireSphere(patrolCenter.position, sphereRange);
     }
 }

@@ -146,7 +146,8 @@ public class PipeTransport : MonoBehaviour
         NemuPlayerController nemu = other.GetComponent<NemuPlayerController>();
         if (nemu != null)
         {
-            if (nemu.heldBlock)
+            VineLatchController vineLatchController = nemu.GetComponent<VineLatchController>();
+            if (nemu.heldBlock || vineLatchController.isSwinging)
             {
                 return;
             }

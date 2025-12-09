@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Fire Seed
   icon: {fileID: 0}
-  isUnlocked: 1
-  currentCount: 1
+  isUnlocked: 0
+  currentCount: 2
   maxCount: 5

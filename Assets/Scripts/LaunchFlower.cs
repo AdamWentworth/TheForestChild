@@ -27,17 +27,25 @@ public class LaunchFlower : MonoBehaviour
         //        StartCoroutine(LaunchPlayer(playerController, playerRb));
         //    }
         //}
-        if (exclude != string.Empty) if (other.CompareTag(exclude)) return;
-        Debug.Log("Entered Flower");
-        NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
-        Rigidbody playerRb = other.GetComponent<Rigidbody>();
 
-        if (playerRb != null)
+        if (other.CompareTag("Enemy"))
         {
-            if (playerController != null)
-                playerController.StopClimbing();
-            StartCoroutine(LaunchPlayer(playerController, playerRb));
+            return;
         }
+
+
+            if (exclude != string.Empty) if (other.CompareTag(exclude)) return;
+            Debug.Log("Entered Flower");
+            NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
+            Rigidbody playerRb = other.GetComponent<Rigidbody>();
+
+            if (playerRb != null)
+            {
+                if (playerController != null)
+                    playerController.StopClimbing();
+                StartCoroutine(LaunchPlayer(playerController, playerRb));
+            }
+        
     }
 
     private IEnumerator LaunchPlayer(NemuPlayerController controller, Rigidbody rb)

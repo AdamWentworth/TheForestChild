@@ -285,6 +285,17 @@
                 },
                 {
                     "name": "",
+                    "id": "a1242e05-e38a-4f1a-a605-03ebc47644dd",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CycleRight",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "95cbb7e9-abca-4876-bdc3-e2270947fd7b",
                     "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
@@ -318,6 +329,17 @@
                 },
                 {
                     "name": "",
+                    "id": "e2f1c334-6593-40b6-9d1f-4142f5e99f1a",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleSeed",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "3f37a0c7-6668-416e-aee4-08838f1687a5",
                     "path": "<Gamepad>/buttonNorth",
                     "interactions": "",
@@ -342,6 +364,17 @@
                     "name": "",
                     "id": "32307b35-2f17-450c-9267-5717f260ede4",
                     "path": "<Gamepad>/buttonEast",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Beanstalk",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f608895e-bba4-4ad3-b076-af33c653b59e",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

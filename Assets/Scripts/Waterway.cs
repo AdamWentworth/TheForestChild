@@ -1,4 +1,6 @@
 // Waterway.cs
+// Handles flooding logic, interaction with dirt, sources, and neighbors.
+// Supports auto-drying, delayed flooding, and material updates.
 
 using System;
 using UnityEngine;
@@ -7,29 +9,34 @@ using System.Collections.Generic;
 
 public class Waterway : MonoBehaviour
 {
-    private string originalTag;
-    private BlockDetector detector;
-    private Renderer rend;
-    private Coroutine periodicDryCheckCoroutine;
-    private Coroutine floodCoroutine;
+    // -------------------------
+    // Internal References
+    // -------------------------
+    private string originalTag;                     // Original tag to restore after dirt-block interactions
+    private BlockDetector detector;                 // Detects nearby blocks for flooding logic
+    private Renderer rend;                          // For changing material when flooded/dry
 
-    // Track neighbor dry handlers so we can unsubscribe correctly
+    private Coroutine periodicDryCheckCoroutine;    // Periodically checks if this block should dry
+    private Coroutine floodCoroutine;               // Delayed flood coroutine
+
     private readonly Dictionary<Waterway, Action<Waterway>> neighborDriedHandlers =
-        new Dictionary<Waterway, Action<Waterway>>();
+        new Dictionary<Waterway, Action<Waterway>>();   // Track neighbor subscriptions
 
-    // Guard to avoid starting coroutines while shutting down / inactive
-    private bool isShuttingDown = false;
+    private bool isShuttingDown = false;    // Prevents coroutines/events during destruction
 
+    // -------------------------
+    // Public Properties
+    // -------------------------
     [Header("Water Properties")]
-    public bool flooded = false;  // Is this block currently flooded?
-    public bool source = false;   // Is this block a water source?
-    public float autoDryTime = 0.25f;        // Time in seconds until a non-source block dries
-    private float dryTimer = 0f;             // Current countdown
+    public bool flooded = false;            // Is this block currently flooded?
+    public bool source = false;             // Water source (never dries)
+    public float autoDryTime = 0.25f;       // Time until non-source dries automatically
+    private float dryTimer = 0f;            // Countdown timer for drying
 
     [Header("Flood Settings")]
-    public float floodDelay = 0.2f; // seconds before this block actually floods
+    public float floodDelay = 0.2f;         // Delay before flooding after neighbor triggers
 
-    // Events for neighbors
+    // Neighbor events
     public event Action<Waterway> OnFlooded;
     public event Action<Waterway> OnDried;
 
@@ -37,11 +44,15 @@ public class Waterway : MonoBehaviour
     public Material dryMaterial;
     public Material floodedMaterial;
 
+    // -------------------------
+    // Initialization
+    // -------------------------
     private void Awake()
     {
         originalTag = gameObject.tag;
         detector = GetComponent<BlockDetector>();
-        // If this is a pipe, make it detect water blocks instead of other pipes
+
+        // Pipes detect other water blocks, not pipes
         if (originalTag == "Pipe")
             detector.SetTargetTag("Water");
         else
@@ -55,6 +66,7 @@ public class Waterway : MonoBehaviour
         StartCoroutine(DelayedInitialCheck());
     }
 
+    // Wait one frame, then subscribe to neighbors and handle sources
     private IEnumerator DelayedInitialCheck()
     {
         yield return null; // wait 1 frame
@@ -69,7 +81,6 @@ public class Waterway : MonoBehaviour
             {
                 SubscribeToNeighbor(neighbor);
 
-                // If neighbor is already flooded, try flood immediately
                 if (neighbor.flooded)
                     TryFloodFromNeighbor(neighbor);
             }
@@ -79,6 +90,9 @@ public class Waterway : MonoBehaviour
             Flood();
     }
 
+    // -------------------------
+    // Trigger-based neighbor detection
+    // -------------------------
     private void OnTriggerEnter(Collider other)
     {
         Waterway neighbor = other.GetComponent<Waterway>();
@@ -103,12 +117,14 @@ public class Waterway : MonoBehaviour
         }
     }
 
+    // -------------------------
+    // Neighbor subscriptions
+    // -------------------------
     private void SubscribeToNeighbor(Waterway neighbor)
     {
         if (neighbor == null || neighbor == this)
             return;
 
-        // Already subscribed
         if (neighborDriedHandlers.ContainsKey(neighbor))
             return;
 
@@ -133,15 +149,16 @@ public class Waterway : MonoBehaviour
         }
     }
 
+    // -------------------------
+    // Flooding Logic
+    // -------------------------
     private void TryFloodFromNeighbor(Waterway neighbor)
     {
-        float epsilon = 0.2f; // allow small height difference tolerance
+        float epsilon = 0.2f;
 
-        // Skip if already flooded
         if (flooded)
             return;
 
-        // Allow pipes to flood even if their tag differs
         bool isPipe = originalTag == "Pipe";
         bool neighborIsPipe = neighbor.CompareTag("Pipe");
 
@@ -158,6 +175,9 @@ public class Waterway : MonoBehaviour
         }
     }
 
+    // -------------------------
+    // Drying Logic
+    // -------------------------
     private void CheckDryCondition()
     {
         if (source || !flooded || isShuttingDown)
@@ -285,6 +305,9 @@ public class Waterway : MonoBehaviour
         StartPeriodicDryCheck(); // start dry updates
     }
 
+    // -------------------------
+    // Dirt interaction
+    // -------------------------
     public void BlockWithDirt()
     {
         if (gameObject.tag != "Dirt")
@@ -316,6 +339,9 @@ public class Waterway : MonoBehaviour
         }
     }
 
+    // -------------------------
+    // Periodic dry check
+    // -------------------------
     private void StartPeriodicDryCheck()
     {
         if (isShuttingDown || !isActiveAndEnabled)
@@ -363,6 +389,9 @@ public class Waterway : MonoBehaviour
         periodicDryCheckCoroutine = null;
     }
 
+    // -------------------------
+    // Visual
+    // -------------------------
     private void UpdateMaterial()
     {
         if (rend == null) return;
@@ -373,6 +402,9 @@ public class Waterway : MonoBehaviour
             rend.material = dryMaterial != null ? dryMaterial : rend.material;
     }
 
+    // -------------------------
+    // Shutdown & cleanup
+    // -------------------------
     private void BeginShutdown()
     {
         if (source)
@@ -415,8 +447,6 @@ public class Waterway : MonoBehaviour
 
     private void OnDestroy()
     {
-        // IMPORTANT: do NOT call Dry() here — it can start coroutines.
-        //Dry();
         BeginShutdown();
     }
 }

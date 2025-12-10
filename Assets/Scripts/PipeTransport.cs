@@ -6,9 +6,9 @@ using System.Collections.Generic;
 public class PipeTransport : MonoBehaviour
 {
     [Header("Pipe Settings")]
-    public float travelSpeed = 15f;
-    public string allowedTag = "Player";   // you can change this in the Inspector
-    public string allowedLayer;
+    public float travelSpeed = 15f;         // Speed at which player travels through the pipe
+    public string allowedTag = "Player";    // Only objects with this tag can enter
+    public string allowedLayer;             // Optional layer filter
 
     private BoxCollider pipeCollider;
     [SerializeField] Transform startEmpty;
@@ -19,10 +19,10 @@ public class PipeTransport : MonoBehaviour
     public enum PipeDirection { StartToEnd, EndToStart }
     public PipeDirection allowedDirection = PipeDirection.StartToEnd;
     public bool oneTimeUse = false;
-    public bool used = false;
+    public bool used = false;               // Tracks if the pipe has been used
 
     [Header("Pipe Exit Settings")]
-    public float exitForce = 0f;
+    public float exitForce = 0f;            // Impulse applied to player on exit
 
     [Header("Waterway References (Optional)")]
     [SerializeField] private Waterway startWaterway;
@@ -55,7 +55,7 @@ public class PipeTransport : MonoBehaviour
 
     private void Start()
     {
-        // Determine which is lower based on world position
+        // Determine which end is lower to assign bottom/top waterways
         if (startEmpty.position.y < endEmpty.position.y)
         {
             bottomWaterway = startWaterway;
@@ -66,56 +66,20 @@ public class PipeTransport : MonoBehaviour
             bottomWaterway = endWaterway;
             topWaterway = startWaterway;
         }
-
-        //Debug.Log($"Bottom waterway = {bottomWaterway?.name}, Top waterway = {topWaterway?.name}");
     }
 
     private void Update()
     {
-        //if ((startWaterway != null && startWaterway.flooded) || (endWaterway != null && endWaterway.flooded))
-        //{
-        //    rend.material = floodedMaterial;
-        //}
-
-        //if ((startWaterway != null && !startWaterway.flooded) || (endWaterway != null && !endWaterway.flooded))
-        //{
-        //    rend.material = dryMaterial;
-        //}
-
-        //// Flood propagation
-        //if (startWaterway != null && startWaterway.flooded)
-        //{
-        //    FloodEnd(endWaterway);
-        //    endWaterway.source = true;
-        //}
-
-        //if (endWaterway != null && endWaterway.flooded)
-        //    FloodEnd(startWaterway);
-
-        //// Dry propagation
-        //if (startWaterway != null && !startWaterway.flooded)
-        //{
-        //    endWaterway.source = false;
-        //    DryEnd(endWaterway);
-        //}
-
-        //if (endWaterway != null && !endWaterway.flooded)
-        //    DryEnd(startWaterway);
-
         bool startFlooded = startWaterway != null && startWaterway.flooded;
 
-        // -------------------------
-        // VISUALS BASED ON START ONLY
-        // -------------------------
+        // Visuals based on start waterway
         rend.material = startFlooded ? floodedMaterial : dryMaterial;
         if (used)
         {
             rend.material = usedMaterial;
         }
 
-        // -------------------------
-        // FLOOD OR DRY EVERYTHING BASED ON START
-        // -------------------------
+        // Propagate flooding/drying to the end
         if (startFlooded)
         {
             // Start flooded, flood end and make it a source
@@ -174,7 +138,7 @@ public class PipeTransport : MonoBehaviour
             return;
         }
 
-        // Compare distances to determine entry point
+        // Determine closest pipe end
         float distToStart = Vector3.Distance(player.position, startEmpty.position);
         float distToEnd = Vector3.Distance(player.position, endEmpty.position);
 
@@ -213,13 +177,6 @@ public class PipeTransport : MonoBehaviour
 
         Transform player = other.transform;
         Rigidbody rb = player.GetComponent<Rigidbody>();
-        //if (transportingPlayers.Contains(player))
-        //{
-        //    transportingPlayers.Remove(player);
-        //    playerTargetEnds.Remove(player);
-        //    Debug.Log($"{player.name} exited pipe. Now can be detected again.");
-        //}
-        //pipeCollider.enabled = true;
         if (rb != null)
             rb.isKinematic = false;
     }
@@ -231,7 +188,7 @@ public class PipeTransport : MonoBehaviour
         if (rb != null)
             rb.isKinematic = true;
 
-        // Shrink player so not visible
+        // Shrink for invisibility
         player.localScale = Vector3.zero;
 
         // Align rotation along pipe direction
@@ -255,7 +212,7 @@ public class PipeTransport : MonoBehaviour
         if (rb != null)
             rb.isKinematic = false;
 
-        // --- NEW: Push player forward slightly ---
+        // Push player forward slightly
         if (rb != null)
         {
             Vector3 exitDirection = (end.position - start.position).normalized;
@@ -283,8 +240,6 @@ public class PipeTransport : MonoBehaviour
         {
             target.Flood();
             target.flooded = true;
-            // Optionally, add a visual delay to simulate water travel
-            // StartCoroutine(DelayedFlood(target));
         }
     }
 
@@ -294,8 +249,6 @@ public class PipeTransport : MonoBehaviour
         {
             target.Dry();
             target.flooded = false;
-            // Optionally, add a delay for water receding
-            // StartCoroutine(DelayedDry(target));
         }
     }
 

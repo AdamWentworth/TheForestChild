@@ -3,8 +3,8 @@ using UnityEngine;
 public class Log : MonoBehaviour
 {
     [Header("References")]
-    public DirtBlock linkedDirtBlock; // assign in Inspector
-    private float threshold = 0.0001f; // velocity threshold to consider it "settled"
+    public DirtBlock linkedDirtBlock; // The dirt block that is supporting this log
+    private float threshold = 0.0001f; // (Unused) — velocity threshold if you plan to check settling
     private bool physicsEnabled = false;
     private Rigidbody rb;
 
@@ -13,18 +13,20 @@ public class Log : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         if (rb != null)
         {
-            // Disable physics while the dirt block exists
+            // While the linked dirt block exists, the log should not move
             rb.isKinematic = true;
         }
 
         if (linkedDirtBlock != null)
         {
-            // Subscribe to destruction event
-            // Since Unity doesn't have a built-in OnDestroyed event, we'll use a helper
+            // Unity has no OnDestroyed event, so we poll the reference each frame
             StartCoroutine(CheckDirtBlockDestroyed());
         }
     }
 
+    /// <summary>
+    /// Waits until the linked dirt block is destroyed, then restores physics.
+    /// </summary>
     private System.Collections.IEnumerator CheckDirtBlockDestroyed()
     {
         // Wait until the linked dirt block is null (destroyed)
@@ -33,28 +35,13 @@ public class Log : MonoBehaviour
             yield return null;
         }
 
-        // Restore physics
+        // When the dirt block is gone, enable physics again
         if (rb != null)
         {
-            if (!physicsEnabled)
-            {
-                rb.isKinematic = false;
-                physicsEnabled = true;
-            }
-            rb.detectCollisions = true;
+            rb.isKinematic = false; // Let the log fall
+            rb.detectCollisions = true; // Ensure collisions are active
         }
 
         Debug.Log($"{name}: linked dirt destroyed, physics restored!");
-    }
-
-    private void Update()
-    {
-        // Once it has fallen and nearly stopped, disable physics
-        //if (physicsEnabled && rb.linearVelocity.sqrMagnitude < threshold)
-        //{
-        //    rb.isKinematic = true;
-        //    physicsEnabled = false;
-        //    Debug.Log("Log has settled and physics disabled");
-        //}
-    }
+    }   
 }

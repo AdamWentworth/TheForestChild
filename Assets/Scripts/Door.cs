@@ -12,42 +12,50 @@ public class Door : MonoBehaviour
     public float openSpeed = 2f;
     public float upDistance = 3f;
     public float rightDistance = 3f;
-    public Switch linkedSwitch;
+    public Switch linkedSwitch;         // Door opens when this switch is triggered
 
-    private Vector3 closedLocalPos;
-    private Vector3 finalTarget;
+    private Vector3 closedLocalPos;     // Original position
+    private Vector3 finalTarget;        // Fully opened position
 
-    private bool targetOpen = false; // desired state
-    private bool isOpen = false;     // actual state when finished moving
-    private float threshold = 0.01f; // distance to consider finished
+    private bool targetOpen = false; // Desired state (open/closed)
+    private bool isOpen = false;     // Tracks when motion finishes
+    private float threshold = 0.01f; // Distance within which door is "settled"
 
     void Start()
     {
         closedLocalPos = transform.localPosition;
 
-        // Compute the final target position based on the booleans
+        // === Determine the opened target position ===
         finalTarget = closedLocalPos;
+
+        // Vertical movement
         if (up) finalTarget += Vector3.up * upDistance;
         else if (down) finalTarget += Vector3.down * upDistance;
 
+        // Horizontal movement (Z-axis)
         if (right) finalTarget += Vector3.forward * rightDistance;  // Z axis
         else if (left) finalTarget += Vector3.back * rightDistance; // Z axis
     }
 
     void Update()
     {
-        // Check switch
+        // === Update target state based on linked switch ===
         if (linkedSwitch != null)
         {
-            // Door now opens only if the switch has triggered
             targetOpen = linkedSwitch.hasTriggered;
         }
 
-        // Move towards the target position
+        // === Choose open/close target ===
         Vector3 targetPos = targetOpen ? finalTarget : closedLocalPos;
-        transform.localPosition = Vector3.MoveTowards(transform.localPosition, targetPos, openSpeed * Time.deltaTime);
 
-        // Update isOpen only when fully reached final position
+        // Move the door smoothly
+        transform.localPosition = Vector3.MoveTowards(
+            transform.localPosition,
+            targetPos,
+            openSpeed * Time.deltaTime
+        );
+
+        // === Detect fully open / fully closed ===
         if (!isOpen && targetOpen && Vector3.Distance(transform.localPosition, finalTarget) < threshold)
         {
             isOpen = true;
@@ -60,6 +68,7 @@ public class Door : MonoBehaviour
         }
     }
 
+    // Optional manual controls:
     public void Open() => targetOpen = true;
     public void Close() => targetOpen = false;
 }

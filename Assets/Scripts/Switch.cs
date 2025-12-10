@@ -3,20 +3,20 @@ using UnityEngine;
 public class Switch : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] public TriggerDetector triggerDetector; // assign in Inspector
-    [SerializeField] private Soil targetSoil;                 // soil to seed
+    [SerializeField] public TriggerDetector triggerDetector; // Detects whether something is pressing the switch
+    [SerializeField] private Soil targetSoil;                 // Soil object to activate (Seed)
 
     [Header("Switch Settings")]
-    [SerializeField] private bool oneTimeUse = true;          // optional: only trigger once
-    [SerializeField] public bool seedDirtOnContact = false;   // NEW: seed dirt block that lands on it
+    [SerializeField] private bool oneTimeUse = true;          // If true: switch activates only once
+    [SerializeField] public bool seedDirtOnContact = false;   // If true: seeds DirtBlocks that land on the switch
 
-    public bool hasTriggered = false;
+    public bool hasTriggered = false;                         // Tracks if switch has already been activated
 
     void Update()
     {
-        if (triggerDetector == null) return;
+        if (triggerDetector == null) return; // Safety check
 
-        // --- Activate when pressed ---
+        // --- Activate when something is pressing the switch ---
         if (triggerDetector.pressed && !hasTriggered)
         {
             if (targetSoil != null)
@@ -27,7 +27,7 @@ public class Switch : MonoBehaviour
 
             hasTriggered = true;
         }
-        // --- Reset when released (if not one-time use) ---
+        // --- Reset if released (only if NOT one-time use) ---
         else if (!triggerDetector.pressed && !oneTimeUse && hasTriggered)
         {
             hasTriggered = false;
@@ -35,7 +35,7 @@ public class Switch : MonoBehaviour
         }
     }
 
-    // --- New behavior: seed dirt blocks that land on it ---
+    // --- Optional behavior: seed DirtBlock that touches the switch ---
     private void OnTriggerEnter(Collider other)
     {
         if (!seedDirtOnContact) return;

@@ -4,9 +4,9 @@ using System.Collections;
 public class LaunchFlower : MonoBehaviour
 {
     [Header("Launch Settings")]
-    public float holdTime = 1f;       // How long the player is held
-    public float launchForce = 15f;   // Upward velocity applied to player
-    public string exclude;
+    public float holdTime = 1f;       // How long the player stays frozen before launch
+    public float launchForce = 15f;   // Upward impulse
+    public string exclude;            // Optional: a tag to ignore
     private Collider col;
 
     private void Start()
@@ -16,32 +16,23 @@ public class LaunchFlower : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        //if (other.CompareTag(playerTag))
-        //{
-        //    Debug.Log("Entered Flower");
-        //    NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
-        //    Rigidbody playerRb = other.GetComponent<Rigidbody>();
-
-        //    if (playerController != null && playerRb != null)
-        //    {
-        //        StartCoroutine(LaunchPlayer(playerController, playerRb));
-        //    }
-        //}
-
+        // Ignore enemies entirely
         if (other.CompareTag("Enemy"))
         {
             return;
         }
 
-
-            if (exclude != string.Empty) if (other.CompareTag(exclude)) return;
+        // Optional exclusion tag
+        if (exclude != string.Empty && other.CompareTag(exclude)) return;
             Debug.Log("Entered Flower");
             NemuPlayerController playerController = other.GetComponent<NemuPlayerController>();
             Rigidbody playerRb = other.GetComponent<Rigidbody>();
 
-            if (playerRb != null)
+        // Only launch objects with a Rigidbody
+        if (playerRb != null)
             {
-                if (playerController != null)
+            // If player is climbing, stop climbing before launch
+            if (playerController != null)
                     playerController.StopClimbing();
                 StartCoroutine(LaunchPlayer(playerController, playerRb));
             }
@@ -50,19 +41,24 @@ public class LaunchFlower : MonoBehaviour
 
     private IEnumerator LaunchPlayer(NemuPlayerController controller, Rigidbody rb)
     {
-        col.enabled = false;
-        // Disable movement and jumping
+        col.enabled = false; // Prevent re-triggering during launch sequence
+
+        // Temporarily disable input + freeze physics
         if (controller != null)
             controller.EnableInput(false);
+
         rb.isKinematic = true;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+
+        // Snap player onto the flower before launching
         rb.position = transform.position;
 
-        // Hold player for holdTime seconds
+        // Hold the player for dramatic lift-up
         yield return new WaitForSeconds(holdTime);
 
-        // Check if Block is still in roughly the same position
+        // --- SAFETY CHECK ---
+        // If player moved significantly (block carried away), cancel launch
         float distanceMoved = Vector3.Distance(rb.position, this.gameObject.transform.position);
         if (distanceMoved > 0.1f) // small tolerance
         {
@@ -71,22 +67,23 @@ public class LaunchFlower : MonoBehaviour
         }
 
         // Launch player vertically
-        rb.isKinematic = false;                // re-enable physics
+        rb.isKinematic = false;         
         rb.linearVelocity = new Vector3(
             0f,
             launchForce,
             0f
         );
 
-        // Wait until the player reaches the peak of their jump
+        // Wait until upward momentum stops (peak of jump)
         while (rb.linearVelocity.y > 0)
         {
             yield return null;
         }
 
-        col.enabled = true;
+        // Re-enable collider for future triggers
+        col.enabled = true; // Re-enable collider so flower works again
 
-        // Re-enable movement and jumping
+        // Re-enable player input
         if (controller != null)
             controller.EnableInput(true);
     }

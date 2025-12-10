@@ -1,4 +1,8 @@
 // BlockDetector.cs
+//
+// Detects nearby blocks using a trigger collider and keeps an updated list.
+// Also supports manual refreshing using precise physics overlap checks,
+// and draws the detection shape in the editor for debugging.
 
 using System;
 using System.Collections.Generic;
@@ -6,33 +10,28 @@ using UnityEngine;
 
 public class BlockDetector : MonoBehaviour
 {
-    [SerializeField] private string targetTag = "Block";
+    [SerializeField] private string targetTag = "Block"; // Only detect objects with this tag
 
+    // HashSet prevents duplicates and allows fast add/remove operations
     private readonly HashSet<GameObject> nearbyBlocks = new HashSet<GameObject>();
 
-    private Collider col;
+    private Collider col; // Cached reference to the detector's trigger collider
 
     private void Awake()
     {
         col = GetComponent<Collider>();
-
-        //if (col == null)
-        //{
-        //    Debug.LogWarning($"{gameObject.name} has no Collider attached!");
-        //}
-        //else
-        //{
-        //    Debug.Log($"{gameObject.name} has a {col.GetType().Name} attached. IsTrigger={col.isTrigger}");
-        //}
-
-        //col.isTrigger = true;
     }
 
     private void Start()
     {
+        // Ensure initial overlap results are correct even if blocks start inside the trigger
         RefreshNearbyBlocks();
     }
 
+    /// <summary>
+    /// Calculates the approximate detection radius for different collider types.
+    /// Used for fallback debug drawing.
+    /// </summary>
     private float GetEffectiveRadius(Collider c)
     {
         if (c is SphereCollider sphere)
@@ -54,16 +53,21 @@ public class BlockDetector : MonoBehaviour
         }
         else
         {
-            // Fallback for any other collider type
+            // Very rough fallback — magnitude of extents
             return c.bounds.extents.magnitude;
         }
     }
 
+    /// <summary>
+    /// Returns center offset for different collider types.
+    /// </summary>
     private Vector3 GetColliderCenter(Collider c)
     {
         if (c is SphereCollider sphere) return sphere.center;
         if (c is CapsuleCollider capsule) return capsule.center;
         if (c is BoxCollider box) return box.center;
+
+        // For unknown colliders, use world bounds center
         return c.bounds.center - transform.position;
     }
 
@@ -74,6 +78,7 @@ public class BlockDetector : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // Only track objects with the target tag, and avoid self
         if (other.CompareTag(targetTag) && other.gameObject != gameObject)
         {
             nearbyBlocks.Add(other.gameObject);
@@ -82,7 +87,7 @@ public class BlockDetector : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        //Debug.Log(other.gameObject);
+        // Some objects may already be destroyed when exiting
         if (other == null || other.gameObject == null)
             return;
 
@@ -94,17 +99,25 @@ public class BlockDetector : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Returns a read-only collection of currently detected objects.
+    /// </summary>
     public IReadOnlyCollection<GameObject> GetNearbyBlocks()
     {
         return nearbyBlocks;
     }
 
+    /// <summary>
+    /// Rebuilds the list by performing physics overlap tests that match the trigger volume.
+    /// Handles Sphere, Capsule, and Box colliders properly.
+    /// </summary>
     public void RefreshNearbyBlocks()
 {
     if (col == null) return;
 
     nearbyBlocks.Clear();
 
+    // Sphere detector
     if (col is SphereCollider sphere)
     {
         Vector3 center = transform.TransformPoint(sphere.center);
@@ -113,6 +126,7 @@ public class BlockDetector : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(center, radius);
         AddValidHits(hits);
     }
+    // Capsule detector
     else if (col is CapsuleCollider capsule)
     {
         Vector3 center = transform.TransformPoint(capsule.center);
@@ -130,6 +144,7 @@ public class BlockDetector : MonoBehaviour
         Collider[] hits = Physics.OverlapCapsule(p1, p2, radius);
         AddValidHits(hits);
     }
+    // Box detector
     else if (col is BoxCollider box)
     {
         Vector3 center = transform.TransformPoint(box.center);
@@ -139,20 +154,20 @@ public class BlockDetector : MonoBehaviour
         Collider[] hits = Physics.OverlapBox(center, halfExtents, transform.rotation);
         AddValidHits(hits);
     }
+    // Generic fallback (approximate sphere)
     else
     {
-        // fallback for generic colliders
         Vector3 center = col.bounds.center;
         float radius = col.bounds.extents.magnitude;
 
         Collider[] hits = Physics.OverlapSphere(center, radius);
         AddValidHits(hits);
     }
-
-    //Debug.Log($"{gameObject.name} refreshed nearby blocks. Count: {nearbyBlocks.Count}");
 }
 
-// Helper to filter valid hits
+/// <summary>
+/// Filters overlap results and adds valid tagged targets.
+/// </summary>
 private void AddValidHits(Collider[] hits)
 {
     foreach (var hit in hits)
@@ -165,7 +180,8 @@ private void AddValidHits(Collider[] hits)
 }
 
     /// <summary>
-    /// Apply a given action to all nearby blocks.
+    /// Apply an action to every detected nearby block.
+    /// Useful for: pushing updates, toggling, scanning, etc.
     /// </summary>
     public void ForEachNearbyBlock(Action<GameObject> action)
     {
@@ -180,6 +196,10 @@ private void AddValidHits(Collider[] hits)
         }
     }
 
+    /// <summary>
+    /// Draws a visualization of the detection volume when selected in the editor.
+    /// Helps debug detection range in Scene View.
+    /// </summary>
     private void OnDrawGizmosSelected()
     {
         if (col == null) return;
@@ -241,7 +261,10 @@ private void AddValidHits(Collider[] hits)
         }
     }
 
-    // Draw an ellipse in XZ plane
+    /// <summary>
+    /// Helper to draw an ellipse on the XZ plane.
+    /// Used for debugging capsule shapes.
+    /// </summary>
     private void DrawWireEllipse(Vector3 center, float radiusX, float radiusZ)
     {
         int segments = 16;

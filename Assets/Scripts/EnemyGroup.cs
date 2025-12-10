@@ -29,7 +29,7 @@ public class EnemyGroup : MonoBehaviour
     {
         foreach (EnemyController enemy in enemies)
         {
-            if (enemy != null && !enemy.isDead)
+            if (enemy != null && !enemy.isPurified)
             {
                 enemy.OnGroupAlert(player);
             }

@@ -9,50 +9,51 @@ public class EnemyController : MonoBehaviour
     public NavMeshAgent agent;
     public Transform player;
     public LayerMask groundLayer, playerLayer;
-    public Transform patrolCenter;
+    public Transform patrolCenter;              // Center point for patrolling
 
     [Header("Combat")]
     public float _maxHealth = 15f;
     public float _currentHealth;
-    public float sightRange = 10f;
-    public float attackRange = 3f;
+    public float sightRange = 10f;              // How far the enemy can see the player
+    public float attackRange = 3f;              // How close the enemy needs to be to attack
     public float timeBetweenAttacks = 2f;
     
     [Header("Patrol Settings")]
     public float sphereRange = 10f;
     public float maxRange = 1.0f;
-    public float minStopTime = 1.0f;
-    public float maxStopTime = 3.0f;
-    public float minWalkTime = 2.0f;
-    public float maxWalkTime = 5.0f;
-    
+    public float minStopTime = 1.0f;            // Minimum time to stop before walking again
+    public float maxStopTime = 3.0f;            // Maximum time to stop before walking again
+    public float minWalkTime = 2.0f;            // Minimum time to walk before stopping again
+    public float maxWalkTime = 5.0f;            // Maximum time to walk before stopping again
+
     [Header("Death")]
     public float deathAnimationTime = 2f;
 
     protected Animator anim;
 
-    public bool isDead = false;
+    public bool isPurified = false;
     private bool alreadyAttacked = false;
     private bool isMoving = false;
     private float actionTimer = 0f;
     private float currentActionTime = 0f;
     public bool playerInSightRange, playerInAttackRange;
 
-    // Animation hashes for better performance
+    /* Animation hashes for performance */
     private readonly int speedHash = Animator.StringToHash("Speed");
     private readonly int deadHash = Animator.StringToHash("Dead");
     private readonly int chasingHash = Animator.StringToHash("Chasing");
     private readonly int attackHash = Animator.StringToHash("Attack");
 
+    [Header("Purification Effects")]
     public Collider hitbox;
     public Collider hurtbox;
-    public Collider targetbox;
+    public Collider targetbox;                  // For lock-on targeting
     public ParticleSystem evilParticles;
     public ParticleSystem healParticles;
 
     [Header("Alert")]
-    public GameObject alertObject;
-    public GameObject questionObject;
+    public GameObject alertObject;              // Indicator shown when the enemy spots the player
+    public GameObject questionObject;           // Indicator shown when the enemy loses sight of the player
     public bool foundPlayer = false;
     public EnemyGroup group;
 
@@ -80,8 +81,9 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (isDead) return;
+        if (isPurified) return;
 
+        // Check for player in sight and attack range within a radius
         playerInSightRange = Physics.CheckSphere(transform.position, sightRange, playerLayer);
         playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, playerLayer);
 
@@ -144,6 +146,10 @@ public class EnemyController : MonoBehaviour
             StartCoroutine(AlertPlayer());
     }
 
+    /// <summary>
+    /// Controls the patrol behavior of the agent, alternating between moving to a random destination  and idling based
+    /// on a timer or proximity to the destination.
+    /// </summary>
     protected void Patrol()
     {
         actionTimer += Time.deltaTime;
@@ -172,6 +178,9 @@ public class EnemyController : MonoBehaviour
         currentActionTime = Random.Range(minStopTime, maxStopTime);
     }
 
+    /// <summary>
+    /// Sets a random destination within a specified range for the agent to move toward.
+    /// </summary>
     private void SetRandomDestination()
     {
         Vector3 point;
@@ -226,15 +235,18 @@ public class EnemyController : MonoBehaviour
 
     protected void CheckHealth()
     {
-        if (_currentHealth <= 0 && !isDead)
+        if (_currentHealth <= 0 && !isPurified)
         {
-            Die();
+            PurifyEnemy();
         }
     }
 
-    private void Die()
+    /// <summary>
+    /// Disables enemy behavior and plays purification effects.
+    /// </summary>
+    private void PurifyEnemy()
     {
-        isDead = true;
+        isPurified = true;
         playerInSightRange = false;
 
         if (agent != null && agent.isActiveAndEnabled)
@@ -253,10 +265,10 @@ public class EnemyController : MonoBehaviour
             player.GetComponent<LockOnManager>().RemoveTarget(this.transform);
 
         CancelInvoke();
-        StartCoroutine(DestroyAfterDeath());
+        StartCoroutine(PutSpiderToSleep());
     }
 
-    private IEnumerator DestroyAfterDeath()
+    private IEnumerator PutSpiderToSleep()
     {
         if (healParticles != null) healParticles.Play();
         _healthBar.gameObject.SetActive(false);
@@ -264,11 +276,17 @@ public class EnemyController : MonoBehaviour
         if (hurtbox != null) hurtbox.enabled = false;
         if (targetbox != null) targetbox.enabled = false;
         yield return new WaitForSeconds(deathAnimationTime);
-        //Destroy(gameObject);
         if(evilParticles != null) evilParticles.Stop();
         
     }
 
+    /// <summary>
+    /// Attempts to find a random valid point on the NavMesh within a specified range of a given center.
+    /// </summary>
+    /// <param name="center">The center of a radius to calculate the random point.</param>
+    /// <param name="range">The maximum distance from the center to find the random point.</param>
+    /// <param name="result">When this method returns, contains the position of the valid point on the NavMesh if the operation succeeds</param>
+    /// <returns> whether a valid point on the NavMesh was found </returns>
     private bool RandomPoint(Vector3 center, float range, out Vector3 result)
     {
         Vector3 randomPoint = center + Random.insideUnitSphere * range;

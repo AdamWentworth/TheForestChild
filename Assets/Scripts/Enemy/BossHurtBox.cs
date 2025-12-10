@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// Represents a hitbox for the boss containing interactions with the seed and pure light, where the 
+/// object representing the purelight makes the boss vulnerable to damage from the seed while in contact.
+/// </summary>
 public class BossHurtBox : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)

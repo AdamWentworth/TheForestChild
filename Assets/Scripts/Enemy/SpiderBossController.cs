@@ -10,13 +10,13 @@ public class SpiderBossController : EnemyController
 
     [Header("Jump Attack")]
     [SerializeField] private float jumpCooldown = 5f;
-    [SerializeField] private float jumpChargeUpTime = 0.5f; // NEW: Charge-up time before jumping
+    [SerializeField] private float jumpChargeUpTime = 0.5f;
     [SerializeField] private float jumpDuration = 1.5f;
     [SerializeField] private float jumpHeight = 3f;
 
     [Header("Charge Attack")]
     [SerializeField] private float chargeCooldown = 8f;
-    [SerializeField] private float chargeChargeUpTime = 0.8f; // NEW: Charge-up time before charging
+    [SerializeField] private float chargeChargeUpTime = 0.8f;
     [SerializeField] private float maxChargeDistance = 15f;
     [SerializeField] private float chargeWidth = 3f;
     [SerializeField] private float chargeHeight = 2f;
@@ -24,16 +24,20 @@ public class SpiderBossController : EnemyController
     [SerializeField] private float chargeSpeed = 15f;
 
     [Header("Decal Projectors")]
-    [SerializeField] private Material jumpDecalMaterial;
-    [SerializeField] private Material chargeDecalMaterial;
+    [SerializeField] private Material jumpDecalMaterial;                        // Main jump decal for projector
+    [SerializeField] private Material chargeDecalMaterial;                      // Main charge decal for projector
     [SerializeField] private float decalSize = 3f;
     [SerializeField] private float decalDepth = 5f;
     [SerializeField] private float maxOpacity = 0.8f;
     [SerializeField] private float secondaryMaxOpacity = 0.9f;
+    private float decalProjectorDrawDistance = 20f;
+    private float decalFadeFactor = 0.2f;
+    private float secondaryDecalFadeFactor = 0.0f;
 
-    [SerializeField] private Material secondaryJumpDecalMaterial;
-    [SerializeField] private Material secondaryChargeDecalMaterial;
+    [SerializeField] private Material secondaryJumpDecalMaterial;               // Jump decal for projector representing growing behaviour
+    [SerializeField] private Material secondaryChargeDecalMaterial;             // Charge decal for projector representing growing behaviour
 
+    /* Decal Projectors representing the growing behaviour of indicator */
     private GameObject secondaryJumpDecalObject;
     private GameObject secondaryChargeDecalObject;
     private DecalProjector secondaryJumpDecalProjector;
@@ -52,21 +56,23 @@ public class SpiderBossController : EnemyController
     private Vector3 chargeTarget;
     private GameObject jumpDecalObject;
     private GameObject chargeDecalObject;
-    
-    // URP Decal Projector components
+
+    /* Main Decal Projectors representing the indicator itself */
     private DecalProjector jumpDecalProjector;
     private DecalProjector chargeDecalProjector;
-    
-    // Animation hashes
-    private readonly int jumpHash = Animator.StringToHash("Jump");
-    private readonly int isJumpingHash = Animator.StringToHash("IsJumping");
-    private readonly int chargeHash = Animator.StringToHash("Charge");
-    private readonly int isChargingHash = Animator.StringToHash("IsCharging");
+
+    protected override void Start()
+    {
+        base.Start();
+        StartCoroutine(JumpCooldownRoutine());
+        StartCoroutine(ChargeCooldownRoutine());
+    }
 
     protected override void Update()
     {
-        if (isDead) return;
+        if (isPurified) return;
 
+        // Check for player in sight and attack range within a radius
         playerInSightRange = Physics.CheckSphere(transform.position, sightRange, playerLayer);
         playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, playerLayer);
 
@@ -90,26 +96,44 @@ public class SpiderBossController : EnemyController
         CheckHealth();
     }
 
+    protected override void AttackPlayer()
+    {
+        if (isJumping || isCharging || isTargeting) return;
+        base.AttackPlayer();
+    }
+
+    protected override void ChasePlayer()
+    {
+        if (isJumping || isCharging || isTargeting) return;
+        base.ChasePlayer();
+    }
+
+    /// <summary>
+    /// Only jump when conditions are met and cooldown has elapsed
+    /// </summary>
     private IEnumerator JumpCooldownRoutine()
     {
-        while (!isDead)
+        while (!isPurified)
         {
             yield return new WaitForSeconds(jumpCooldown);
             
-            if (!isDead && playerInSightRange && !playerInAttackRange && canJump && !isJumping && !isCharging && !isTargeting)
+            if (!isPurified && playerInSightRange && !playerInAttackRange && canJump && !isJumping && !isCharging && !isTargeting)
             {
                 StartJumpTargeting();
             }
         }
     }
 
+    /// <summary>
+    /// Only charge when conditions are met and cooldown has elapsed
+    /// </summary>
     private IEnumerator ChargeCooldownRoutine()
     {
-        while (!isDead)
+        while (!isPurified)
         {
             yield return new WaitForSeconds(chargeCooldown);
             
-            if (!isDead && playerInSightRange && !playerInAttackRange && canCharge && !isJumping && !isCharging && !isTargeting)
+            if (!isPurified && playerInSightRange && !playerInAttackRange && canCharge && !isJumping && !isCharging && !isTargeting)
             {
                 StartChargeTargeting();
             }
@@ -128,6 +152,9 @@ public class SpiderBossController : EnemyController
         StartCoroutine(JumpTargetingSequence());
     }
 
+    /// <summary>
+    /// Initializes the jump decal projectors
+    /// </summary>
     private void CreateJumpDecal()
     {
         if (jumpDecalMaterial != null && jumpDecalObject == null)
@@ -136,9 +163,9 @@ public class SpiderBossController : EnemyController
             jumpDecalProjector = jumpDecalObject.AddComponent<DecalProjector>();
             jumpDecalProjector.material = jumpDecalMaterial;
             jumpDecalProjector.size = new Vector3(decalSize, decalSize, decalDepth);
-            jumpDecalProjector.fadeFactor = 0.2f;
+            jumpDecalProjector.fadeFactor = decalFadeFactor;
             jumpDecalProjector.pivot = Vector3.zero;
-            jumpDecalProjector.drawDistance = 20f;
+            jumpDecalProjector.drawDistance = decalProjectorDrawDistance;
             jumpDecalObject.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
@@ -149,25 +176,29 @@ public class SpiderBossController : EnemyController
             secondaryJumpDecalProjector.material = secondaryJumpDecalMaterial != null ?
                 secondaryJumpDecalMaterial : jumpDecalMaterial;
             secondaryJumpDecalProjector.size = new Vector3(0.1f, 0.1f, decalDepth);
-            secondaryJumpDecalProjector.fadeFactor = 0f;
+            secondaryJumpDecalProjector.fadeFactor = secondaryDecalFadeFactor;
             secondaryJumpDecalProjector.pivot = Vector3.zero;
-            secondaryJumpDecalProjector.drawDistance = 20f;
+            secondaryJumpDecalProjector.drawDistance = decalProjectorDrawDistance;
             secondaryJumpDecalObject.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
         if (jumpDecalObject != null)
         {
             jumpDecalObject.SetActive(true);
-            jumpDecalProjector.fadeFactor = 0.2f;
+            jumpDecalProjector.fadeFactor = decalFadeFactor;
         }
 
         if (secondaryJumpDecalObject != null)
         {
             secondaryJumpDecalObject.SetActive(true);
-            secondaryJumpDecalProjector.fadeFactor = 0f;
+            secondaryJumpDecalProjector.fadeFactor = secondaryDecalFadeFactor;
         }
     }
 
+    /// <summary>
+    /// Position jump decal projector at the projected ground position below the player.
+    /// Grow secondary decal size and increase opacity over targeting duration.
+    /// </summary>
     private void UpdateJumpDecalPosition()
     {
         if (jumpDecalObject != null)
@@ -177,39 +208,37 @@ public class SpiderBossController : EnemyController
 
             if (secondaryJumpDecalObject != null)
             {
-                // Position secondary at same location
                 secondaryJumpDecalObject.transform.position = groundPosition + Vector3.up * 2.1f;
 
                 if (currentTargetingDuration > 0)
                 {
                     float progress = currentTargetingTimer / currentTargetingDuration;
-                    
-                    // Secondary decal grows from center outward
-                    float size = Mathf.Lerp(0.1f, decalSize * 1.5f, progress);
+                    float size = Mathf.Lerp(0, decalSize, progress);
                     secondaryJumpDecalProjector.size = new Vector3(size, size, decalDepth);
-                    
-                    // Keep constant high opacity for filling effect
                     secondaryJumpDecalProjector.fadeFactor = secondaryMaxOpacity;
                     
-                    // Primary decal increases opacity
-                    float primaryOpacity = Mathf.Lerp(0.2f, maxOpacity, progress);
+                    float primaryOpacity = Mathf.Lerp(0, maxOpacity, progress);
                     jumpDecalProjector.fadeFactor = primaryOpacity;
                 }
             }
         }
     }
 
+    /// <summary>
+    /// Represents the actual jump targetting sequence
+    /// while enemy is preparing to jump.
+    /// </summary>
     private IEnumerator JumpTargetingSequence()
     {
         float targetingTimer = 0f;
-        float targetingDuration = jumpChargeUpTime; // Use the new parameter
+        float targetingDuration = jumpChargeUpTime;
 
         currentTargetingTimer = targetingTimer;
         currentTargetingDuration = targetingDuration;
 
         while (targetingTimer < targetingDuration)
         {
-            if (isDead)
+            if (isPurified)
             {
                 CleanupJumpDecal();
                 yield break;
@@ -224,6 +253,9 @@ public class SpiderBossController : EnemyController
         LockJumpTargetAndJump();
     }
 
+    /// <summary>
+    /// Sets the jump target position and starts the jump.
+    /// </summary>
     private void LockJumpTargetAndJump()
     {
         jumpTarget = GetJumpTarget();
@@ -235,10 +267,10 @@ public class SpiderBossController : EnemyController
             jumpDecalObject.transform.position = finalPos + Vector3.up * 2f;
         }
         
-        ExecuteJump();
+        PerformJump();
     }
 
-    private void ExecuteJump()
+    private void PerformJump()
     {
         isTargeting = false;
         isJumping = true;
@@ -258,11 +290,12 @@ public class SpiderBossController : EnemyController
         }
         
         StartCoroutine(JumpMovement());
-        anim.SetTrigger(jumpHash);
-        anim.SetBool(isJumpingHash, true);
         StartCoroutine(AutoCompleteJump());
     }
 
+    /// <summary>
+    /// Update spider position over jump duration with parabolic arc
+    /// </summary>
     private IEnumerator JumpMovement()
     {
         float jumpTimer = 0f;
@@ -292,26 +325,32 @@ public class SpiderBossController : EnemyController
         transform.position = finalPosition;
     }
 
+    /// <summary>
+    /// Consider jump completed after jump duration has elapsed
+    /// </summary>
     private IEnumerator AutoCompleteJump()
     {
         yield return new WaitForSeconds(jumpDuration);
         if (isJumping) CompleteJump();
     }
 
+    /// <summary>
+    /// Support method for quadratic ease-in-out
+    /// </summary>
+    /// <param name="t">Normalized time from 0 to 1</param>
+    /// <returns>Value between 0 and 1</returns>
     private float EaseInOutQuad(float t)
     {
         return t < 0.5f ? 2 * t * t : 1 - Mathf.Pow(-2 * t + 2, 2) / 2;
     }
 
-    public void OnJumpAnimationEnd()
-    {
-        // If jump animation is implemented... (not likely)
-    }
 
+    /// <summary>
+    /// Completes jump and resets jumping states.
+    /// </summary>
     private void CompleteJump()
     {
         isJumping = false;
-        anim.SetBool(isJumpingHash, false);
         
         Vector3 finalPosition = new Vector3(jumpTarget.x, jumpStartPosition.y, jumpTarget.z);
         transform.position = finalPosition;
@@ -323,16 +362,13 @@ public class SpiderBossController : EnemyController
         {
             AttackPlayer();
         }
-        
-        StartCoroutine(ResetJumpCooldown());
-    }
 
-    private IEnumerator ResetJumpCooldown()
-    {
-        yield return new WaitForSeconds(1f);
         canJump = true;
     }
 
+    /// <summary>
+    /// Disables jump decal projectors after jump is complete
+    /// </summary>
     private void CleanupJumpDecal()
     {
         if (jumpDecalObject != null)
@@ -343,6 +379,23 @@ public class SpiderBossController : EnemyController
         {
             secondaryJumpDecalObject.SetActive(false);
         }
+    }
+
+    /// <summary>
+    /// Returns a valid jump target position on the NavMesh near the player.
+    /// </summary>
+    /// <returns>jump target position</returns>
+    private Vector3 GetJumpTarget()
+    {
+        Vector3 target = player.position;
+
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(target, out hit, 5.0f, NavMesh.AllAreas))
+        {
+            return hit.position;
+        }
+
+        return target;
     }
 
     #endregion
@@ -359,6 +412,9 @@ public class SpiderBossController : EnemyController
         StartCoroutine(ChargeTargetingSequence());
     }
 
+    /// <summary>
+    /// Initializes charge decal projectors
+    /// </summary>
     private void CreateChargeDecal()
     {
         if (chargeDecalMaterial != null && chargeDecalObject == null)
@@ -366,15 +422,10 @@ public class SpiderBossController : EnemyController
             chargeDecalObject = new GameObject("PrimaryChargeDecal");
             chargeDecalProjector = chargeDecalObject.AddComponent<DecalProjector>();
             chargeDecalProjector.material = chargeDecalMaterial;
-
-            // Start with zero length, will grow
             chargeDecalProjector.size = new Vector3(0.1f, chargeHeight, chargeWidth);
-            chargeDecalProjector.fadeFactor = 0.2f;
-
-            // Center pivot so it grows from the center
+            chargeDecalProjector.fadeFactor = decalFadeFactor;
             chargeDecalProjector.pivot = Vector3.zero;
-
-            chargeDecalProjector.drawDistance = 20f;
+            chargeDecalProjector.drawDistance = decalProjectorDrawDistance;
         }
 
         if (secondaryChargeDecalMaterial != null && secondaryChargeDecalObject == null)
@@ -383,38 +434,37 @@ public class SpiderBossController : EnemyController
             secondaryChargeDecalProjector = secondaryChargeDecalObject.AddComponent<DecalProjector>();
             secondaryChargeDecalProjector.material = secondaryChargeDecalMaterial != null ?
                 secondaryChargeDecalMaterial : chargeDecalMaterial;
-
-            // Start with very small length that will grow FROM THE SPIDER
             secondaryChargeDecalProjector.size = new Vector3(0.1f, chargeHeight, chargeWidth * 1.2f);
-            secondaryChargeDecalProjector.fadeFactor = 0f;
-            
-            // Set pivot to negative half of max distance so it grows FROM spider position
-            // This makes the decal extend from the pivot point
+            secondaryChargeDecalProjector.fadeFactor = secondaryDecalFadeFactor;
+
+            // Set pivot to negative half of max distance (so decal "grows" from spider position)
+            // Max distance is set negative bceause spider boss x-scale is negative
             secondaryChargeDecalProjector.pivot = new Vector3(-maxChargeDistance * 0.5f, 0, 0);
-            
-            secondaryChargeDecalProjector.drawDistance = 20f;
+            secondaryChargeDecalProjector.drawDistance = decalProjectorDrawDistance;
         }
 
         if (chargeDecalObject != null)
         {
             chargeDecalObject.SetActive(true);
-            chargeDecalProjector.fadeFactor = 0.2f;
+            chargeDecalProjector.fadeFactor = decalFadeFactor;
             UpdateChargeDecalPosition();
         }
 
         if (secondaryChargeDecalObject != null)
         {
             secondaryChargeDecalObject.SetActive(true);
-            secondaryChargeDecalProjector.fadeFactor = 0f;
+            secondaryChargeDecalProjector.fadeFactor = secondaryDecalFadeFactor;
             UpdateSecondaryChargeDecal();
         }
     }
 
+    /// <summary>
+    /// Update secondary charge decal to "grow" from spider position
+    /// </summary>
     private void UpdateSecondaryChargeDecal()
     {
         if (secondaryChargeDecalObject != null && chargeDecalObject != null)
         {
-            // Position at spider's feet (same as primary decal)
             Vector3 groundPosition = GetGroundPosition(transform.position);
             secondaryChargeDecalObject.transform.position = groundPosition + Vector3.up * 0.05f;
             secondaryChargeDecalObject.transform.rotation = chargeDecalObject.transform.rotation;
@@ -422,32 +472,26 @@ public class SpiderBossController : EnemyController
             if (currentTargetingDuration > 0)
             {
                 float progress = currentTargetingTimer / currentTargetingDuration;
-
-                // The secondary decal grows in length FROM THE SPIDER POSITION
-                // Since we set pivot to -half max distance, the decal extends from pivot point
                 float length = Mathf.Lerp(0.1f, maxChargeDistance, progress);
-                
-                // Set the size (length grows, width stays constant or can grow too)
-                secondaryChargeDecalProjector.size = new Vector3(length, chargeHeight, chargeWidth * 1.2f);
-                
-                // Constant high opacity for the filling effect
+                secondaryChargeDecalProjector.size = new Vector3(length, chargeHeight, chargeWidth);
                 secondaryChargeDecalProjector.fadeFactor = secondaryMaxOpacity;
-                
-                // IMPORTANT: Update pivot position as the decal grows
-                // This keeps the "starting point" at the spider's position
-                // Pivot of -half length means the decal extends forward from origin
+
+                // Set pivot to negative half of max distance (so decal "grows" from spider position)
+                // Max distance is set negative bceause spider boss x-scale is negative
                 secondaryChargeDecalProjector.pivot = new Vector3(-length * 0.5f, 0, 0);
             }
             else
             {
-                // Reset to minimum when not targeting
-                secondaryChargeDecalProjector.size = new Vector3(0.1f, chargeHeight, chargeWidth * 1.2f);
-                secondaryChargeDecalProjector.fadeFactor = 0f;
+                secondaryChargeDecalProjector.size = new Vector3(0.1f, chargeHeight, chargeWidth);
+                secondaryChargeDecalProjector.fadeFactor = secondaryDecalFadeFactor;
                 secondaryChargeDecalProjector.pivot = new Vector3(-maxChargeDistance * 0.5f, 0, 0);
             }
         }
     }
 
+    /// <summary>
+    /// Update charge decal position and size based on player position
+    /// </summary>
     private void UpdateChargeDecalPosition()
     {
         if (chargeDecalObject != null)
@@ -467,9 +511,6 @@ public class SpiderBossController : EnemyController
             }
             
             Vector3 groundPosition = GetGroundPosition(transform.position);
-            
-            // Position the decal at the spider's feet
-            // With the pivot set to -half distance, this will make it grow from here
             Vector3 decalPosition = groundPosition + Vector3.up * 0.1f;
             
             chargeDecalObject.transform.position = decalPosition;
@@ -477,22 +518,17 @@ public class SpiderBossController : EnemyController
             Quaternion decalRotation = Quaternion.LookRotation(directionToPlayer) * Quaternion.Euler(90f, 90f, 0f);
             chargeDecalObject.transform.rotation = decalRotation;
             
-            // Make primary decal grow over time too
             if (currentTargetingDuration > 0)
             {
                 float progress = currentTargetingTimer / currentTargetingDuration;
-                
-                // Grow length from spider position
                 float length = Mathf.Lerp(0.1f, maxChargeDistance, progress);
                 chargeDecalProjector.size = new Vector3(length, chargeHeight, chargeWidth);
                 
-                // Increase opacity
                 float opacity = Mathf.Lerp(0.2f, maxOpacity, progress);
                 chargeDecalProjector.fadeFactor = opacity;
             }
             else
             {
-                // Reset to minimum size when not targeting
                 chargeDecalProjector.size = new Vector3(0.1f, chargeHeight, chargeWidth);
             }
             
@@ -500,17 +536,21 @@ public class SpiderBossController : EnemyController
         }
     }
 
+    /// <summary>
+    /// Represents the charge targetting behaviour while
+    /// enemy is preparing to charge.
+    /// </summary>
     private IEnumerator ChargeTargetingSequence()
     {
         float targetingTimer = 0f;
-        float targetingDuration = chargeChargeUpTime; // Use the new parameter
+        float targetingDuration = chargeChargeUpTime;
 
         currentTargetingTimer = targetingTimer;
         currentTargetingDuration = targetingDuration;
 
         while (targetingTimer < targetingDuration)
         {
-            if (isDead)
+            if (isPurified)
             {
                 CleanupChargeDecal();
                 yield break;
@@ -521,7 +561,6 @@ public class SpiderBossController : EnemyController
 
             UpdateChargeDecalPosition();
 
-            // Pulse Effect, if needed
             if (chargeDecalProjector != null)
             {
                 float pulse = 1f + Mathf.Sin(Time.time * 8f) * 0.1f;
@@ -534,18 +573,24 @@ public class SpiderBossController : EnemyController
         LockChargeTargetAndCharge();
     }
 
+    /// <summary>
+    /// Set charge decal position and start charge
+    /// </summary>
     private void LockChargeTargetAndCharge()
     {
         UpdateChargeDecalPosition();
-        ExecuteCharge();
+        PerformCharge();
     }
 
-    private void ExecuteCharge()
+    /// <summary>
+    /// Charges towards the locked target position after rotating towards the player.
+    /// </summary>
+    private void PerformCharge()
     {
         isTargeting = false;
         isCharging = true;
         
-        // Face the player first
+        // Rotate spider towards player
         Vector3 directionToPlayer = (player.position - transform.position).normalized;
         directionToPlayer.y = 0;
         if (directionToPlayer != Vector3.zero)
@@ -553,15 +598,14 @@ public class SpiderBossController : EnemyController
             transform.rotation = Quaternion.LookRotation(directionToPlayer);
         }
         
-        // Now recalculate charge target using the spider's forward direction (which now points at player)
+        // Calculate charge target using the spider's forward direction
         Vector3 spiderForward = transform.forward;
         spiderForward.y = 0;
         spiderForward.Normalize();
         
-        // Update chargeTarget to be in front of the spider (not necessarily exactly at player position)
+        // Update target to be in front of the spider
         chargeTarget = transform.position + spiderForward * maxChargeDistance;
         
-        // Validate with NavMesh
         NavMeshHit hit;
         if (NavMesh.SamplePosition(chargeTarget, out hit, 5.0f, NavMesh.AllAreas))
         {
@@ -575,13 +619,13 @@ public class SpiderBossController : EnemyController
             chargeDecalObject.SetActive(false);
         }
         
-        anim.SetTrigger(chargeHash);
-        anim.SetBool(isChargingHash, true);
-        
         StartCoroutine(ChargeMovement());
         StartCoroutine(AutoCompleteCharge());
     }
 
+    /// <summary>
+    /// Charge towards the target position for the charge duration
+    /// </summary>
     private IEnumerator ChargeMovement()
     {
         Vector3 chargeDirection = transform.forward;
@@ -603,16 +647,21 @@ public class SpiderBossController : EnemyController
         CompleteCharge();
     }
 
+    /// <summary>
+    /// Consider the charge completed after the charge duration has elapsed
+    /// </summary>
     private IEnumerator AutoCompleteCharge()
     {
         yield return new WaitForSeconds(chargeDuration);
         if (isCharging) CompleteCharge();
     }
 
+    /// <summary>
+    /// Starts cooldown of charge
+    /// </summary>
     private void CompleteCharge()
     {
         isCharging = false;
-        anim.SetBool(isChargingHash, false);
         
         agent.isStopped = false;
         agent.Warp(transform.position);
@@ -622,16 +671,13 @@ public class SpiderBossController : EnemyController
         {
             AttackPlayer();
         }
-        
-        StartCoroutine(ResetChargeCooldown());
-    }
 
-    private IEnumerator ResetChargeCooldown()
-    {
-        yield return new WaitForSeconds(1f);
         canCharge = true;
     }
 
+    /// <summary>
+    /// Disables charge decal projectors after charge is complete
+    /// </summary>
     private void CleanupChargeDecal()
     {
         if (chargeDecalObject != null)
@@ -643,22 +689,12 @@ public class SpiderBossController : EnemyController
             secondaryChargeDecalObject.SetActive(false);
         }
     }
-    #endregion
 
-    #region Utility Methods
-    private Vector3 GetJumpTarget()
-    {
-        Vector3 target = player.position;
-        
-        NavMeshHit hit;
-        if (NavMesh.SamplePosition(target, out hit, 5.0f, NavMesh.AllAreas))
-        {
-            return hit.position;
-        }
-        
-        return target;
-    }
-
+    /// <summary>
+    /// Support method to get ground position for decal projection.
+    /// </summary>
+    /// <param name="worldPosition">Position in world to project decals on</param>
+    /// <returns>Position from raycast or original position if a ground is not found.</returns>
     private Vector3 GetGroundPosition(Vector3 worldPosition)
     {
         RaycastHit hit;
@@ -668,32 +704,6 @@ public class SpiderBossController : EnemyController
         }
         return worldPosition;
     }
+
     #endregion
-
-    protected override void AttackPlayer()
-    {
-        if (isJumping || isCharging || isTargeting) return;
-        base.AttackPlayer();
-    }
-
-    protected override void ChasePlayer()
-    {
-        if (isJumping || isCharging || isTargeting) return;
-        base.ChasePlayer();
-    }
-
-    protected override void Start()
-    {
-        base.Start();
-        StartCoroutine(JumpCooldownRoutine());
-        StartCoroutine(ChargeCooldownRoutine());
-    }
-
-    private void OnDestroy()
-    {
-        if (jumpDecalObject != null) Destroy(jumpDecalObject);
-        if (secondaryJumpDecalObject != null) Destroy(secondaryJumpDecalObject);
-        if (chargeDecalObject != null) Destroy(chargeDecalObject);
-        if (secondaryChargeDecalObject != null) Destroy(secondaryChargeDecalObject);
-    }
 }

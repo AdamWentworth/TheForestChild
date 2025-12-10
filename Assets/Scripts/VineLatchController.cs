@@ -2,6 +2,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Handles the vine latching ability, allowing the player to swing from latch points.
+/// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class VineLatchController : MonoBehaviour
 {
@@ -64,11 +67,17 @@ public class VineLatchController : MonoBehaviour
         vineLatchAction?.Disable();
     }
 
+    /// <summary>
+    /// Called when vine latch input is triggered.
+    /// </summary>
     private void OnVineLatch(InputAction.CallbackContext ctx)
     {
         HandleVineLatch();
     }
 
+    /// <summary>
+    /// Updates vine line and travel particle position each frame.
+    /// </summary>
     void Update()
     {
         if (isSwinging && vineLine != null && latchTarget != null)
@@ -80,12 +89,18 @@ public class VineLatchController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Applies physics forces for swinging each fixed update.
+    /// </summary>
     void FixedUpdate()
     {
         if (isSwinging)
             ApplySwingPhysics();
     }
 
+    /// <summary>
+    /// Updates the position of vine travel particles along the rope.
+    /// </summary>
     private void UpdateTravelParticles()
     {
         if (vineTravelParticles == null) return;
@@ -100,6 +115,9 @@ public class VineLatchController : MonoBehaviour
             vineTravelParticles.Play();
     }
 
+    /// <summary>
+    /// Spawns a burst particle effect at the given position when latching.
+    /// </summary>
     private void SpawnLatchBurst(Vector3 position)
     {
         if (latchBurstParticlesPrefab == null) return;
@@ -109,6 +127,9 @@ public class VineLatchController : MonoBehaviour
         Destroy(burst.gameObject, 2f); // cleanup
     }
 
+    /// <summary>
+    /// Handles vine latch input and determines whether to start, stop, or switch swing targets.
+    /// </summary>
     private void HandleVineLatch()
     {
         if (!vineSkill.isUnlocked) return;
@@ -140,6 +161,9 @@ public class VineLatchController : MonoBehaviour
         StartSwing(currentTarget);
     }
 
+    /// <summary>
+    /// Starts swinging from the given latch target.
+    /// </summary>
     private void StartSwing(Transform target)
     {
         latchTarget = target;
@@ -172,6 +196,9 @@ public class VineLatchController : MonoBehaviour
         Debug.Log($"🌿 Latched to {target.name}");
     }
 
+    /// <summary>
+    /// Applies physics forces to simulate swinging, rope constraint, and player input.
+    /// </summary>
     private void ApplySwingPhysics()
     {
         if (latchTarget == null) { StopSwing(); return; }
@@ -211,6 +238,9 @@ public class VineLatchController : MonoBehaviour
         rb.AddForce(Physics.gravity * gravityScale, ForceMode.Acceleration);
     }
 
+    /// <summary>
+    /// Switches the swing to a new target while already swinging.
+    /// </summary>
     private void SwitchTarget(Transform newTarget)
     {
         // Delay resetting previous target without stopping any existing coroutine
@@ -234,6 +264,9 @@ public class VineLatchController : MonoBehaviour
         Debug.Log($"🔄 Switched latch to {newTarget.name}");
     }
 
+    /// <summary>
+    /// Resets a target to be targetable after a delay.
+    /// </summary>
     private IEnumerator ResetTargetableDelayed(Transform target, float delay)
     {
         yield return new WaitForSeconds(delay);
@@ -245,6 +278,9 @@ public class VineLatchController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Stops swinging, re-enables gravity, and applies release momentum.
+    /// </summary>
     public void StopSwing()
     {
         if (latchTarget != null)

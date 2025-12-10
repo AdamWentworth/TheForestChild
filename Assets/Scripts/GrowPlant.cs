@@ -1,37 +1,50 @@
 ﻿using UnityEngine;
 using System.Collections;
 
+/// <summary>
+/// Handles growth of plants or beanstalks when interacted with.
+/// Plays animations, particle effects, and triggers soil/seed events.
+/// </summary>
 public class GrowPlant : MonoBehaviour
 {
+    #region Enums
+    // Determines the type of plant for growth animation logic
     private enum PlantType
     {
-        Plant,
-        Beanstalk
+        Plant,      // Small plant
+        Beanstalk   // Large beanstalk
     }
 
+    // Tracks the current growth state of the plant
     public enum PlantState
     {
-        Ready,      // can be triggered
-        Growing,    // currently animating
-        Finished    // cannot be triggered again
+        Ready,      // Can be triggered to grow
+        Growing,    // Currently animating growth
+        Finished    // Fully grown; cannot be triggered again
     }
+    #endregion
+
+    #region Serialized Fields
+    [SerializeField, Tooltip("Type determines the animation that will play when interacting with this object")]
+    private PlantType type;  // Internal type of this plant
 
     [SerializeField]
-    [Tooltip("Type determines the animation that will play when interacting with this object")]
-    private PlantType type;
-
-    [SerializeField]
-    public PlantState state = PlantState.Ready;
+    public PlantState state = PlantState.Ready; // Current growth state
 
     [Header("Growth Settings")]
-    public float growthDuration = 1.2f;
-    public AnimationCurve growthCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
-    public ParticleSystem growParticles;
-    public Soil soil;
+    public float growthDuration = 1.2f;                   // Duration of the growth animation
+    public AnimationCurve growthCurve = AnimationCurve.EaseInOut(0, 0, 1, 1); // Smooth growth curve
+    public ParticleSystem growParticles;                 // Particle system to play during growth
+    public Soil soil;                                    // Optional soil object to trigger seed events
+    #endregion
 
+    #region Public Methods
+    /// <summary>
+    /// Interacts with the plant to start growth.
+    /// </summary>
     public void Interact()
     {
-        // Block re-trigger
+        // Prevent retriggering if not ready
         if (state != PlantState.Ready)
             return;
 
@@ -48,31 +61,41 @@ public class GrowPlant : MonoBehaviour
                 break;
         }
     }
+    #endregion
 
+    #region Private Methods
+    /// <summary>
+    /// Handles growth logic for small plants.
+    /// </summary>
     private void GrowSmallPlant()
     {
         Debug.Log($"🌱 Growing small plant: {name}");
-        // play animation
-        // scale up
-        // particle effects
+        // Play growth animation
         StartCoroutine(PlayGrowthAnimation());
     }
 
+    /// <summary>
+    /// Handles growth logic for large beanstalks.
+    /// </summary>
     private void GrowLargeBeanstalk()
     {
         Debug.Log($"🌿 Growing LARGE beanstalk: {name}");
-        // play big animation
-        // raise beanstalk into the sky
-        // enable climbable colliders, etc.
+
         if (growParticles != null)
             growParticles.Play();
+
+        // Notify soil that seed has grown
         if (soil != null)
             soil.Seed();
+
+        // Additional beanstalk logic: enable climbable colliders, animations, etc.
     }
+    #endregion
 
-
+    #region Coroutines
     /// <summary>
-    /// Smoothly grows the plant from zero scale.
+    /// Smoothly scales the plant from current size to a larger size.
+    /// Plays particles during growth.
     /// </summary>
     public IEnumerator PlayGrowthAnimation()
     {
@@ -99,4 +122,5 @@ public class GrowPlant : MonoBehaviour
 
         state = PlantState.Finished;
     }
+    #endregion
 }

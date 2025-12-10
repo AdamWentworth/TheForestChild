@@ -157,6 +157,9 @@ public class ThrowSeed : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Toggles the currently selected seed type between Normal and Fire.
+    /// </summary>
     private void ToggleSeedType()
     {
         if (!isCharging)
@@ -171,6 +174,9 @@ public class ThrowSeed : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Begins charging a seed throw.
+    /// </summary>
     private void BeginCharge()
     {
         if (nemuPlayerController == null)
@@ -212,6 +218,9 @@ public class ThrowSeed : MonoBehaviour
         anim.SetBool("isChargingThrow", true);
     }
 
+    /// <summary>
+    /// Releases a charged seed throw.
+    /// </summary>
     private void ReleaseCharge()
     {
         if (!isCharging || isThrowing) return;
@@ -232,6 +241,9 @@ public class ThrowSeed : MonoBehaviour
         StartCoroutine(ThrowSeedRoutine(finalForce));
     }
 
+    /// <summary>
+    /// Coroutine that instantiates and throws the seed.
+    /// </summary>
     private IEnumerator ThrowSeedRoutine(float finalForce)
     {
         isThrowing = true;
@@ -293,7 +305,9 @@ public class ThrowSeed : MonoBehaviour
     }
 
     // ----------------- Charge Audio helpers -----------------
-
+    /// <summary>
+    /// Coroutine that instantiates and throws the seed.
+    /// </summary>
     private void StartChargeAudio()
     {
         if (chargeSource == null || chargeSfx == null) return;
@@ -304,12 +318,18 @@ public class ThrowSeed : MonoBehaviour
         chargeSource.Play();
     }
 
+    /// <summary>
+    /// Stop the charge audio playback.
+    /// </summary>
     private void StopChargeAudio()
     {
         if (chargeSource != null && chargeSource.isPlaying)
             chargeSource.Stop();
     }
 
+    /// <summary>
+    /// Updates the charge audio loop manually to loop a specific segment of the clip.
+    /// </summary>
     private void UpdateChargeAudioLoop()
     {
         if (!isCharging) return;

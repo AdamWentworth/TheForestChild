@@ -1,22 +1,33 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Handles player health, damage, healing, invincibility frames, and death/reload.
+/// </summary>
 public class PlayerHealth : MonoBehaviour
 {
-    public float health = 3f;
-    public float maxHealth = 3f;
-    public float delay = 3f;
+    #region Health Settings
+    [Header("Health Settings")]
+    public float health = 3f;             // Current player health
+    public float maxHealth = 3f;          // Maximum health
+    public float delay = 3f;              // Delay before respawn
+    #endregion
+
+    #region Components
     private Rigidbody rb;
     public Animator anim;
-    public ParticleSystem heal;
+    public ParticleSystem heal;            // Particle effect on healing
+    #endregion
 
+    #region Invincibility
     [Header("Invincibility Frames")]
-    public float iFrameDuration = 2f;
-    public bool isInvincible = false;
+    public float iFrameDuration = 2f;      // Duration of i-frames after taking damage
+    public bool isInvincible = false;      // True if player cannot be damaged
+    #endregion
 
-    void Awake()
+    #region Unity Callbacks
+    private void Awake()
     {
         rb = GetComponent<Rigidbody>();
     }
@@ -41,10 +52,16 @@ public class PlayerHealth : MonoBehaviour
             DamagePlayer();
         }
     }
+    #endregion
 
+    #region Healing
+    /// <summary>
+    /// Heal the player by the specified amount.
+    /// </summary>
     public void HealPlayer(float amount = 1f)
     {
-        health += amount;
+        health = Mathf.Min(health + amount, maxHealth);
+
         var vignetteFX = GetComponent<PlayerVignetteFX>();
         vignetteFX.PlayHealFlash();
         vignetteFX.UpdateLowHealth(health / maxHealth);
@@ -54,18 +71,22 @@ public class PlayerHealth : MonoBehaviour
 
         if (heal != null)
             heal.Play();
-
     }
+    #endregion
 
-    // -------------------- DAMAGE / DEATH --------------------
+    #region Damage & Death
+    /// <summary>
+    /// Inflict damage to the player unless invincible.
+    /// </summary>
     public void DamagePlayer(float amount = 1f)
     {
-        if (isInvincible) return; // Ignore damage during i-frames
+        if (isInvincible) return;
 
         health -= amount;
+
         var vignetteFX = GetComponent<PlayerVignetteFX>();
         vignetteFX.PlayDamageFlash();
-        vignetteFX.UpdateLowHealth(health / 3f);
+        vignetteFX.UpdateLowHealth(health / maxHealth);
 
         AbilityUIManager.AbilityInstance.UpdateHealthUI(health);
         Debug.Log("Player Health: " + health);
@@ -83,14 +104,16 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Temporarily makes the player invincible after taking damage.
+    /// </summary>
     private IEnumerator HandleIFrames()
     {
         isInvincible = true;
 
-        // Optional: add visual feedback, e.g., blinking
         float blinkInterval = 0.1f;
-        SpriteRenderer sr = GetComponent<SpriteRenderer>(); // if 2D
-        MeshRenderer mr = GetComponent<MeshRenderer>(); // if 3D
+        SpriteRenderer sr = GetComponent<SpriteRenderer>(); // for 2D
+        MeshRenderer mr = GetComponent<MeshRenderer>();     // for 3D
 
         float elapsed = 0f;
         while (elapsed < iFrameDuration)
@@ -109,19 +132,24 @@ public class PlayerHealth : MonoBehaviour
         isInvincible = false;
     }
 
+    /// <summary>
+    /// Handles player death and scene reload.
+    /// </summary>
     private IEnumerator Die()
     {
-        if (GetComponent<NemuPlayerController>() != null)
+        var playerController = GetComponent<NemuPlayerController>();
+        if (playerController != null)
         {
-            GetComponent<NemuPlayerController>().isStunned = true;
+            playerController.isStunned = true;
         }
-  
+
         anim.SetBool("isDead", true);
-        rb.linearVelocity = Vector3.zero;
+        rb.linearVelocity= Vector3.zero;
 
         yield return new WaitForSeconds(delay);
 
         Scene currentScene = SceneManager.GetActiveScene();
         SceneManager.LoadScene(currentScene.name);
     }
+    #endregion
 }

@@ -1,9 +1,15 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+/// <summary>
+/// Singleton manager for player abilities and consumables.
+/// Handles unlocking, saving, and loading skills via PlayerPrefs.
+/// </summary>
 public class SkillManager : MonoBehaviour
 {
     public static SkillManager SkillInstance { get; private set; }
+
+    [Header("Settings")]
     public bool resetOnStart = false;
 
     [Header("Abilities")]
@@ -14,6 +20,7 @@ public class SkillManager : MonoBehaviour
 
     private void Awake()
     {
+        // Ensure singleton pattern
         if (SkillInstance == null)
         {
             SkillInstance = this;
@@ -26,36 +33,47 @@ public class SkillManager : MonoBehaviour
         }
     }
 
+    #region Ability & Consumable Management
+
     public void UnlockAbility(AbilitySkill skill)
     {
+        if (skill == null) return;
         skill.isUnlocked = true;
         SaveSkills();
     }
 
     public void UnlockConsumable(ConsumableSkill skill)
     {
+        if (skill == null) return;
         skill.isUnlocked = true;
         SaveSkills();
     }
 
     public void IncreaseMax(ConsumableSkill skill, int newMax)
     {
+        if (skill == null) return;
         skill.maxCount = newMax;
         SaveSkills();
     }
 
+    #endregion
+
+    #region Save / Load
+
     public void SaveSkills()
     {
-        foreach (var skill in abilitySkills)
+        // Save abilities
+        foreach (var ability in abilitySkills)
         {
-            PlayerPrefs.SetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0);
+            PlayerPrefs.SetInt($"Skill_{ability.skillName}", ability.isUnlocked ? 1 : 0);
         }
 
-        foreach (var skill in consumableSkills)
+        // Save consumables
+        foreach (var item in consumableSkills)
         {
-            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0);
-            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
-            PlayerPrefs.SetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
+            PlayerPrefs.SetInt($"Skill_{item.itemName}_Unlocked", item.isUnlocked ? 1 : 0);
+            PlayerPrefs.SetInt($"Skill_{item.itemName}_Count", item.currentCount);
+            PlayerPrefs.SetInt($"Skill_{item.itemName}_Max", item.maxCount);
         }
 
         PlayerPrefs.Save();
@@ -65,31 +83,45 @@ public class SkillManager : MonoBehaviour
     {
         if (resetOnStart)
         {
-            foreach (var skill in abilitySkills)
-            {
-                skill.isUnlocked = false;
-            }
-            foreach (var skill in consumableSkills)
-            {
-                skill.isUnlocked = false;
-                skill.currentCount = 0;
-                skill.maxCount = 5;
-            }
+            ResetSkills();
         }
         else
         {
-            foreach (var skill in abilitySkills)
-            {
-                skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.skillName}", skill.isUnlocked ? 1 : 0) == 1;
-            }
-
-            foreach (var skill in consumableSkills)
-            {
-                skill.isUnlocked = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Unlocked", skill.isUnlocked ? 1 : 0) == 1;
-                skill.currentCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Count", skill.currentCount);
-                skill.maxCount = PlayerPrefs.GetInt($"Skill_{skill.itemName}_Max", skill.maxCount);
-            }
+            LoadFromPlayerPrefs();
         }
     }
-}
 
+    private void ResetSkills()
+    {
+        foreach (var ability in abilitySkills)
+        {
+            ability.isUnlocked = false;
+        }
+
+        foreach (var item in consumableSkills)
+        {
+            item.isUnlocked = false;
+            item.currentCount = 0;
+            item.maxCount = 5;
+        }
+    }
+
+    private void LoadFromPlayerPrefs()
+    {
+        // Load abilities
+        foreach (var ability in abilitySkills)
+        {
+            ability.isUnlocked = PlayerPrefs.GetInt($"Skill_{ability.skillName}", ability.isUnlocked ? 1 : 0) == 1;
+        }
+
+        // Load consumables
+        foreach (var item in consumableSkills)
+        {
+            item.isUnlocked = PlayerPrefs.GetInt($"Skill_{item.itemName}_Unlocked", item.isUnlocked ? 1 : 0) == 1;
+            item.currentCount = PlayerPrefs.GetInt($"Skill_{item.itemName}_Count", item.currentCount);
+            item.maxCount = PlayerPrefs.GetInt($"Skill_{item.itemName}_Max", item.maxCount);
+        }
+    }
+
+    #endregion
+}

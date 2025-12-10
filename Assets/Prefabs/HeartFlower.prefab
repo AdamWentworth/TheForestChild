@@ -196,7 +196,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38f8163e5610b504385c700a5e373dee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  HeartPrefab: {fileID: 4795619467709080052, guid: 925f6ca31273b9c418889ddbc647b672, type: 3}
+  heartPrefab: {fileID: 4795619467709080052, guid: 925f6ca31273b9c418889ddbc647b672, type: 3}
   spawnPoints:
   - {fileID: 3917513319072081643}
   respawnDelay: 10

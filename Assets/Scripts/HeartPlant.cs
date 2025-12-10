@@ -1,16 +1,25 @@
 ﻿using UnityEngine;
 using System.Collections;
 
+/// <summary>
+/// Spawns and respawns heart pickups for the player.
+/// Notifies when hearts are collected and manages respawn timing.
+/// </summary>
 public class HeartPlant : MonoBehaviour
 {
+    #region Spawn Settings
     [Header("Heart Spawn Settings")]
-    public GameObject HeartPrefab;     // The collectable seed prefab
-    public Transform[] spawnPoints;       // Where seeds appear
-    public float respawnDelay = 10f;     
+    public GameObject heartPrefab;      // The collectable heart prefab
+    public Transform[] spawnPoints;     // Locations where hearts appear
+    public float respawnDelay = 10f;    // Time before hearts respawn
+    #endregion
 
-    private bool isRespawning = false;
-    public bool isTaken = false;
+    #region State
+    private bool isRespawning = false;  // Prevent multiple respawns at the same time
+    public bool isTaken = false;        // Flag set when a heart is collected
+    #endregion
 
+    #region Unity Callbacks
     private void Start()
     {
         SpawnAllHearts();
@@ -24,23 +33,35 @@ public class HeartPlant : MonoBehaviour
             isTaken = false;
         }
     }
+    #endregion
+
+    #region Heart Management
+    /// <summary>
+    /// Spawns a heart prefab at each empty spawn point.
+    /// </summary>
     public void SpawnAllHearts()
     {
         foreach (Transform point in spawnPoints)
         {
-            if (point.childCount == 0) // Only spawn if none exists
+            if (point.childCount == 0)
             {
-                GameObject newSeed = Instantiate(HeartPrefab, point.position, Quaternion.identity, point);
+                Instantiate(heartPrefab, point.position, Quaternion.identity, point);
             }
         }
     }
 
+    /// <summary>
+    /// Waits a frame before checking if all hearts are gone.
+    /// </summary>
     public IEnumerator CheckAfterDelay()
     {
-        yield return null; // wait 1 frame
+        yield return null;
         CheckIfEmpty();
     }
 
+    /// <summary>
+    /// Checks if all spawn points are empty, and triggers respawn if needed.
+    /// </summary>
     private void CheckIfEmpty()
     {
         bool allGone = true;
@@ -56,11 +77,14 @@ public class HeartPlant : MonoBehaviour
 
         if (allGone && !isRespawning)
         {
-            StartCoroutine(RespawnSeedsAfterDelay());
+            StartCoroutine(RespawnHeartsAfterDelay());
         }
     }
 
-    private IEnumerator RespawnSeedsAfterDelay()
+    /// <summary>
+    /// Waits for respawnDelay seconds before spawning hearts again.
+    /// </summary>
+    private IEnumerator RespawnHeartsAfterDelay()
     {
         isRespawning = true;
         Debug.Log($"🌱 Hearts collected — will respawn in {respawnDelay} seconds...");
@@ -69,4 +93,5 @@ public class HeartPlant : MonoBehaviour
         isRespawning = false;
         Debug.Log("🔥 Hearts have regrown!");
     }
+    #endregion
 }

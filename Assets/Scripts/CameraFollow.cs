@@ -1,6 +1,11 @@
 using Unity.VisualScripting;
 using UnityEngine;
 
+/// <summary>
+/// CameraFollow manages third-person camera behavior, including free-look, lock-on,
+/// dialogue focus, cinematic shots, and special Mother Tree intro sequences.
+/// Attach this script to a camera rig, with the main camera as a child.
+/// </summary>
 public class CameraFollow : MonoBehaviour
 {
     [Header("Target")]
@@ -180,12 +185,20 @@ public class CameraFollow : MonoBehaviour
     // Are we in "hint dialogue" mode (timed sequence)?
     private bool isHintDialogueShot = false;
 
+    /// <summary>
+    /// Awake is called when the script instance is loaded.
+    /// Initializes input actions and logs camera/target assignment.
+    /// </summary>
     private void Awake()
     {
         inputActions = new InputActions();
         Debug.Log($"[CameraFollow] Awake on '{name}'. target={(target ? target.name : "null")}, mainCamera={(mainCamera ? mainCamera.name : "null")}");
     }
 
+    /// <summary>
+    /// Start is called before the first frame update.
+    /// Sets initial camera yaw/pitch and positions the main camera relative to target.
+    /// </summary>
     private void Start()
     {
         yaw = 270f;
@@ -205,18 +218,28 @@ public class CameraFollow : MonoBehaviour
             Debug.LogWarning($"[CameraFollow] target is NOT assigned on '{name}'.");
     }
 
+    /// <summary>
+    /// Enable input actions for looking around.
+    /// </summary>
     private void OnEnable()
     {
         inputActions.Player.Look.Enable();
         Debug.Log($"[CameraFollow] OnEnable on '{name}'.");
     }
 
+    /// <summary>
+    /// Disable input actions when the script is disabled.
+    /// </summary>
     private void OnDisable()
     {
         inputActions.Player.Look.Disable();
         Debug.Log($"[CameraFollow] OnDisable on '{name}'.");
     }
 
+    /// <summary>
+    /// LateUpdate is called once per frame after all Update calls.
+    /// Handles camera movement and rotation depending on mode (free-look, lock-on, dialogue).
+    /// </summary>
     private void LateUpdate()
     {
         if (mainCamera == null) return;
@@ -244,6 +267,10 @@ public class CameraFollow : MonoBehaviour
     }
 
     // ------------------- DIALOGUE CAMERA -------------------
+    /// <summary>
+    /// Handles camera movement and rotation during dialogue or cinematic sequences.
+    /// Supports pan shots, hint shots, Mother Tree intros, and player-perspective focus.
+    /// </summary>
     private void HandleDialogueCamera()
     {
         if (dialogueTarget == null || target == null) return;
@@ -396,6 +423,9 @@ public class CameraFollow : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Handles the Mother Tree first shot cinematic (simple zoom + look-at).
+    /// </summary>
     private void HandleMotherTreeSimpleIntroCamera()
     {
         if (motherTreeIntroTarget == null || mainCamera == null) return;
@@ -417,6 +447,9 @@ public class CameraFollow : MonoBehaviour
         );
     }
 
+    /// <summary>
+    /// Handles the Mother Tree second shot cinematic (zoom, overshoot, orbit).
+    /// </summary>
     private void HandleMotherTreeSecondShotCamera()
     {
         if (motherTreeSecondTarget == null || mainCamera == null) return;
@@ -508,6 +541,9 @@ public class CameraFollow : MonoBehaviour
     }
 
     // ------------------- FREE CAMERA -------------------
+    /// <summary>
+    /// Handles free-look camera movement and rotation with smoothing and auto-alignment.
+    /// </summary>
     private void HandleFreeCamera()
     {
         Vector2 lookInput = inputActions.Player.Look.ReadValue<Vector2>();
@@ -539,6 +575,9 @@ public class CameraFollow : MonoBehaviour
     }
 
     // ------------------- LOCK-ON CAMERA -------------------
+    /// <summary>
+    /// Handles camera rotation and positioning when locked onto a target.
+    /// </summary>
     private void HandleLockOnCamera()
     {
         Transform lockTarget = lockOnManager.CurrentTarget;
@@ -563,6 +602,9 @@ public class CameraFollow : MonoBehaviour
         mainCamera.position = Vector3.SmoothDamp(mainCamera.position, desiredPosition, ref velocity, positionSmoothTime);
     }
 
+    /// <summary>
+    /// Exits lock-on mode and restores camera rotation to free-look.
+    /// </summary>
     void ExitLockOn()
     {
         if (lockOnManager.CurrentTarget != null)
@@ -575,7 +617,10 @@ public class CameraFollow : MonoBehaviour
 
     // ------------------- PUBLIC DIALOGUE API -------------------
 
-    // allowPanShot controls whether we ever use the pan-shot branch.
+    /// <summary>
+    /// Sets the camera to focus on a dialogue target.
+    /// Can optionally allow pan-shot branch or timed hint shot.
+    /// </summary>
     public void SetDialogueFocus(Transform targetTransform, bool allowPanShot = true)
     {
         if (targetTransform == null)
@@ -676,6 +721,9 @@ public class CameraFollow : MonoBehaviour
         Debug.Log($"[CameraFollow] Dialogue focus ENABLED on '{name}', target='{dialogueTarget.name}', panShot={isPanShot}, hintShot={hintShotActive}, hintMode={isHintDialogueShot}.");
     }
 
+    /// <summary>
+    /// Sets dialogue focus without zooming the camera back.
+    /// </summary>
     public void SetDialogueFocusNoZoom(Transform targetTransform)
     {
         overrideDialogueZoom = true;
@@ -683,6 +731,10 @@ public class CameraFollow : MonoBehaviour
         SetDialogueFocus(targetTransform);
     }
 
+    /// <summary>
+    /// Sets a player-perspective camera focus.
+    /// Camera position stays fixed while rotating to look at the target.
+    /// </summary>
     public void SetPlayerPerspectiveFocus(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -805,6 +857,9 @@ public class CameraFollow : MonoBehaviour
 
     // ------------------- PUBLIC MOTHER TREE INTRO API -------------------
 
+    /// <summary>
+    /// Sets up the Mother Tree simple intro shot (first cinematic shot).
+    /// </summary>
     public void SetMotherTreeSimpleIntro(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -869,6 +924,9 @@ public class CameraFollow : MonoBehaviour
         Debug.Log($"[CameraFollow] Mother Tree SIMPLE intro enabled on '{name}', target='{dialogueTarget.name}', zoomFraction={motherTreeZoomFraction}.");
     }
 
+    /// <summary>
+    /// Sets up the Mother Tree second shot (zoom + overshoot + orbit cinematic).
+    /// </summary>
     public void SetMotherTreeSecondShot(Transform targetTransform)
     {
         if (targetTransform == null)
@@ -1035,6 +1093,9 @@ public class CameraFollow : MonoBehaviour
         );
     }
 
+    /// <summary>
+    /// Clears dialogue/cinematic camera focus and restores previous camera state.
+    /// </summary>
     public void ClearDialogueFocus()
     {
         Debug.Log($"[CameraFollow] Dialogue focus CLEARED on '{name}'.");

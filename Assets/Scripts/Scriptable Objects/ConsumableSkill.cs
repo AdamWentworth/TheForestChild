@@ -13,7 +13,9 @@ public class ConsumableSkill : ScriptableObject
     public int maxCount = 5;
 
     /// <summary>
-    /// Adds consumables up to the max limit.
+    /// Adds a specified number of consumables to the inventory,
+    /// unlocking the item if this is the first time it is acquired.
+    /// Returns true if the inventory changed.
     /// </summary>
     public bool Add(int amount = 1)
     {
@@ -36,7 +38,9 @@ public class ConsumableSkill : ScriptableObject
     }
 
     /// <summary>
-    /// Uses one item, returning true if successful.
+    /// Adds a specified number of consumables to the inventory,
+    /// unlocking the item if this is the first time it is acquired.
+    /// Returns true if the inventory changed.
     /// </summary>
     public bool Use()
     {
@@ -59,7 +63,8 @@ public class ConsumableSkill : ScriptableObject
     }
 
     /// <summary>
-    /// Resets the consumable count to zero.
+    /// Sets the consumable count back to zero.
+    /// Does not affect unlock state.
     /// </summary>
     public void ResetCount()
     {
@@ -68,7 +73,8 @@ public class ConsumableSkill : ScriptableObject
     }
 
     /// <summary>
-    /// Increases the maximum number of this consumable.
+    /// Increases the maximum stack size for this consumable.
+    /// Only applies if the new max is greater than the current one.
     /// </summary>
     public void IncreaseMax(int newMax)
     {

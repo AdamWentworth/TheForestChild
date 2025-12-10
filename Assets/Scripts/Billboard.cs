@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Keeps this object facing the camera at all times (UI billboarding).
+/// </summary>
 public class Billboard : MonoBehaviour
 {
     private Transform cam;

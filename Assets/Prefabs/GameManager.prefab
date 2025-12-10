@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 195408061292878707}
-  - component: {fileID: 4503560215534319904}
   - component: {fileID: 310950350684713928}
   - component: {fileID: 830351596657340425}
   - component: {fileID: 7562912486359892207}
@@ -35,18 +34,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4503560215534319904
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2393127223358483917}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 853005e1d0766dd428dbc7b817e8fbd7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &310950350684713928
 MonoBehaviour:
   m_ObjectHideFlags: 0

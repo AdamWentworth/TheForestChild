@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/assets/branding/the-forest-child.png" width="540" alt="The Forest Child">
+  <img src="docs/assets/branding/nemu.png" width="18%" align="middle" alt="Nemu"><img src="docs/assets/branding/wordmark.png" width="58%" align="middle" alt="The Forest Child">
 </h1>
 
 <p align="center">
@@ -44,11 +44,11 @@ We built *The Forest Child* together from September to December 2025.
 
 | Team member | Role and contributions |
 | --- | --- |
-| [Adam Wentworth](https://github.com/AdamWentworth) | **Creative director and game designer.** Created the original concept and designed the world. Led the five-person team and set the creative direction for gameplay, level design and art. Built the illustrated prologue, designed the sound effects and mixed the score. |
-| [Adam Van Woerden](https://github.com/Adamdvw) | **Gameplay programmer.** Built all of Nemu’s controls, movement and abilities, from running and jumping to gliding, swinging from vines and climbing beanstalks. |
-| [Elijah Fabon](https://github.com/Elijah-Fabon) | **Puzzle and level designer.** Designed and implemented every puzzle in the game. Built much of the Great Mother Tree’s interior around moving blocks, redirecting water and collecting seed fragments. |
-| [Cyrus Villaruz](https://github.com/CyrusVillaruz) | **Composer and enemy programmer.** Wrote the four-track score and built the enemies and their AI, including the spider boss’s jumps, charges and attack cues. |
-| [Beck Harper](https://github.com/BeckHarper13) | **World designer and environment artist.** Sculpted the terrain and placed the foliage that gives the forest its character. Worked with Elijah to connect the levels into a cohesive world. |
+| [Adam Wentworth](https://github.com/AdamWentworth) | **Creative director and game designer.** Created the original concept and designed the world. Led the team’s creative work, produced the sound effects and mixed the score. |
+| [Adam Van Woerden](https://github.com/Adamdvw) | **Gameplay programmer.** Built Nemu’s controls, movement and abilities. Programmed how players jump, glide on leaves, swing from vines, climb beanstalks and charge up a seed throw. |
+| [Elijah Fabon](https://github.com/Elijah-Fabon) | **Puzzle and level designer.** Designed and programmed every puzzle in the game. Built much of the Great Mother Tree’s interior around moving blocks and redirecting water. |
+| [Cyrus Villaruz](https://github.com/CyrusVillaruz) | **Composer and enemy programmer.** Wrote the game’s four original tracks. Built the enemies and programmed their AI, including the spider boss’s jumps, charges and attack cues. |
+| [Beck Harper](https://github.com/BeckHarper13) | **World designer and environment artist.** Sculpted the terrain and placed the foliage throughout the forest. Worked with Elijah to connect the levels into one continuous world. |
 
 [Contributor graph](https://github.com/AdamWentworth/TheForestChild/graphs/contributors) · [253 original changesets](https://github.com/AdamWentworth/TheForestChild/commits/uvcs-253/) · [Project history](docs/DEVELOPMENT.md#project-history)
 

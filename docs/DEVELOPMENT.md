@@ -59,7 +59,9 @@ The hub log identified three things to check on the next run.
 
 ## Gameplay captures
 
-The README shows the [leaf glide](assets/gameplay/leaf-glide.gif) in **TreeHub 1**, the [waterway puzzle](assets/gameplay/waterway.gif) in **InsideMotherTree** and the [spider encounter](assets/gameplay/spider-boss.gif) in **BossBattle**. An extra [launch flower clip](assets/gameplay/launch-flower.gif) shows another way to get around the hub.
+The README shows the [mushroom crossing](assets/gameplay/mushroom-glide.gif) in **TreeHub 1**, the [waterway puzzle](assets/gameplay/waterway.gif) in **InsideMotherTree** and the [spider encounter](assets/gameplay/spider-boss.gif) in **BossBattle**.
+
+The mushroom clip starts on the first of three caps with Leaf Glide unlocked. Scripted gamepad inputs guide Nemu across both gaps in one continuous take. Two more clips show the [forest glide](assets/gameplay/leaf-glide.gif) and [launch flower](assets/gameplay/launch-flower.gif) in the hub.
 
 For the waterway clip, the capture script seeded the four outer dirt blocks before recording. Nemu’s throw hits the last block at the junction. The game’s [block script](../Assets/Scripts/SeedDestroyDirtBlock.cs) removes it and the [waterway simulation](../Assets/Scripts/Waterway.cs) fills both branches.
 

@@ -22,12 +22,12 @@
 </p>
 
 <p align="center">
-  <a href="docs/assets/gameplay/leaf-glide.gif"><img src="docs/assets/gameplay/leaf-glide.gif" width="640" alt="Nemu takes a running jump, unfurls a leaf and glides past giant mushrooms in the forest."></a>
+  <a href="docs/assets/gameplay/mushroom-glide.gif"><img src="docs/assets/gameplay/mushroom-glide.gif" width="640" alt="Nemu jumps from a red mushroom, glides onto the next cap and opens the leaf again to reach a seedling on the third."></a>
 </p>
 
 ## Gameplay
 
-The Blight has reached the roots of the Great Mother Tree. From her last bloom comes **Nemu**, a seedling small enough to ride a leaf. With a little help from Sage Seed, turn the forest into a climbing route. Grow a beanstalk, catch a swinging vine or step onto a flower and let it launch you into the canopy.
+The Blight has reached the roots of the Great Mother Tree. From her last bloom comes **Nemu**, a seedling small enough to ride a leaf. With **Leaf Glide**, you can jump from a mushroom cap, open your leaf in midair and steer toward the next one. Reach the seedling waiting above to learn how to throw seeds.
 
 <p align="center">
   <a href="docs/assets/gameplay/waterway.gif"><img src="docs/assets/gameplay/waterway.gif" width="48%" alt="Nemu throws a seed at the last dirt block. Water fills the channel in both directions."></a>

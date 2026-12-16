@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/assets/branding/nemu.png" width="18%" align="middle" alt="Nemu"><img src="docs/assets/branding/wordmark.png" width="58%" align="middle" alt="The Forest Child">
+  <img src="docs/assets/branding/nemu.png" width="18%" align="middle" alt="Nemu"><img src="docs/assets/branding/the-forest-child.png" width="58%" align="middle" alt="The Forest Child">
 </h1>
 
 <p align="center">

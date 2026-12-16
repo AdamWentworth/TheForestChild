@@ -1,0 +1,9 @@
+# Preserve byte-exact Unity source and mixed original line endings.
+* -text
+*.md text eol=lf
+*.py text eol=lf
+*.sha256 text eol=lf
+/config/**/*.json text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.jpg binary

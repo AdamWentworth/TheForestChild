@@ -45,6 +45,8 @@ The manifest covers the private files at changeset 253. If a later edit changes 
 
 ## Credits and usage
 
-The Geckos built this project together. [Team roles and selected work](../README.md#the-geckos) link to the corresponding changesets. The four README images are reduced previews of the illustrated prologue. The original slides, music and sound files stay in private storage.
+See the [team credits](../README.md#team) for design, programming, world building and music. Cyrus Villaruz composed the four pieces of music. Adam Wentworth mixed the score, designed the eight sound effects and created the wooden dialogue frame.
+
+The README includes four reduced illustrations from the prologue and three [gameplay clips](DEVELOPMENT.md#gameplay-captures) from the Windows prototype. The title logo was generated with OpenAI’s image generation tool for this portfolio. The original slides, models, textures and audio files stay in private storage.
 
 The release includes references to models sourced from Meshy and packages from the Unity Asset Store. The referenced packages retain their respective terms. See the [Unity Asset Store terms](https://unity.com/legal/as-terms) and [distribution FAQ](https://assetstore.unity.com/browse/eula-faq). No blanket reuse license is granted for the team’s code, artwork or third-party content.

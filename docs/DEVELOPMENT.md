@@ -57,6 +57,12 @@ The hub log identified three things to check on the next run.
 - **Collisions.** Unity warned about mesh colliders on terrain and a mesh with over two million triangles. Check for missed collisions around the terrain.
 - **Enemy groups.** `Spider1` had no group assigned. Confirm whether it should alert nearby enemies.
 
+## Gameplay captures
+
+The [leaf glide](assets/gameplay/leaf-glide.gif) and [launch flower](assets/gameplay/launch-flower.gif) clips come from **TreeHub 1**. The [spider encounter](assets/gameplay/spider-boss.gif) comes from **BossBattle**.
+
+A separate copy of the Windows prototype ran scripted inputs through Unity’s Input System. The capture script set Nemu’s starting position, unlocked abilities and framed the action without the HUD. The clips were resized, color adjusted and encoded at 15 frames per second. The arena was brightened to keep the spider visible. These short sequences skip normal progression and do not establish that the game can be completed.
+
 ## Project history
 
 [uvcs-253](https://github.com/AdamWentworth/TheForestChild/tree/uvcs-253) marks the public source at the last Unity Version Control changeset on December 9, 2025. All 253 changesets retain their original order, messages, author and committer fields, and timestamps. Filtering changes the Git object IDs. Of those changesets, 232 contain public file changes. The other 21 preserve the messages for changes confined to private files.

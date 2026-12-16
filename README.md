@@ -30,11 +30,11 @@
 The Blight has reached the roots of the Great Mother Tree. From her last bloom comes **Nemu**, a seedling small enough to ride a leaf. With a little help from Sage Seed, turn the forest into a climbing route. Grow a beanstalk, catch a swinging vine or step onto a flower and let it launch you into the canopy.
 
 <p align="center">
-  <a href="docs/assets/gameplay/launch-flower.gif"><img src="docs/assets/gameplay/launch-flower.gif" width="48%" alt="A golden flower launches Nemu from a clearing high above Sage Seed."></a>
+  <a href="docs/assets/gameplay/waterway.gif"><img src="docs/assets/gameplay/waterway.gif" width="48%" alt="Nemu throws a seed at the last dirt block. Water fills the channel in both directions."></a>
   <a href="docs/assets/gameplay/spider-boss.gif"><img src="docs/assets/gameplay/spider-boss.gif" width="48%" alt="Nemu charges a glowing seed, throws it at the giant spider and jumps aside."></a>
 </p>
 
-Inside the tree, dirt blocks clog the waterways. Connect three blocks and plant a seed in each to clear a path for the water. In the spider’s lair, timing matters more than aim. Lure the spider into a shaft of light before you let the seed fly.
+Inside the tree, a well-aimed seed clears the last dirt block and sends water down both branches of the channel. In the spider’s lair, the same throw only works if you lure the spider into a shaft of light first.
 
 [Controls](docs/DEVELOPMENT.md#controls) · [Scene guide](docs/DEVELOPMENT.md#scene-route) · [How the clips were captured](docs/DEVELOPMENT.md#gameplay-captures)
 
@@ -72,7 +72,7 @@ The Great Mother Tree and Sage Seed tell the opening story across ten illustrati
 | Sage Seed speaks and the camera turns toward the tree | [Dialogue](Assets/Scripts/GameplayDialog.cs) · [Camera focus](Assets/Scripts/CameraFollow.cs) · [Tree introduction](Assets/Scripts/MotherTreeIntroController.cs) |
 | The Great Mother Tree changes form | [Crossfade](Assets/Scripts/MotherTreeFormCrossfade.cs) · [Forest hub](Assets/Scenes/TreeHub%201.unity) |
 | Nemu leaps from a flower and catches a vine | [Launch flower](Assets/Scripts/LaunchFlower.cs) · [Vine latch](Assets/Scripts/VineLatchController.cs) |
-| Blocks snap into place and water spreads | [Block snapping](Assets/Scripts/BlockSnap.cs) · [Dirt blocks](Assets/Scripts/DirtBlock.cs) · [Waterways](Assets/Scripts/Waterway.cs) |
+| A seed clears a blockage and water spreads | [Seed impact](Assets/Scripts/SeedDestroyDirtBlock.cs) · [Dirt blocks](Assets/Scripts/DirtBlock.cs) · [Waterways](Assets/Scripts/Waterway.cs) |
 | Nemu hits the spider in a beam of light | [Seed throw](Assets/Scripts/ThrowSeed.cs) · [Boss controller](Assets/Scripts/Enemy/SpiderBossController.cs) · [Light detection](Assets/Scripts/Enemy/BossHurtBox.cs) · [Arena](Assets/Scenes/BossBattle.unity) |
 
 ## Project setup

@@ -59,9 +59,11 @@ The hub log identified three things to check on the next run.
 
 ## Gameplay captures
 
-The [leaf glide](assets/gameplay/leaf-glide.gif) and [launch flower](assets/gameplay/launch-flower.gif) clips come from **TreeHub 1**. The [spider encounter](assets/gameplay/spider-boss.gif) comes from **BossBattle**.
+The README shows the [leaf glide](assets/gameplay/leaf-glide.gif) in **TreeHub 1**, the [waterway puzzle](assets/gameplay/waterway.gif) in **InsideMotherTree** and the [spider encounter](assets/gameplay/spider-boss.gif) in **BossBattle**. An extra [launch flower clip](assets/gameplay/launch-flower.gif) shows another way to get around the hub.
 
-A separate copy of the Windows prototype ran scripted inputs through Unity’s Input System. The capture script set Nemu’s starting position, unlocked abilities and framed the action without the HUD. The clips were resized, color adjusted and encoded at 15 frames per second. The arena was brightened to keep the spider visible. These short sequences skip normal progression and do not establish that the game can be completed.
+For the waterway clip, the capture script seeded the four outer dirt blocks before recording. Nemu’s throw hits the last block at the junction. The game’s [block script](../Assets/Scripts/SeedDestroyDirtBlock.cs) removes it and the [waterway simulation](../Assets/Scripts/Waterway.cs) fills both branches.
+
+A separate copy of the Windows prototype ran scripted inputs through Unity’s Input System. The capture script set Nemu’s starting position, unlocked abilities and framed the action without the HUD. The clips were resized, color adjusted and encoded at 15 frames per second. The tree interior and arena were brightened to make the water and spider easier to see. These short sequences skip normal progression and do not establish that the game can be completed.
 
 ## Project history
 
